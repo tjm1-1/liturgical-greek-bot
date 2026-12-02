@@ -6,7 +6,19 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 
 ### In progress
 - **Printables page:** pick any part of the Divine Liturgy, choose whether to show English and transliteration, set the font, size and trace color, then print. Built from the tracing samples below.
-- **Lesson 2:** a plain sound description and a common Greek example word for the γχ ("nch") combination.
+
+## [0.8.0] - 2026-12-02
+
+### Changed
+- Every service-text card now matches the parish book exactly: Greek, transliteration and English as printed, starting with the Great Litany, the six requests and the Gospel cards. Petition numbers were dropped from the Great Litany to match the book.
+- Lines the parish book doesn't print no longer carry a transliteration. The Telegram lesson skips the empty transliteration line for them.
+- Lesson 2's consonant pairs give a plain sound for each: γχ is "ng as in 'sing', then the ch of 'loch'", with συγχαρητήρια (sinharitiria, congratulations) as the everyday example. γκ, μπ and ντ get English anchor words plus their plain g/b/d sound at the start of a word, and σ before voiced consonants is "z as in 'zoo'".
+
+### Removed
+- Verification notes and "matches the book" marks from the lesson data and the study page. Notes under texts now give only the parish book page and any real wording difference.
+
+### Added
+- **About this app** section at the bottom of the study page's sidebar.
 
 ## [0.7.0] - 2026-12-02
 

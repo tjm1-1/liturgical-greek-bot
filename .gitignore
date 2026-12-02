@@ -22,3 +22,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Printables served by the GitHub Pages site
+!docs/printables/**/*.pdf
+!docs/printables/*.pdf
+!docs/printables/*.docx

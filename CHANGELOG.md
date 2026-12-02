@@ -4,8 +4,11 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 
 ## [Unreleased]
 
-### In progress
-- **Printables page:** pick any part of the Divine Liturgy, choose whether to show English and transliteration, set the font, size and trace color, then print. Built from the tracing samples below.
+### Added
+- **Printables** on the study page, under Reference: pick any sections of the Divine Liturgy (parish book pp. 3–34, in service order), choose whether to show English and transliteration, set the Greek size, font, trace style and color, preview the pages, then download a letter-size PDF to print. Built from the tracing samples below.
+
+### Changed
+- The About page now lives only inside the study page (Reference > About this app) and describes Printables. The README links there instead of the separate About page.
 
 ## [0.8.0] - 2026-12-02
 

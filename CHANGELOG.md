@@ -1,0 +1,92 @@
+# Changelog
+
+All notable changes to the Liturgical Greek course, newest first. Dates are Pacific time.
+
+## [Unreleased]
+
+### In progress
+- **Printables page:** pick any part of the Divine Liturgy, choose whether to show English and transliteration, set the font, size and trace color, then print. Built from the tracing samples below.
+
+## [0.8.0] - 2026-12-02
+
+### Changed
+- Every service-text card now matches the parish book exactly: Greek, transliteration and English as printed, starting with the Great Litany, the six requests and the Gospel cards. Petition numbers were dropped from the Great Litany to match the book.
+- Lines the parish book doesn't print no longer carry a transliteration. The Telegram lesson skips the empty transliteration line for them.
+- Lesson 2's consonant pairs give a plain sound for each: γχ is "ng as in 'sing', then the ch of 'loch'", with συγχαρητήρια (sinharitiria, congratulations) as the everyday example. γκ, μπ and ντ get English anchor words plus their plain g/b/d sound at the start of a word, and σ before voiced consonants is "z as in 'zoo'".
+
+### Removed
+- Verification notes and "matches the book" marks from the lesson data and the study page. Notes under texts now give only the parish book page and any real wording difference.
+
+### Added
+- **About this app** section at the bottom of the study page's sidebar.
+
+## [0.7.0] - 2026-12-02
+
+### Added
+- Public repository with this changelog, a README, an MIT license for the code, a CC BY-SA 4.0 license for the lesson writing, and a `.gitignore` that keeps bot credentials and book scans out.
+- "About this app" page: a one-screen overview of what the course is, who it's for and how the pieces fit together.
+
+## [0.6.0] - 2026-12-02
+
+### Changed
+- Daily Telegram lessons now run from GitHub Actions in this repo instead of a Claude scheduled task, which had stopped firing. The bot token is stored as the encrypted `TG_TOKEN` repository secret.
+- The schedule uses two timers, one for daylight time and one for standard time, so the post always lands at 8:56 AM Pacific.
+
+### Added
+- Manual resend: **Actions → Daily Greek lesson → Run workflow**, with an optional date to send a missed day.
+- The workflow re-enables itself on every run so GitHub doesn't switch off the schedule after 60 quiet days.
+
+### Fixed
+- The missed Week 1 Tuesday lesson was resent to the channel.
+
+## [0.5.1] - 2026-12-02
+
+### Changed
+- Lesson 2 gives a real English sound for every vowel pair: ει, οι and υι are "ee" as in "see"; αι is "e" as in "met"; αυ and ευ are "av/af" and "ev/ef".
+- Lesson 1 does the same for ι, υ and ω.
+- Applied to the study page, the workbook and the Telegram posts.
+
+## [0.5.0] - 2026-12-01
+
+### Added
+- Handwriting tracing samples laid out like the parish book: Greek on the left, transliteration under each Greek line, English on the right, red speaker labels, dense text.
+- Several rounds of revision settled the style: single-line dashed letters in light gray (not hollow outlines or solid gray), upper and lowercase, 16 pt Greek with 11 pt transliteration and English.
+- Searchable PDF of the parish Liturgy book (book pages 3 to 34) for finding your place during the service. Kept private and not part of this repo.
+
+## [0.4.1] - 2026-11-29
+
+### Fixed
+- Fonts are uniform across the study page. Only Greek words use the Greek font, at the same size in every table, note and grammar point.
+
+## [0.4.0] - 2026-11-29
+
+### Added
+- Calendar strip at the top of the study page, based on the GOARCH calendar, with its fasting colors, symbols and saints. Tap a day for its fasting rule; arrows change the week.
+- Next feast, Milestones and Sunday at church cards in one even row under the calendar.
+
+### Changed
+- Matched 51 Divine Liturgy texts to the parish book's Greek, transliteration and English, including the petitions for the President and the American people. Applied to the study page, workbook and Telegram lessons.
+- Removed notes that described how the content was produced from the page, workbook and posts.
+
+### Fixed
+- The Show buttons now fully hide their column on desktop browsers.
+
+## [0.3.0] - 2026-11-29
+
+### Added
+- Daily lesson posts to the public Telegram channel [t.me/LiturgicalGreek](https://t.me/LiturgicalGreek) through @AnnunciationBot. Monday to Thursday each carry a quarter of the week's new lines, Friday is a read-aloud review, Saturday previews Sunday, Sunday has no new cards.
+
+### Changed
+- Post time moved to 8:56 AM Pacific.
+
+## [0.2.0] - 2026-11-29
+
+### Added
+- Printable Word workbook, one section per week, with tick boxes for each prayer and each day. Downloadable from the study page.
+
+## [0.1.0] - 2026-11-29
+
+### Added
+- Study page for the 24-week course. Opens on the current week and shows each prayer line by line with Greek, transliteration, word-for-word gloss and English. Each column can be hidden for self-quizzing. Milestone ticks save in the browser.
+- Transliteration rewritten to follow the parish book's style (ου = u, χ = h, γ = gh, αι = e) instead of the original course's "sounds like" scheme.
+- Course aligned to the Greek Orthodox Archdiocese of America calendar: New calendar for fixed feasts, Orthodox Paschalion for Pascha (May 2, 2027).

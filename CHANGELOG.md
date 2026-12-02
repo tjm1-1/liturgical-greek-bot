@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Study page copy** in `docs/study/`, served at [tjm1-1.github.io/liturgical-greek-bot/study/](https://tjm1-1.github.io/liturgical-greek-bot/study/): the published study page and its files exactly as they are live (artifact version 1796251488-452d, 2026-12-02). Each time the study page is published, the same version is committed here. The separate About page is no longer published; About lives inside the study page.
 - **Printables site** at [tjm1-1.github.io/liturgical-greek-bot](https://tjm1-1.github.io/liturgical-greek-bot/), so downloads work for anyone with the study page link: the workbook (PDF and Word), ready-made tracing sheets for the whole Liturgy and for each of its 23 sections, and a copy of the tracing builder. Files live in `docs/`.
 - **Progress that follows you:** each personal lesson from the bot has an Open Week link to that week on the study page and a Done ✓ button. Sundays bring a progress note ("done X of Y weeks") with catch-up links for weeks not marked done. /progress shows it any time. Finished weeks are stored encrypted with the rest; /stop deletes them.
 - **Church calendar engine** (`churchcal.js` and `churchcal.py`): for any date in any year it gives Orthodox Pascha, the fixed great feasts, the Triodion, Great Lent, Holy Week and Pentecostarion days, named Sundays, the fasting level and the tone of the week. Replaces dates that only worked for 2026–27.

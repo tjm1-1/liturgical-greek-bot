@@ -4,7 +4,7 @@ A 24-week course for learning liturgical Greek well enough to follow the Divine 
 
 ## Use it
 
-- **Study page:** [claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ](https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ). Opens on the current week. Each column (Greek, transliteration, gloss, English) can be hidden to quiz yourself. **Printables** (under Reference) has every download: the workbook with tick boxes (PDF and Word) and tracing sheets for any section of the Divine Liturgy. **About this app** (under Reference) explains how the parts fit together.
+- **Study page:** [claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ](https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ). Opens on the current week. Each column (Greek, transliteration, gloss, English) can be hidden to quiz yourself. **Printables** (under Reference) has every download: the workbook with tick boxes (PDF and Word) and tracing sheets for any section of the Divine Liturgy. **About this app** (under Reference) explains how the parts fit together. A copy of the current version is in `docs/study/` and on the [printables site](https://tjm1-1.github.io/liturgical-greek-bot/study/).
 - **Printables:** [tjm1-1.github.io/liturgical-greek-bot](https://tjm1-1.github.io/liturgical-greek-bot/). The workbook and tracing sheets, downloadable by anyone.
 - **Daily lesson:** join [t.me/LiturgicalGreek](https://t.me/LiturgicalGreek). A new lesson posts every day at 8:56 AM Pacific.
 - **Your own pace, plus service reminders:** open [t.me/AnnunciationBot](https://t.me/AnnunciationBot) and tap **Start**. Your Week 1 begins that Monday (or the next one), and you choose reminders before the livestreamed Sunday Orthros, Sunday Liturgy and feast-day services. The first reply can take up to 15 minutes. /stop deletes you.
@@ -38,6 +38,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | `bot.py`, `.github/workflows/bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders, every 15 minutes |
 | `services.json` | Extra livestreamed services (feasts) as `{"date", "time", "name", "kind"}`; `kind` "orthros" or "liturgy" replaces that day's usual Sunday time |
 | `docs/` | The printables site (GitHub Pages): workbook, tracing sheet PDFs and the tracing builder |
+| `docs/study/` | Copy of the current study page, updated each time the page is published. Workbook downloads there work only inside Claude; use the printables site for them |
 | `CHANGELOG.md` | Every change, newest first |
 
 ## Run your own copy

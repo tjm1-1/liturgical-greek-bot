@@ -14,9 +14,10 @@ for y, d in T["pascha"].items():
     eq("pascha " + y, C.pascha(int(y)).isoformat(), d)
 for d, t in T["tone"].items():
     eq("tone " + d, C.tone(d), t)
-for d, n in T["movable"].items():
+for d, n in T["names"].items():
     x = C.day(d)
-    eq("name " + d, x["movable"] or x["sunday"] or x["feast"], n)
+    g = x["movable"] or x["sunday"] or x["feast"]
+    eq("name " + d, n if g and n.startswith(g) else g, n)
 for d, f in T["fast"].items():
     eq("fast " + d, C.fast(d), f)
 

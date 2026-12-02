@@ -33,10 +33,10 @@ def chunk(lst, n, i):
     s = i * k + min(i, m)
     return lst[s:s + k + (1 if i < m else 0)]
 
-def build(day):
+def build(day, start=START):
     data = json.load(open(os.path.join(HERE, "data.json")))
     lessons = {x["num"]: x for x in data if x.get("num")}
-    delta = (day - START).days
+    delta = (day - start).days
     if delta < 0:
         return []
     week, wd = delta // 7 + 1, delta % 7

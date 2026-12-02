@@ -4,6 +4,7 @@ Usage: send_lesson.py [YYYY-MM-DD] [--dry]
 Reads token and chat id from token.txt / chat_id.txt next to this file."""
 import json, sys, os, datetime, html, urllib.request, urllib.parse
 from zoneinfo import ZoneInfo
+import churchcal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COURSE = "https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ"
@@ -66,7 +67,10 @@ def build(day, start=START):
         msgs = [head + "\nRead the whole lesson aloud, transliteration covered. Record and compare with the livestream.\n" + "\n".join(body)]
     elif wd == 5:
         sun = day + datetime.timedelta(days=1)
-        msgs = [head + f"\nPreview Sunday {sun:%b} {sun.day}: open that Liturgy on the Digital Chant Stand and read the apolytikion and the first lines of the Gospel.\n{DCS}"]
+        c = churchcal.day(sun)
+        about = "; ".join(x for x in (c["sunday"], c["feast"]) if x)
+        about = (f", {e(about)}" if about else "") + (f", {c['toneName']}" if c["tone"] else "")
+        msgs = [head + f"\nPreview Sunday {sun:%b} {sun.day}{about}: open that Liturgy on the Digital Chant Stand and read the apolytikion and the first lines of the Gospel.\n{DCS}"]
     else:
         msgs = [head + "\nNo new cards. Orthros 9:00, Liturgy 10:00. Follow along in the red book, then note which fixed texts you followed without the English."]
     msgs[-1] += foot

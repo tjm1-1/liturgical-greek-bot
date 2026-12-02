@@ -5,6 +5,8 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Church calendar engine** (`churchcal.js` and `churchcal.py`): for any date in any year it gives Orthodox Pascha, the fixed great feasts, the Triodion, Great Lent, Holy Week and Pentecostarion days, named Sundays, the fasting level and the tone of the week. Replaces dates that only worked for 2026–27.
+- The Saturday Telegram preview names the coming Sunday and its tone.
 - **Personal lessons and livestream reminders** from @AnnunciationBot. Tap Start in a private chat with the bot and your own Week 1 begins (that day if it's a Monday, otherwise the next Monday), with each day's lesson at 8:56 AM Pacific. Buttons turn on or off the daily lesson, a reminder 15 minutes before Sunday Orthros (9:00) and Sunday Liturgy (10:00) with the livestream link, and feast-day reminders (times go in `services.json`). /stop deletes you. The bot keeps only the Telegram chat number, start date and choices, encrypted; no names, usernames, phone numbers or messages. Replies to taps can take up to about 15 minutes.
 - **Printables** on the study page, under Reference: pick any sections of the Divine Liturgy (parish book pp. 3–34, in service order), choose whether to show English and transliteration, set the Greek size, font, trace style and color, preview the pages, then download a letter-size PDF to print. Built from the tracing samples below.
 

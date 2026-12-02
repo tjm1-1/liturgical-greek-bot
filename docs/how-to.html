@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Use Liturgical Greek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf7;--surface:#f3efe8;--ink:#1d1b1a;--muted:#625c57;--line:#e3ddd5;--accent:#a3201b;
+--greek:"GFS Didot","Noto Serif",Georgia,serif;--serif:"Noto Serif",Georgia,serif;--ui:"Inter",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#211e1c;--ink:#ece7e1;--muted:#a69e96;--line:#33302c;--accent:#e0675c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+a{color:var(--accent);overflow-wrap:anywhere}
+.dg{font-family:var(--greek);font-size:clamp(2rem,6.5vw,3rem);line-height:1.12;margin:0}
+.dt{font-family:var(--ui);color:var(--muted);font-size:.92rem;margin:6px 0 0}
+.deco{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font-weight:600;font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 8px}
+.sub{font-family:var(--ui);color:var(--muted);margin:0 0 20px}
+ol{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+ol>li{counter-increment:s;background:var(--surface);border-radius:6px;padding:14px 16px 14px 54px;position:relative}
+ol>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--ui);font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+h2{font-family:var(--ui);font-size:1rem;font-weight:600;margin:2px 0 4px}
+li p{margin:0 0 6px}
+li p:last-child{margin-bottom:0}
+.k{font-family:var(--ui);font-size:.9rem;color:var(--muted)}
+.go{font-family:var(--ui);font-weight:600;text-decoration:none}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--ui);font-size:.85rem;color:var(--muted)}
+.btn{font-family:var(--ui);display:inline-block;text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer}
+@media print{
+  @page{size:letter;margin:.45in .55in}
+  :root{--bg:#fff;--surface:#f3efe8;--ink:#1d1b1a;--muted:#555;--accent:#a3201b;color-scheme:light}
+  body{font-size:9.6pt;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .deco{padding-bottom:6px;margin-bottom:8px}
+  .dg{font-size:22pt}.dt{font-size:8.5pt;margin-top:2px}
+  h1{font-size:16pt;margin:0 0 2px}
+  .sub{margin:0 0 8px;font-size:9pt}
+  ol{gap:5px}
+  ol>li{padding:7px 10px 7px 38px;break-inside:avoid}
+  ol>li::before{left:10px;top:8px;width:19px;height:19px;font-size:8pt}
+  h2{font-size:10.5pt;margin:0 0 1px}
+  li p{margin:0 0 2px}
+  .k{font-size:8.6pt}
+  a{text-decoration:none;color:var(--ink)}
+  .go{color:var(--accent)}
+  footer{margin-top:8px;padding-top:5px;font-size:8pt}
+  .noprint{display:none}
+}
+</style></head><body><main>
+<div class="deco"><p class="dg" lang="grc">Κύριε, ἐλέησον.</p><p class="dt">Kyrie, eleison. Lord, have mercy.</p></div>
+<h1>How to use Liturgical Greek</h1>
+<p class="sub">A 24-week course for following the Divine Liturgy in Greek. No Greek is needed to start. These six steps cover everything.</p>
+
+<ol>
+<li><h2>Get the daily lesson on Telegram</h2>
+<p>Install Telegram, open <a class="go" href="https://t.me/AnnunciationBot">t.me/AnnunciationBot</a> and tap <b>Start</b>. The reply can take up to 15 minutes. It tells you when your Week 1 begins (that Monday, or the next one) and lets you turn on or off the daily lesson at 8:56 AM Pacific and reminders before Sunday Orthros, Sunday Liturgy and feast-day services.</p>
+<p class="k">Each lesson has an <b>Open Week</b> link and a <b>Done ✓</b> button: tap Done when you finish the week. Send /progress to see the weeks you have done, or /stop to delete everything the bot keeps. To read along without signing up, follow <a href="https://t.me/LiturgicalGreek">t.me/LiturgicalGreek</a>.</p></li>
+
+<li><h2>Open the study page</h2>
+<p><a class="go" href="https://tjm1-1.github.io/liturgical-greek-bot/study/">tjm1-1.github.io/liturgical-greek-bot/study</a> has every lesson line by line: the Greek, the transliteration, a word-for-word gloss, the English and a grammar note. Use the menu button for the contents.</p>
+<p class="k">Put it on an Android home screen: open the link in Chrome, tap the ⋮ menu, then <b>Add to home screen</b>.</p></li>
+
+<li><h2>Set your start date</h2>
+<p>The first time the page opens, tap <b>Start today</b>, or <b>Start on another date</b> to pick an earlier day. Your weeks count from that date, so the page always opens on your current week. To change it later, tap <b>Change start date</b> under the week's title.</p>
+<p class="k">Opening a lesson from the bot's Open Week link sets the date for you. The page remembers it on that phone or computer only.</p></li>
+
+<li><h2>Practice 15 to 30 minutes a day, six days a week</h2>
+<p>Follow <b>Daily practice</b> in the menu: read yesterday's rows aloud, learn 3 to 5 new rows, listen to a church recording, review flashcards, then copy one row by hand. In a lesson, hide any column to quiz yourself.</p>
+<p class="k">Flashcards: one row per card, 5 to 8 new cards a day. Keep them in six boxes, or use any free flashcard app with spaced repetition. Sunday has no new cards.</p></li>
+
+<li><h2>Print what you want on paper</h2>
+<p><a class="go" href="https://tjm1-1.github.io/liturgical-greek-bot/">tjm1-1.github.io/liturgical-greek-bot</a> has the workbook (PDF or Word) with a section and tick boxes for each week, and tracing sheets for the whole Liturgy or any section. <b>Make your own</b> lets you choose sections, size and font.</p>
+<p class="k">Print on letter paper at 100% (actual size).</p></li>
+
+<li><h2>Follow along on Sunday</h2>
+<p>Greek Orthodox Church of the Annunciation, 616 Alhambra Blvd, Sacramento. Orthros 9:00 AM, Divine Liturgy 10:00 AM, coffee hour after.</p>
+<p class="k">Can't be there? Watch the livestream on YouTube from <b>Live Services</b> at <a href="https://annunciationsac.org">annunciationsac.org</a>. It is also the best way to hear the texts sung.</p></li>
+</ol>
+
+<footer>Code MIT · Lessons CC BY-SA 4.0 <span class="noprint">· <button class="btn" onclick="print()">Print this page</button></span></footer>
+</main></body></html>

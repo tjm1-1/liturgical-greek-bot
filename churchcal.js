@@ -111,6 +111,12 @@
     [107, 113, 'Sunday after Theophany']
   ];
 
+  // Sunday Gospel names for single dates, copied exactly from GOARCH's readings
+  // pages. The Greek Lukan cycle reorders some Sundays, so these are not computed.
+  const LECTIONARY = {
+    '2026-12-06': 'Tenth Sunday of Luke'
+  };
+
   const TONE_NAMES = ['First Tone', 'Second Tone', 'Third Tone', 'Fourth Tone',
     'Plagal of the First Tone', 'Plagal of the Second Tone', 'Grave Tone', 'Plagal of the Fourth Tone'];
   // Bright Week: each day takes its own tone (Grave is skipped).
@@ -177,7 +183,7 @@
     if (MOVABLE[o] !== undefined) return MOVABLE[o];
     const m = md(d);
     for (const [a, b, name] of FIXED_SUNDAYS) if (m >= a && m <= b) return name;
-    return null;
+    return LECTIONARY[iso(d)] || null;
   }
 
   function day(x) {

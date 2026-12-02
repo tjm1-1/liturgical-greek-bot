@@ -3,7 +3,8 @@
   "pascha": "Orthodox Pascha 2024-2032 (2027-05-02 also on the study page)",
   "tone": "OCA daily readings pages, www.oca.org/readings/daily/YYYY/MM/DD, fetched 2026-12-02",
   "movable": "Study page calendar (SAINTS), Nov 29 2026 to May 9 2027",
-  "fast": "Study page calendar (fastOf), Nov 29 2026 to Jun 20 2027"
+  "fast": "Study page calendar (fastOf), Nov 29 2026 to Jun 20 2027",
+  "goarch": "GOARCH readings page for 2026-12-06, pasted by the user 2026-12-02"
  },
  "pascha": {
   "2024": "2024-05-05",
@@ -67,7 +68,8 @@
   "2027-05-06": "Bright Thursday",
   "2027-05-07": "Life-giving Spring",
   "2027-05-08": "Bright Saturday",
-  "2027-05-09": "Sunday of Thomas"
+  "2027-05-09": "Sunday of Thomas",
+  "2026-12-06": "Tenth Sunday of Luke"
  },
  "fast": {
   "2026-11-29": "fish",

@@ -4,6 +4,7 @@ A 24-week course for learning liturgical Greek well enough to follow the Divine 
 
 ## Use it
 
+- **About:** [a one-page overview](https://claude.ai/artifact/SMcKaoGNGsvBJh1rrorCVi) of what the course is and how it fits together.
 - **Study page:** [claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ](https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ). Opens on the current week. Each column (Greek, transliteration, gloss, English) can be hidden to quiz yourself. The **Download printable workbook** button saves a Word file with tick boxes for each prayer and each day.
 - **Daily lesson:** join [t.me/LiturgicalGreek](https://t.me/LiturgicalGreek). A new lesson posts every day at 8:56 AM Pacific.
 

@@ -25,7 +25,7 @@ def items(lesson):
 
 def fmt_item(kind, r):
     if kind == "g":
-        return f"<b>{e(r[0])}</b>\n<i>{e(r[1])}</i>\n{e(r[2])}"
+        return f"<b>{e(r[0])}</b>\n" + (f"<i>{e(r[1])}</i>\n" if r[1] else "") + e(r[2])
     return f"<b>{e(r[0])}</b> · " + " · ".join(e(c) for c in r[1:])
 
 def chunk(lst, n, i):
@@ -62,7 +62,7 @@ def build(day):
             if c != cap:
                 body.append(f"\n<u>{e(c)}</u>")
                 cap = c
-            body.append(f"{e(r[0])}\n<i>{e(r[1])}</i>")
+            body.append(e(r[0]) + (f"\n<i>{e(r[1])}</i>" if r[1] else ""))
         msgs = [head + "\nRead the whole lesson aloud, transliteration covered. Record and compare with the livestream.\n" + "\n".join(body)]
     elif wd == 5:
         sun = day + datetime.timedelta(days=1)

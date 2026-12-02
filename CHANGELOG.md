@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Printables site** at [tjm1-1.github.io/liturgical-greek-bot](https://tjm1-1.github.io/liturgical-greek-bot/), so downloads work for anyone with the study page link: the workbook (PDF and Word), ready-made tracing sheets for the whole Liturgy and for each of its 23 sections, and a copy of the tracing builder. Files live in `docs/`.
 - **Progress that follows you:** each personal lesson from the bot has an Open Week link to that week on the study page and a Done ✓ button. Sundays bring a progress note ("done X of Y weeks") with catch-up links for weeks not marked done. /progress shows it any time. Finished weeks are stored encrypted with the rest; /stop deletes them.
 - **Church calendar engine** (`churchcal.js` and `churchcal.py`): for any date in any year it gives Orthodox Pascha, the fixed great feasts, the Triodion, Great Lent, Holy Week and Pentecostarion days, named Sundays, the fasting level and the tone of the week. Replaces dates that only worked for 2026–27.
 - The Saturday Telegram preview names the coming Sunday and its tone.
@@ -14,6 +15,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - **Printables** on the study page, under Reference: pick any sections of the Divine Liturgy (parish book pp. 3–34, in service order), choose whether to show English and transliteration, set the Greek size, font, trace style and color, preview the pages, then download a letter-size PDF to print. Built from the tracing samples below.
 
 ### Changed
+- The study page's Printables section lists every download, and This week links there instead of having its own workbook buttons.
 - The About page now lives only inside the study page (Reference > About this app) and describes Printables. The README links there instead of the separate About page.
 
 ## [0.8.0] - 2026-12-02

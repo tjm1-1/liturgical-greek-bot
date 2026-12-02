@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Progress that follows you:** each personal lesson from the bot has an Open Week link to that week on the study page and a Done ✓ button. Sundays bring a progress note ("done X of Y weeks") with catch-up links for weeks not marked done. /progress shows it any time. Finished weeks are stored encrypted with the rest; /stop deletes them.
 - **Church calendar engine** (`churchcal.js` and `churchcal.py`): for any date in any year it gives Orthodox Pascha, the fixed great feasts, the Triodion, Great Lent, Holy Week and Pentecostarion days, named Sundays, the fasting level and the tone of the week. Replaces dates that only worked for 2026–27.
 - The Saturday Telegram preview names the coming Sunday and its tone.
 - **Personal lessons and livestream reminders** from @AnnunciationBot. Tap Start in a private chat with the bot and your own Week 1 begins (that day if it's a Monday, otherwise the next Monday), with each day's lesson at 8:56 AM Pacific. Buttons turn on or off the daily lesson, a reminder 15 minutes before Sunday Orthros (9:00) and Sunday Liturgy (10:00) with the livestream link, and feast-day reminders (times go in `services.json`). /stop deletes you. The bot keeps only the Telegram chat number, start date and choices, encrypted; no names, usernames, phone numbers or messages. Replies to taps can take up to about 15 minutes.

@@ -33,7 +33,7 @@ HORIZON = dt.timedelta(minutes=20)    # a run waits for events this close
 MIN_RUN = dt.timedelta(minutes=2)     # and listens for taps at least this long
 BRANCH = "bot-state"
 STATE_FILE = "state.bin"
-META = 1  # bump to re-send the bot's description and command list
+META = 2  # bump to re-send the bot's description and command list
 
 # Built-in Sunday services: kind -> (name, start time)
 SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
@@ -168,6 +168,40 @@ def services_on(day):
     return [(f"{start:%Y-%m-%dT%H:%M} {k}", k, name, start) for k, name, start in out]
 
 
+# ---------- progress ----------
+
+def week_of(sub, day):
+    return (day - dt.date.fromisoformat(sub["s"])).days // 7 + 1
+
+
+def done_btn(sub, week):
+    on = week in sub.get("w", [])
+    return {"text": f"✅ Week {week} done" if on else f"Done ✓ Week {week}", "callback_data": f"w:{week}"}
+
+
+def lesson_kb(sub, week):
+    return {"inline_keyboard": [[{"text": f"Open Week {week}", "url": f"{send_lesson.COURSE}#week-{week}"},
+                                 done_btn(sub, week)]]}
+
+
+def progress(sub, today):
+    """Text and buttons: weeks done so far, with catch-up links for unmarked ones."""
+    cur = max(0, min(week_of(sub, today), 24))
+    if cur == 0:
+        return "Your Week 1 hasn't started yet.", None
+    done = [w for w in sub.get("w", []) if w <= cur]
+    missed = [w for w in range(1, cur) if w not in done]
+    text = f"<b>Progress:</b> done {len(done)} of {cur} week{'s' if cur > 1 else ''}."
+    if missed:
+        text += " Not marked done yet: Week " + ", ".join(map(str, missed)) + \
+                ". Catch up on the course page, then tap Done."
+    rows = [[{"text": f"Catch up: Week {w}", "url": f"{send_lesson.COURSE}#week-{w}"}, done_btn(sub, w)]
+            for w in missed[:5]]
+    if cur not in done:
+        rows.append([{"text": f"Open Week {cur}", "url": f"{send_lesson.COURSE}#week-{cur}"}, done_btn(sub, cur)])
+    return text, ({"inline_keyboard": rows} if rows else None)
+
+
 # ---------- handlers ----------
 
 def keyboard(sub):
@@ -178,7 +212,7 @@ def keyboard(sub):
 
 
 PRIVACY = ("The bot keeps only the number Telegram uses to reach this chat, "
-           "your start date and your choices, encrypted. No name, username, "
+           "your start date, your choices and the weeks you mark done, encrypted. No name, username, "
            "phone number or messages are kept. /stop deletes all of it.")
 
 
@@ -188,7 +222,10 @@ def welcome(sub, today):
     return (f"<b>Liturgical Greek</b>\n\nYour Week 1 begins {when}. A short lesson comes "
             f"every day at 8:56 AM Pacific, and a reminder before the livestreamed "
             f"services you choose below. Tap a line to turn it on or off.\n\n"
-            f"{PRIVACY}\n\nCommands: /settings /today /restart /stop")
+            f"Each lesson has an Open Week link to the course page and a Done button, "
+            f"so your progress follows you to any device. "
+            f"On Sundays you get a progress note with catch-up links for weeks not yet marked done.\n\n"
+            f"{PRIVACY}\n\nCommands: /settings /today /progress /restart /stop")
 
 
 def handle(state, u, today):
@@ -207,6 +244,16 @@ def handle(state, u, today):
             return
         if sub is None and data != "cancel":
             note = "You're not signed up. Send /start to begin."
+        elif data.startswith("w:") and data[2:].isdigit() and 1 <= int(data[2:]) <= 24:
+            w = int(data[2:])
+            weeks = set(sub.get("w", []))
+            weeks ^= {w}
+            sub["w"] = sorted(weeks)
+            kb = msg.get("reply_markup") or {"inline_keyboard": []}
+            kb = {"inline_keyboard": [[done_btn(sub, w) if b.get("callback_data") == data else b for b in row]
+                                      for row in kb["inline_keyboard"]]}
+            api("editMessageReplyMarkup", chat_id=chat, message_id=msg["message_id"], reply_markup=kb)
+            note = f"Week {w} marked done" if w in weeks else f"Week {w} unmarked"
         elif data.startswith("t:") and data[2:] in DEFAULTS:
             sub[data[2:]] = not sub.get(data[2:])
             api("editMessageReplyMarkup", chat_id=chat, message_id=msg["message_id"], reply_markup=keyboard(sub))
@@ -240,6 +287,7 @@ def handle(state, u, today):
     elif cmd == "/restart":
         sub["s"] = week1(today).isoformat()
         sub.pop("ls", None)
+        sub.pop("w", None)
         sub["l"] = True
         say(chat, welcome(sub, today), keyboard(sub))
     elif cmd == "/today":
@@ -247,8 +295,10 @@ def handle(state, u, today):
         if not msgs:
             s = dt.date.fromisoformat(sub["s"])
             msgs = [f"Your Week 1 begins Monday, {s:%B} {s.day}." if s > today else "You've finished all 24 weeks."]
-        for t in msgs:
-            say(chat, t)
+        for i, t in enumerate(msgs):
+            say(chat, t, lesson_kb(sub, week_of(sub, today)) if i == len(msgs) - 1 and 1 <= week_of(sub, today) <= 24 else None)
+    elif cmd == "/progress":
+        say(chat, *progress(sub, today))
     elif cmd == "/privacy":
         say(chat, PRIVACY)
     else:
@@ -257,10 +307,10 @@ def handle(state, u, today):
 
 # ---------- scheduled sends ----------
 
-def send_to(state, chat, texts):
+def send_to(state, chat, texts, kb=None):
     try:
-        for t in texts:
-            say(chat, t)
+        for i, t in enumerate(texts):
+            say(chat, t, kb if i == len(texts) - 1 else None)
             time.sleep(0.05)
         return True
     except Blocked:
@@ -279,12 +329,16 @@ def due(state, t):
             if start > today:
                 continue
             msgs = send_lesson.build(today, start)
+            kb = lesson_kb(sub, week_of(sub, today)) if msgs else None
             if not msgs:
                 msgs = ["You've finished all 24 weeks of the course. Daily lessons are now off; "
                         "service reminders stay as they are. Send /restart to go through it again."]
                 sub["l"] = False
-            if send_to(state, chat, msgs) and chat in state["subs"]:
+            if send_to(state, chat, msgs, kb) and chat in state["subs"]:
                 sub["ls"] = today.isoformat()
+                if today.weekday() == 6 and kb:
+                    text, pkb = progress(sub, today)
+                    send_to(state, chat, [text], pkb)
             changed = True
     for k, kind, name, start in services_on(today):
         if k in state["rem"] or not (start - LEAD <= t < start + LATE):
@@ -325,6 +379,7 @@ def main():
             {"command": "start", "description": "Begin the course and choose reminders"},
             {"command": "settings", "description": "Change lessons and reminders"},
             {"command": "today", "description": "Send today's lesson again"},
+            {"command": "progress", "description": "Weeks done and catch-up links"},
             {"command": "restart", "description": "Start over at Week 1"},
             {"command": "privacy", "description": "What the bot keeps"},
             {"command": "stop", "description": "Stop and delete everything about me"}])

@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Send the day's Greek lesson to Telegram.
+Usage: send_lesson.py [YYYY-MM-DD] [--dry]
+Reads token and chat id from token.txt / chat_id.txt next to this file."""
+import json, sys, os, datetime, html, urllib.request, urllib.parse
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+COURSE = "https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ"
+DCS = "https://dcs.goarch.org"
+START = datetime.date(2026, 11, 30)  # Monday of week 1
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+e = html.escape
+
+def items(lesson):
+    out = []
+    for b in lesson["blocks"]:
+        if b["t"] == "greek":
+            for r in b["rows"]:
+                out.append((b.get("cap") or "", "g", r))
+        elif b["t"] == "table":
+            for r in b["rows"]:
+                out.append((b.get("cap") or "", "t", r))
+    return out
+
+def fmt_item(kind, r):
+    if kind == "g":
+        return f"<b>{e(r[0])}</b>\n<i>{e(r[1])}</i>\n{e(r[2])}"
+    return f"<b>{e(r[0])}</b> · " + " · ".join(e(c) for c in r[1:])
+
+def chunk(lst, n, i):
+    k, m = divmod(len(lst), n)
+    s = i * k + min(i, m)
+    return lst[s:s + k + (1 if i < m else 0)]
+
+def build(day):
+    data = json.load(open(os.path.join(HERE, "data.json")))
+    lessons = {x["num"]: x for x in data if x.get("num")}
+    delta = (day - START).days
+    if delta < 0:
+        return []
+    week, wd = delta // 7 + 1, delta % 7
+    if week > 24:
+        return []
+    L = lessons[week]
+    head = f"<b>Week {week} · {DAYS[wd]}</b> · {e(L['title'])}"
+    foot = f'\n\n<a href="{COURSE}">Course page</a>'
+    if wd <= 3:
+        part = chunk(items(L), 4, wd)
+        body, cap = [], None
+        for c, kind, r in part:
+            if c and c != cap:
+                body.append(f"\n<u>{e(c)}</u>")
+                cap = c
+            body.append(fmt_item(kind, r))
+        msgs = [head + f"\nNew rows {wd+1} of 4" + "\n" + "\n\n".join(body)]
+    elif wd == 4:
+        body, cap = [], None
+        for c, kind, r in items(L):
+            if kind != "g":
+                continue
+            if c != cap:
+                body.append(f"\n<u>{e(c)}</u>")
+                cap = c
+            body.append(f"{e(r[0])}\n<i>{e(r[1])}</i>")
+        msgs = [head + "\nRead the whole lesson aloud, transliteration covered. Record and compare with the livestream.\n" + "\n".join(body)]
+    elif wd == 5:
+        sun = day + datetime.timedelta(days=1)
+        msgs = [head + f"\nPreview Sunday {sun:%b} {sun.day}: open that Liturgy on the Digital Chant Stand and read the apolytikion and the first lines of the Gospel.\n{DCS}"]
+    else:
+        msgs = [head + "\nNo new cards. Orthros 9:00, Liturgy 10:00. Follow along in the red book, then note which fixed texts you followed without the English."]
+    msgs[-1] += foot
+    # split anything over Telegram's 4096 limit on blank lines
+    out = []
+    for m in msgs:
+        while len(m) > 4000:
+            cut = m.rfind("\n\n", 0, 4000)
+            cut = cut if cut > 0 else m.rfind("\n", 0, 4000)
+            out.append(m[:cut]); m = m[cut:].lstrip("\n")
+        out.append(m)
+    return out
+
+def send(text):
+    tok = open(os.path.join(HERE, "token.txt")).read().strip()
+    chat = open(os.path.join(HERE, "chat_id.txt")).read().strip()
+    q = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML",
+                                "disable_web_page_preview": "true"}).encode()
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{tok}/sendMessage", q) as r:
+        res = json.load(r)
+    if not res.get("ok"):
+        raise SystemExit(res)
+
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    day = (datetime.date.fromisoformat(args[0]) if args
+           else datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date())
+    msgs = build(day)
+    stamp = os.path.join(HERE, "last_sent.txt")
+    dry = "--dry" in sys.argv
+    if not dry and "--force" not in sys.argv and os.path.exists(stamp) and open(stamp).read().strip() == str(day):
+        raise SystemExit(f"{day}: already sent")
+    for m in msgs:
+        print(m, "\n---") if "--dry" in sys.argv else send(m)
+    if not dry:
+        open(stamp, "w").write(str(day))
+    print(f"{day}: {len(msgs)} message(s){' (dry run)' if '--dry' in sys.argv else ' sent'}")

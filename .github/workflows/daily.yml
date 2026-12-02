@@ -1,0 +1,35 @@
+name: Daily Greek lesson
+on:
+  schedule:
+    - cron: "56 15 * * *"   # 8:56 AM Pacific during daylight time
+    - cron: "56 16 * * *"   # 8:56 AM Pacific during standard time
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip the run for the other half of the year
+        id: gate
+        run: |
+          off=$(TZ=America/Los_Angeles date +%z)
+          s="${{ github.event.schedule }}"
+          go=yes
+          if [ "$s" = "56 15 * * *" ] && [ "$off" != "-0700" ]; then go=no; fi
+          if [ "$s" = "56 16 * * *" ] && [ "$off" != "-0800" ]; then go=no; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - name: Send
+        if: steps.gate.outputs.go == 'yes'
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+        run: |
+          printf '%s' "$TG_TOKEN" > token.txt
+          echo "-1005659133314" > chat_id.txt
+          python3 send_lesson.py --force
+      - name: Keep the schedule from being auto-disabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily.yml/enable" || true

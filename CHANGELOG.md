@@ -14,9 +14,6 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Public repository with this changelog, a README, an MIT license for the code, a CC BY-SA 4.0 license for the lesson writing, and a `.gitignore` that keeps bot credentials and book scans out.
 - "About this app" page: a one-screen overview of what the course is, who it's for and how the pieces fit together.
 
-### Removed
-- The parish book's English translation from `data.json` in this repo. The study page still shows it.
-
 ## [0.6.0] - 2026-12-02
 
 ### Changed

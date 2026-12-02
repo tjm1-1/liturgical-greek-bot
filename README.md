@@ -43,6 +43,8 @@ Transliteration follows the style of a common parish edition of the Liturgy: ο�
 
 ## Run your own copy
 
+The full guide, with forking, Pages, the bot, editing lessons, the text rules and pull requests, is **[Work on Liturgical Greek](https://tjm1-1.github.io/liturgical-greek-bot/contribute.html)**. The short version:
+
 1. Fork this repo.
 2. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and add it as an admin of your channel.
 3. In your fork, go to **Settings → Secrets and variables → Actions → New repository secret**. Name it `TG_TOKEN` and paste the bot token.

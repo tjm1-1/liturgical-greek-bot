@@ -50,7 +50,7 @@ The course starts Monday, November 30, 2026 (`START` in `send_lesson.py`).
 
 - Greek liturgical texts are checked against the parish's printed Divine Liturgy and the [GOARCH Digital Chant Stand](https://dcs.goarch.org).
 - Feast and fasting dates follow the [GOARCH calendar](https://www.goarch.org/chapel/calendar).
-- The parish book's own English translation, page scans and PDF are not included here. They belong to the publisher.
+- Liturgy texts in `data.json` keep the parish book's English exactly as printed (the `book` field). Page scans and the book PDF are not included.
 
 ## License
 

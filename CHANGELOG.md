@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Church calendar engine** (`churchcal.js` and `churchcal.py`): for any date in any year it gives Orthodox Pascha, the fixed great feasts, the Triodion, Great Lent, Holy Week and Pentecostarion days, named Sundays, the fasting level and the tone of the week. Replaces dates that only worked for 2026–27.
 - **Printables** on the study page, under Reference: pick any sections of the Divine Liturgy (parish book pp. 3–34, in service order), choose whether to show English and transliteration, set the Greek size, font, trace style and color, preview the pages, then download a letter-size PDF to print. Built from the tracing samples below.
 
 ### Changed

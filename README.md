@@ -26,6 +26,8 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | --- | --- |
 | `data.json` | All 24 lessons plus the introduction pages |
 | `send_lesson.py` | Builds the day's Telegram message from `data.json` and sends it |
+| `churchcal.js`, `churchcal.py` | Church calendar for any date: Pascha, fixed and movable feasts, named Sundays, fasting level and tone of the week. Same results in the browser and in the bot |
+| `test_churchcal.js`, `test_churchcal.py`, `churchcal_checks.json` | Checks the calendar against published values and that both versions agree |
 | `.github/workflows/daily.yml` | Runs the send every day at 8:56 AM Pacific |
 | `CHANGELOG.md` | Every change, newest first |
 
@@ -48,7 +50,7 @@ The course starts Monday, November 30, 2026 (`START` in `send_lesson.py`).
 ## Sources
 
 - Greek liturgical texts are checked against the parish's printed Divine Liturgy and the [GOARCH Digital Chant Stand](https://dcs.goarch.org).
-- Feast and fasting dates follow the [GOARCH calendar](https://www.goarch.org/chapel/calendar).
+- Feast and fasting dates follow the [GOARCH calendar](https://www.goarch.org/chapel/calendar): fixed feasts on the Revised Julian calendar, the movable cycle from each year's Orthodox Pascha. Tones of the week are checked against the [OCA daily readings](https://www.oca.org/readings).
 - Liturgy texts in `data.json` keep the parish book's English exactly as printed (the `book` field). Page scans and the book PDF are not included.
 
 ## License

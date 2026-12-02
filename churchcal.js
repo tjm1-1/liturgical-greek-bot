@@ -43,13 +43,12 @@
 
   // ---------- movable cycle, by days from Pascha ----------
   const MOVABLE = {
-    '-77': 'Sunday of Zacchaeus',
-    '-70': 'Sunday of the Publican and the Pharisee',
+    '-70': 'Sunday of the Publican and Pharisee',
     '-63': 'Sunday of the Prodigal Son',
     '-57': 'Saturday of Souls',
-    '-56': 'Sunday of the Last Judgment (Meatfare)',
+    '-56': 'Judgment Sunday (Meatfare Sunday)',
     '-50': 'Saturday of the Holy Ascetics',
-    '-49': 'Forgiveness Sunday (Cheesefare)',
+    '-49': 'Forgiveness Sunday',
     '-48': 'Clean Monday',
     '-43': 'Saturday of St. Theodore',
     '-42': 'Sunday of Orthodoxy',
@@ -100,22 +99,21 @@
   };
   // Sundays named by a fixed window of dates.
   const FIXED_SUNDAYS = [
-    [713, 719, 'Sunday of the Holy Fathers of the Fourth Ecumenical Council'],
-    [907, 913, 'Sunday before the Holy Cross'],
-    [915, 921, 'Sunday after the Holy Cross'],
-    [1011, 1017, 'Sunday of the Holy Fathers of the Seventh Ecumenical Council'],
-    [1211, 1217, 'Sunday of the Holy Forefathers'],
-    [1218, 1224, 'Sunday before the Nativity'],
-    [1226, 1231, 'Sunday after the Nativity'],
-    [102, 105, 'Sunday before Theophany'],
-    [107, 113, 'Sunday after Theophany']
+    [713, 719, 'Sunday of the Holy Fathers of the 4th Ecumenical Council'],
+    [907, 913, 'Sunday before Holy Cross'],
+    [915, 921, 'Sunday after Holy Cross'],
+    [1011, 1017, 'Sunday of the 7th Ecumenical Council'],
+    [1211, 1217, '11th Sunday of Luke'],
+    [1218, 1224, 'Sunday before Nativity'],
+    [1226, 1231, 'Sunday after Nativity'],
+    [102, 105, 'Sunday before Epiphany'],
+    [107, 113, 'Sunday after Epiphany']
   ];
-
-  // Sunday Gospel names for single dates, copied exactly from GOARCH's readings
-  // pages. The Greek Lukan cycle reorders some Sundays, so these are not computed.
-  const LECTIONARY = {
-    '2026-12-06': 'Tenth Sunday of Luke'
-  };
+  // Feasts whose readings replace the Sunday of Luke or Matthew that day.
+  const TAKES_SUNDAY = new Set([130, 202, 806, 901, 815, 829, 914, 926, 1018, 1116, 1121, 1130]);
+  // Wednesdays and Fridays outside the long fasts that GOARCH relaxes for a feast.
+  const RELAX_FISH = new Set([202, 806, 908, 1121]);
+  const RELAX_WINE = new Set([702, 901, 1001, 1006, 1112]);
 
   const TONE_NAMES = ['First Tone', 'Second Tone', 'Third Tone', 'Fourth Tone',
     'Plagal of the First Tone', 'Plagal of the Second Tone', 'Grave Tone', 'Plagal of the Fourth Tone'];
@@ -156,9 +154,9 @@
     const m = md(d), dow = d.getDay(), wf = dow === 3 || dow === 5, wkend = dow === 0 || dow === 6;
     const o = diff(d, pascha(d.getFullYear()));
     // Nativity fast and the Twelve Days
-    if (m >= 1115 && m <= 1217) return m === 1125 ? 'wine' : (wf ? 'strict' : 'fish');
-    if (m >= 1218 && m <= 1223) return 'wine';
-    if (m === 1224 || m === 105) return 'strict';
+    if (m >= 1115 && m <= 1211) return m === 1121 ? 'fish' : (wf ? 'strict' : 'fish');
+    if (m >= 1212 && m <= 1220) return wkend || m === 1215 || m === 1217 || m === 1220 ? 'wine' : 'strict';
+    if (m >= 1221 && m <= 1224 || m === 105) return wkend ? 'wine' : 'strict';
     if (m >= 1225 || m <= 104 || m === 106) return 'free';
     // movable cycle
     if ((o >= -69 && o <= -64) || (o >= 0 && o <= 6) || (o >= 50 && o <= 55)) return 'free';
@@ -173,8 +171,9 @@
     if (o >= 57 && m <= 628) return wf ? 'wine' : 'fish';
     // Dormition fast
     if (m >= 801 && m <= 814) return m === 806 ? 'fish' : (wkend ? 'wine' : 'strict');
-    if (m === 829 || m === 914) return 'strict';
-    if (m === 224 && wf) return 'wine';
+    if (m === 829 || m === 914) return wkend ? 'wine' : 'strict';
+    if (wf && RELAX_FISH.has(m)) return 'fish';
+    if (wf && (RELAX_WINE.has(m) || m === 224)) return 'wine';
     return wf ? 'strict' : 'free';
   }
 
@@ -183,7 +182,65 @@
     if (MOVABLE[o] !== undefined) return MOVABLE[o];
     const m = md(d);
     for (const [a, b, name] of FIXED_SUNDAYS) if (m >= a && m <= b) return name;
-    return LECTIONARY[iso(d)] || null;
+    if (TAKES_SUNDAY.has(m)) return null;
+    return lectionary(d, o);
+  }
+
+  function ordinal(n) {
+    const s = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+    return n + s;
+  }
+  function sundaysBetween(a, b) {          // Sundays strictly after a and strictly before b
+    const out = [];
+    for (let s = addDays(a, 7 - a.getDay()); diff(b, s) > 0; s = addDays(s, 7)) out.push(s);
+    return out;
+  }
+  function sundayAfter(y, m, dd) { const x = mk(y, m, dd); return addDays(x, 7 - x.getDay()); }
+
+  // Autumn Sundays of Luke (Greek order). The count starts the Monday after the
+  // Sunday after the Holy Cross. Fixed points: the 7th Council Sunday (Oct 11-17)
+  // takes the 4th reading, the Sunday Oct 30-Nov 5 the 5th, the Sunday before
+  // Dec 11-17 the 10th; the rest go in order 1,2,3,6,7,8,9, then 13,14.
+  function lukeAutumn(y) {
+    const start = sundayAfter(y, 9, 14), ff = sundayAfter(y, 12, 10);
+    const slots = sundaysBetween(start, ff), out = {}, seq = [1, 2, 3, 6, 7, 8, 9, 13, 14];
+    slots.forEach((s, i) => {
+      const m = md(s);
+      if (m >= 1011 && m <= 1017) return;
+      const n = i === slots.length - 1 ? 10 : m >= 1030 && m <= 1105 ? 5 : seq.shift();
+      out[iso(s)] = n;
+    });
+    return { names: out, left: seq.filter(n => n >= 13) };
+  }
+  // Winter Sundays after Epiphany to the Triodion: 12th first, 15th (Zacchaeus)
+  // last, autumn leftovers between; extra Sundays take the 16th of Matthew and
+  // the Canaanite before the Triodion. Feast Sundays (Jan 30, Feb 2) are skipped.
+  function lukeWinter(y) {
+    const after = sundayAfter(y, 1, 6), P70 = addDays(pascha(y), -70);
+    const slots = sundaysBetween(after, P70).filter(s => !TAKES_SUNDAY.has(md(s)));
+    let core = [12].concat(lukeAutumn(y - 1).left).concat([15]);
+    while (core.length > slots.length && core.length > 2) core.splice(1, 1);
+    if (core.length > slots.length) core = core.slice(core.length - slots.length);
+    const extra = slots.length - core.length;
+    const tail = extra >= 2 ? ['M16', 'M17'] : extra === 1 ? ['M17'] : [];
+    const names = core.concat(Array(Math.max(0, extra - 2)).fill(null)).concat(tail);
+    const out = {};
+    slots.forEach((s, i) => { out[iso(s)] = names[i]; });
+    return out;
+  }
+  function lectionary(d, o) {
+    const y = d.getFullYear(), m = md(d);
+    const afterCross = sundayAfter(y, 9, 14);
+    if (o > 56 && diff(d, afterCross) < 0) return ordinal(Math.floor((o - 56) / 7) + 1) + ' Sunday of Matthew';
+    if (diff(d, afterCross) > 0 && m < 1211) {
+      const n = lukeAutumn(y).names[iso(d)];
+      return n ? ordinal(n) + ' Sunday of Luke' : null;
+    }
+    if (o < -70 && m >= 114) {
+      const n = lukeWinter(y)[iso(d)];
+      return n === 'M16' ? '16th Sunday of Matthew' : n === 'M17' ? 'Sunday of the Canaanite' : n ? ordinal(n) + ' Sunday of Luke' : null;
+    }
+    return null;
   }
 
   function day(x) {

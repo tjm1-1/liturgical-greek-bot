@@ -32,13 +32,12 @@ MOVABLE = {
     49: "Holy Pentecost",
     50: "Monday of the Holy Spirit",
     56: "Sunday of All Saints",
-    -77: "Sunday of Zacchaeus",
-    -70: "Sunday of the Publican and the Pharisee",
+    -70: "Sunday of the Publican and Pharisee",
     -63: "Sunday of the Prodigal Son",
     -57: "Saturday of Souls",
-    -56: "Sunday of the Last Judgment (Meatfare)",
+    -56: "Judgment Sunday (Meatfare Sunday)",
     -50: "Saturday of the Holy Ascetics",
-    -49: "Forgiveness Sunday (Cheesefare)",
+    -49: "Forgiveness Sunday",
     -48: "Clean Monday",
     -43: "Saturday of St. Theodore",
     -42: "Sunday of Orthodoxy",
@@ -73,22 +72,22 @@ FIXED = {
     1225: ("nativity", "Nativity of Christ"),
 }
 FIXED_SUNDAYS = [
-    (713, 719, "Sunday of the Holy Fathers of the Fourth Ecumenical Council"),
-    (907, 913, "Sunday before the Holy Cross"),
-    (915, 921, "Sunday after the Holy Cross"),
-    (1011, 1017, "Sunday of the Holy Fathers of the Seventh Ecumenical Council"),
-    (1211, 1217, "Sunday of the Holy Forefathers"),
-    (1218, 1224, "Sunday before the Nativity"),
-    (1226, 1231, "Sunday after the Nativity"),
-    (102, 105, "Sunday before Theophany"),
-    (107, 113, "Sunday after Theophany"),
+    (713, 719, "Sunday of the Holy Fathers of the 4th Ecumenical Council"),
+    (907, 913, "Sunday before Holy Cross"),
+    (915, 921, "Sunday after Holy Cross"),
+    (1011, 1017, "Sunday of the 7th Ecumenical Council"),
+    (1211, 1217, "11th Sunday of Luke"),
+    (1218, 1224, "Sunday before Nativity"),
+    (1226, 1231, "Sunday after Nativity"),
+    (102, 105, "Sunday before Epiphany"),
+    (107, 113, "Sunday after Epiphany"),
 ]
-# Sunday Gospel names for single dates, copied exactly from GOARCH's readings
-# pages. The Greek Lukan cycle reorders some Sundays, so these are not computed.
-LECTIONARY = {
-    "2026-12-06": "Tenth Sunday of Luke",
-}
 TONE_NAMES = ["First Tone","Second Tone","Third Tone","Fourth Tone","Plagal of the First Tone","Plagal of the Second Tone","Grave Tone","Plagal of the Fourth Tone"]
+# Feasts whose readings replace the Sunday of Luke or Matthew that day.
+TAKES_SUNDAY = {130, 202, 806, 901, 815, 829, 914, 926, 1018, 1116, 1121, 1130}
+# Wednesdays and Fridays outside the long fasts that GOARCH relaxes for a feast.
+RELAX_FISH = {202, 806, 908, 1121}
+RELAX_WINE = {702, 901, 1001, 1006, 1112}
 # Bright Week: each day takes its own tone (Grave is skipped).
 BRIGHT_TONES = [1, 2, 3, 4, 5, 6, 8]
 
@@ -165,12 +164,12 @@ def fast(x):
     m, dow = _md(d), _dow(d)
     wf, wkend = dow in (3, 5), dow in (0, 6)
     o = (d - pascha(d.year)).days
-    if 1115 <= m <= 1217:
-        return "wine" if m == 1125 else ("strict" if wf else "fish")
-    if 1218 <= m <= 1223:
-        return "wine"
-    if m in (1224, 105):
-        return "strict"
+    if 1115 <= m <= 1211:
+        return "fish" if m == 1121 else ("strict" if wf else "fish")
+    if 1212 <= m <= 1220:
+        return "wine" if wkend or m in (1215, 1217, 1220) else "strict"
+    if 1221 <= m <= 1224 or m == 105:
+        return "wine" if wkend else "strict"
     if m >= 1225 or m <= 104 or m == 106:
         return "free"
     if -69 <= o <= -64 or 0 <= o <= 6 or 50 <= o <= 55:
@@ -190,8 +189,10 @@ def fast(x):
     if 801 <= m <= 814:        # Dormition fast
         return "fish" if m == 806 else ("wine" if wkend else "strict")
     if m in (829, 914):
-        return "strict"
-    if m == 224 and wf:
+        return "wine" if wkend else "strict"
+    if wf and m in RELAX_FISH:
+        return "fish"
+    if wf and (m in RELAX_WINE or m == 224):
         return "wine"
     return "strict" if wf else "free"
 
@@ -205,7 +206,73 @@ def _sunday_name(d, o):
     for a, b, name in FIXED_SUNDAYS:
         if a <= m <= b:
             return name
-    return LECTIONARY.get(d.isoformat())
+    if m in TAKES_SUNDAY:
+        return None
+    return _lectionary(d, o)
+
+
+def _ordinal(n):
+    s = "th" if 11 <= n % 100 <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{s}"
+
+
+def _sundays_between(a, b):
+    """Sundays strictly after a and strictly before b."""
+    out, s = [], a + datetime.timedelta(days=7 - _dow(a))
+    while (b - s).days > 0:
+        out.append(s)
+        s += datetime.timedelta(days=7)
+    return out
+
+
+def _sunday_after(y, m, dd):
+    x = datetime.date(y, m, dd)
+    return x + datetime.timedelta(days=7 - _dow(x))
+
+
+def _luke_autumn(y):
+    """Autumn Sundays of Luke (Greek order); see churchcal.js lukeAutumn."""
+    start, ff = _sunday_after(y, 9, 14), _sunday_after(y, 12, 10)
+    slots, out, seq = _sundays_between(start, ff), {}, [1, 2, 3, 6, 7, 8, 9, 13, 14]
+    for i, s in enumerate(slots):
+        m = _md(s)
+        if 1011 <= m <= 1017:
+            continue
+        out[s.isoformat()] = 10 if i == len(slots) - 1 else 5 if 1030 <= m <= 1105 else seq.pop(0)
+    return out, [n for n in seq if n >= 13]
+
+
+def _luke_winter(y):
+    """Sundays after Epiphany to the Triodion; see churchcal.js lukeWinter."""
+    after, p70 = _sunday_after(y, 1, 6), pascha(y) - datetime.timedelta(days=70)
+    slots = [s for s in _sundays_between(after, p70) if _md(s) not in TAKES_SUNDAY]
+    core = [12] + _luke_autumn(y - 1)[1] + [15]
+    while len(core) > len(slots) and len(core) > 2:
+        del core[1]
+    if len(core) > len(slots):
+        core = core[len(core) - len(slots):]
+    extra = len(slots) - len(core)
+    tail = ["M16", "M17"] if extra >= 2 else ["M17"] if extra == 1 else []
+    names = core + [None] * max(0, extra - 2) + tail
+    return {s.isoformat(): names[i] for i, s in enumerate(slots)}
+
+
+def _lectionary(d, o):
+    y, m = d.year, _md(d)
+    after_cross = _sunday_after(y, 9, 14)
+    if o > 56 and (d - after_cross).days < 0:
+        return _ordinal((o - 56) // 7 + 1) + " Sunday of Matthew"
+    if (d - after_cross).days > 0 and m < 1211:
+        n = _luke_autumn(y)[0].get(d.isoformat())
+        return _ordinal(n) + " Sunday of Luke" if n else None
+    if o < -70 and m >= 114:
+        n = _luke_winter(y).get(d.isoformat())
+        if n == "M16":
+            return "16th Sunday of Matthew"
+        if n == "M17":
+            return "Sunday of the Canaanite"
+        return _ordinal(n) + " Sunday of Luke" if n else None
+    return None
 
 
 def day(x):

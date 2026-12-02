@@ -57,7 +57,7 @@ The course starts Monday, November 30, 2026 (`START` in `send_lesson.py`).
 ## Sources
 
 - Greek liturgical texts are checked against the parish's printed Divine Liturgy and the [GOARCH Digital Chant Stand](https://dcs.goarch.org).
-- Feast and fasting dates follow the [GOARCH calendar](https://www.goarch.org/chapel/calendar): fixed feasts on the Revised Julian calendar, the movable cycle from each year's Orthodox Pascha. Tones of the week are checked against the [OCA daily readings](https://www.oca.org/readings).
+- Feast and fasting dates follow the [GOARCH calendar](https://www.goarch.org/chapel/calendar): fixed feasts on the Revised Julian calendar, the movable cycle from each year's Orthodox Pascha. Sunday names and fasting are checked against GOARCH's Online Chapel calendar (2024–2028), and tones of the week against the [OCA daily readings](https://www.oca.org/readings).
 - Liturgy texts in `data.json` keep the parish book's English exactly as printed (the `book` field). Page scans and the book PDF are not included.
 
 ## License

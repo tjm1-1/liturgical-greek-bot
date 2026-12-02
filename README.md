@@ -1,2 +1,59 @@
-# liturgical-greek-bot
+# Liturgical Greek
+
 A 24-week course for learning liturgical Greek well enough to follow the Divine Liturgy of St. John Chrysostom. It includes a study page, a printable workbook, and a daily Telegram lesson with spaced-repetition flashcards. Each lesson goes from the alphabet to full service texts, with Greek, transliteration, a word-for-word gloss and grammar notes.
+
+## Use it
+
+- **About:** [a one-page overview](https://claude.ai/artifact/SMcKaoGNGsvBJh1rrorCVi) of what the course is and how it fits together.
+- **Study page:** [claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ](https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ). Opens on the current week. Each column (Greek, transliteration, gloss, English) can be hidden to quiz yourself. The **Download printable workbook** button saves a Word file with tick boxes for each prayer and each day.
+- **Daily lesson:** join [t.me/LiturgicalGreek](https://t.me/LiturgicalGreek). A new lesson posts every day at 8:56 AM Pacific.
+
+## How the week works
+
+| Day | Lesson |
+| --- | --- |
+| Mon to Thu | A quarter of the week's new lines each day: Greek, transliteration and gloss |
+| Fri | Read the whole lesson aloud with the transliteration covered |
+| Sat | Preview Sunday's hymns and Gospel on the [GOARCH Digital Chant Stand](https://dcs.goarch.org) |
+| Sun | No new cards. Follow the service. |
+
+Plan on 15 to 30 minutes a day, six days a week. The course order is the alphabet and sounds, the people's responses, the Divine Liturgy in service order, Vespers and Orthros, then the texts that change week to week. Lessons for Nativity, Theophany, Great Lent and Pascha (May 2, 2027) are pulled forward to land before each feast.
+
+Transliteration follows the style of a common parish edition of the Liturgy: ου = u, χ = h, αι = e, and η/ι/υ/ει/οι written "ee" or "i" word by word.
+
+## What's in this repo
+
+| File | Purpose |
+| --- | --- |
+| `data.json` | All 24 lessons plus the introduction pages |
+| `send_lesson.py` | Builds the day's Telegram message from `data.json` and sends it |
+| `.github/workflows/daily.yml` | Runs the send every day at 8:56 AM Pacific |
+| `CHANGELOG.md` | Every change, newest first |
+
+## Run your own copy
+
+1. Fork this repo.
+2. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and add it as an admin of your channel.
+3. In your fork, go to **Settings → Secrets and variables → Actions → New repository secret**. Name it `TG_TOKEN` and paste the bot token.
+4. In `.github/workflows/daily.yml`, replace the chat id with your channel's id.
+5. To send a day by hand, open **Actions → Daily Greek lesson → Run workflow** and enter a date (`YYYY-MM-DD`), or leave it blank for today.
+
+Preview a day locally without sending anything:
+
+```
+python3 send_lesson.py 2026-12-07 --dry
+```
+
+The course starts Monday, November 30, 2026 (`START` in `send_lesson.py`).
+
+## Sources
+
+- Greek liturgical texts are checked against the parish's printed Divine Liturgy and the [GOARCH Digital Chant Stand](https://dcs.goarch.org).
+- Feast and fasting dates follow the [GOARCH calendar](https://www.goarch.org/chapel/calendar).
+- The parish book's own English translation, page scans and PDF are not included here. They belong to the publisher.
+
+## License
+
+- Code (`send_lesson.py`, the workflow): [MIT](LICENSE)
+- Lesson writing in `data.json` (glosses, grammar notes, explanations, schedule): [CC BY-SA 4.0](LICENSE-CONTENT)
+- The Greek liturgical texts themselves are centuries old and in the public domain.

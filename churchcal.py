@@ -83,6 +83,11 @@ FIXED_SUNDAYS = [
     (102, 105, "Sunday before Theophany"),
     (107, 113, "Sunday after Theophany"),
 ]
+# Sunday Gospel names for single dates, copied exactly from GOARCH's readings
+# pages. The Greek Lukan cycle reorders some Sundays, so these are not computed.
+LECTIONARY = {
+    "2026-12-06": "Tenth Sunday of Luke",
+}
 TONE_NAMES = ["First Tone","Second Tone","Third Tone","Fourth Tone","Plagal of the First Tone","Plagal of the Second Tone","Grave Tone","Plagal of the Fourth Tone"]
 # Bright Week: each day takes its own tone (Grave is skipped).
 BRIGHT_TONES = [1, 2, 3, 4, 5, 6, 8]
@@ -200,7 +205,7 @@ def _sunday_name(d, o):
     for a, b, name in FIXED_SUNDAYS:
         if a <= m <= b:
             return name
-    return None
+    return LECTIONARY.get(d.isoformat())
 
 
 def day(x):

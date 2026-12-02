@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work on Liturgical Greek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf7;--surface:#f3efe8;--ink:#1d1b1a;--muted:#625c57;--line:#e3ddd5;--accent:#a3201b;
+--greek:"GFS Didot","Noto Serif",Georgia,serif;--serif:"Noto Serif",Georgia,serif;--ui:"Inter",system-ui,sans-serif;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#211e1c;--ink:#ece7e1;--muted:#a69e96;--line:#33302c;--accent:#e0675c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+a{color:var(--accent);overflow-wrap:anywhere}
+.dg{font-family:var(--greek);font-size:clamp(2rem,6.5vw,3rem);line-height:1.12;margin:0}
+.dt{font-family:var(--ui);color:var(--muted);font-size:.92rem;margin:6px 0 0}
+.deco{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font-weight:600;font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 8px}
+.sub{font-family:var(--ui);color:var(--muted);margin:0 0 20px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+ol.steps>li{counter-increment:s;background:var(--surface);border-radius:6px;padding:14px 16px 14px 54px;position:relative;min-width:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--ui);font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+h2{font-family:var(--ui);font-size:1rem;font-weight:600;margin:2px 0 6px}
+h3{font-family:var(--ui);font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:14px 0 6px}
+li p{margin:0 0 8px}
+li p:last-child{margin-bottom:0}
+.k{font-family:var(--ui);font-size:.9rem;color:var(--muted)}
+.go{font-family:var(--ui);font-weight:600;text-decoration:none}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 8px;overflow-x:auto;line-height:1.45}
+pre code{border:0;padding:0;background:none}
+.sub-list{margin:0 0 8px;padding-left:20px}
+.sub-list li{margin:0 0 4px}
+dl{margin:0 0 8px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 14px}
+dt{font-family:var(--mono);font-size:.84rem;padding-top:2px;overflow-wrap:anywhere}
+dd{margin:0}
+@media (max-width:560px){dl{grid-template-columns:1fr;gap:0}dd{margin:0 0 8px}}
+.rule{background:var(--bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:10px 14px;margin:0 0 8px}
+.rule p,.rule ul{margin:0 0 6px}
+.rule ul{padding-left:20px}
+.rule>*:last-child{margin-bottom:0}
+.warn{font-family:var(--ui);font-size:.9rem;border:1px solid var(--accent);border-radius:6px;padding:8px 12px;margin:0 0 8px}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--ui);font-size:.85rem;color:var(--muted)}
+.btn{font-family:var(--ui);display:inline-block;text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer}
+@media print{
+  @page{size:letter;margin:.5in .6in}
+  :root{--bg:#fff;--surface:#f3efe8;--ink:#1d1b1a;--muted:#555;--accent:#a3201b;color-scheme:light}
+  body{font-size:9.8pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .dg{font-size:22pt}
+  ol.steps>li{padding:8px 10px 8px 38px;break-inside:avoid}
+  ol.steps>li::before{left:10px;top:9px;width:19px;height:19px;font-size:8pt}
+  pre{white-space:pre-wrap}
+  a{text-decoration:none;color:var(--ink)}
+  .noprint{display:none}
+}
+</style></head><body><main>
+<div class="deco"><p class="dg" lang="grc">Εἰρήνη πᾶσι!</p><p class="dt">Eerini pasi! · Peace be to all!</p></div>
+<h1>Work on Liturgical Greek</h1>
+<p class="sub">For anyone who wants to fix a lesson, add to the course, or run a copy for their own parish. Everything here can be done in a web browser on GitHub. No coding is needed to edit lessons.</p>
+
+<ol class="steps">
+<li><h2>What's in the repo</h2>
+<p>The code lives at <a class="go" href="https://github.com/tjm1-1/liturgical-greek-bot">github.com/tjm1-1/liturgical-greek-bot</a>.</p>
+<dl>
+<dt>data.json</dt><dd>All 24 lessons, the seasonal add-ons and the introduction and reference pages. This is the file to edit for lesson changes.</dd>
+<dt>send_lesson.py</dt><dd>Builds each day's Telegram lesson from <code>data.json</code> and posts it to the channel. <code>START</code> is the course start date.</dd>
+<dt>bot.py</dt><dd>The personal bot: Start/Stop buttons, each person's own lesson, Done ✓ and /progress, and livestream reminders.</dd>
+<dt>services.json</dt><dd>Extra livestreamed services, such as feast days, for the bot's reminders.</dd>
+<dt>churchcal.js, churchcal.py</dt><dd>The church calendar: Pascha, feasts, named Sundays, fasting and the tone of the week. One copy for the browser, one for the bot.</dd>
+<dt>test_churchcal.*, churchcal_checks.json</dt><dd>Checks the calendar against published dates and that both copies agree.</dd>
+<dt>.github/workflows/</dt><dd><code>daily.yml</code> posts the channel lesson at 8:56 AM Pacific. <code>bot.yml</code> runs the personal bot every 15 minutes.</dd>
+<dt>docs/</dt><dd>The public website: the printables page, the how-to, this page, the tracing builder, and a copy of the study page in <code>docs/study/</code>.</dd>
+<dt>CHANGELOG.md</dt><dd>Every change, newest first.</dd>
+</dl>
+<p class="k">Not in the repo: the parish book, its page photos and its PDF, and the bot's token. Keep it that way.</p></li>
+
+<li><h2>Make your own copy and turn on the website</h2>
+<p>Sign in to GitHub, open the repo and tap <b>Fork</b> (top right), then <b>Create fork</b>. You now have your own copy under your account.</p>
+<p>To publish the website from your copy: <b>Settings → Pages</b>. Under <b>Build and deployment</b>, set Source to <b>Deploy from a branch</b>, Branch to <b>main</b> and the folder to <b>/docs</b>, then <b>Save</b>.</p>
+<p class="k">After a few minutes the site appears at <code>https://YOUR-NAME.github.io/liturgical-greek-bot/</code>. The study page copy is at <code>…/study/</code>.</p></li>
+
+<li><h2>Run your own bot</h2>
+<p>In Telegram, open <a href="https://t.me/BotFather">@BotFather</a>, send <code>/newbot</code> and follow the prompts. It gives you a token, a long line of numbers and letters. Treat the token like a password.</p>
+<p>In your fork: <b>Settings → Secrets and variables → Actions → New repository secret</b>. Name it <code>TG_TOKEN</code>, paste the token, and tap <b>Add secret</b>. Both workflows use this one secret.</p>
+<p>Turn on Actions: open the <b>Actions</b> tab and tap <b>I understand my workflows, go ahead and enable them</b>. GitHub keeps scheduled runs off in a fork until you do. If a workflow still shows <b>Enable workflow</b>, tap it.</p>
+<h3>Daily channel lesson</h3>
+<ul class="sub-list">
+<li>Make a Telegram channel and add your bot to it as an admin.</li>
+<li>In <code>.github/workflows/daily.yml</code>, replace <code>-1005659133314</code> with your channel's id. A public channel can use its name instead, such as <code>@MyChannel</code>.</li>
+<li>To test, open <b>Actions → Daily Greek lesson → Run workflow</b>. Leave the date blank for today.</li>
+</ul>
+<h3>Personal bot and reminders</h3>
+<ul class="sub-list">
+<li>It runs by itself once <code>TG_TOKEN</code> is set and Actions are on. The first run creates the <code>bot-state</code> branch, where the subscriber list is saved encrypted.</li>
+<li>For another parish, change the livestream link (<code>LIVE</code>) and the Sunday times (<code>SUNDAY</code>) near the top of <code>bot.py</code>, and put feast-day services in <code>services.json</code>.</li>
+<li>Change <code>COURSE</code> in <code>send_lesson.py</code> to your own study page link, such as <code>https://YOUR-NAME.github.io/liturgical-greek-bot/study/</code>.</li>
+</ul>
+<p class="warn">Never paste the token into a file, a commit, an issue or a pull request. It goes only in the <code>TG_TOKEN</code> secret. If it ever leaks, send <code>/revoke</code> to @BotFather and save the new token as the secret.</p></li>
+
+<li><h2>Edit a lesson</h2>
+<p>Open <code>data.json</code> on GitHub and tap the pencil icon. The file is a list of pages. Weekly lessons have ids <code>lesson-1</code> to <code>lesson-24</code>, and each page has a list of <code>blocks</code>. Text blocks are <code>p</code> (paragraph), <code>h</code> (heading), <code>ul</code> and <code>ol</code> (lists) and <code>table</code>.</p>
+<p>A service text is a <code>greek</code> block:</p>
+<pre><code>{"t": "greek",
+ "cap": "The exchange of peace",
+ "sp": "Priest, then people",
+ "rows": [["Εἰρήνη πᾶσι!", "Eerini pasi!", "Peace to-all."],
+          ["Καὶ τῷ πνεύματί σου.", "Ke toh pnevmati Su.", "And to-the spirit of-you."]],
+ "tr": "\"Peace be with all.\" \"And with your spirit.\"",
+ "book": "\"Peace be to all!\" \"And with your spirit.\"",
+ "bnote": "Parish book, page 12."}</code></pre>
+<dl>
+<dt>cap</dt><dd>The card's title.</dd>
+<dt>sp</dt><dd>Who says it.</dd>
+<dt>rows</dt><dd>One row per line: Greek, transliteration, word-for-word gloss. Hyphens join English words that render one Greek word.</dd>
+<dt>tr</dt><dd>The study translation.</dd>
+<dt>book</dt><dd>The parish book's English, exactly as printed.</dd>
+<dt>bnote</dt><dd>The parish book page, and any real wording difference.</dd>
+</dl>
+<p class="k">Keep quotes inside text as <code>\"</code>. Before you commit, check the file still reads: paste it into any JSON checker, or on a computer run <code>python3 -m json.tool data.json</code> (on Windows, <code>py -m json.tool data.json</code>). To preview a day's Telegram message without sending it: <code>python3 send_lesson.py 2026-12-07 --dry</code>.</p>
+<p class="k">Edit only the top-level <code>data.json</code>. The maintainer refreshes the study page and its copy in <code>docs/study/</code> after a change is merged. If you change the calendar, run <code>python3 test_churchcal.py</code> and <code>node test_churchcal.js</code>.</p></li>
+
+<li><h2>Follow the text rules</h2>
+<p>These are the course's rules, word for word. Every change has to keep them.</p>
+<h3>Source texts</h3>
+<div class="rule"><p>Never alter source texts. Liturgical and scriptural texts are reproduced exactly as the source prints them: the parish book first, then GOARCH or another named source. This covers the Greek (letters, accents, breathings, capitalization, punctuation), the transliteration and the English. Never reword, paraphrase, modernize, shorten, "correct", swap in another translation, or fill gaps from memory, for any reason: copyright, consistency, readability, space, or a curriculum's version. If a source seems to have an error or two sources differ, show it exactly as printed and tell the user. Never fix it silently. If a needed text isn't available from a source, leave it out and say so instead of writing a substitute. This applies everywhere: study page, workbook, printables, Telegram lessons, the GitHub repo and any new deliverable.</p></div>
+<p class="k">The parish book is the red hardcover <i>The Divine Liturgy of St. John Chrysostom / Η Θεία Λειτουργία Ιωάννου του Χρυσοστόμου</i>. Other texts are checked against the <a href="https://dcs.goarch.org">GOARCH Digital Chant Stand</a>. In a pull request, name the book page or the source link for every text you add or change.</p>
+<h3>Transliteration</h3>
+<div class="rule"><p>Transliteration, matching the book's style (not the curriculum's "Sounds like" scheme):</p>
+<ul>
+<li>ου = u (tu Kyriu, eaftus, endoxu). Never "ou".</li>
+<li>η, ι, υ, ει, οι are often written "ee" where the book does (eemas, eemon, eerini, ees, eeparhon), otherwise "i" (Pnevmati, tin, si). Follow the book's spelling word by word when the word appears in it.</li>
+<li>γ = gh (Aghio, panaghias, Monoyenis uses y before e/i).</li>
+<li>χ = h in most words (hariti, eeparhon, akrantu), but Christ stays Christo/Christe.</li>
+<li>αι = e (ke). ἀεί = aee. Kyrie keeps y. τῷ = toh.</li>
+<li>No accent marks in transliteration. Speaker labels: IEREFS/PRIEST, LAOS/PEOPLE.</li>
+</ul></div></li>
+
+<li><h2>Send your change back</h2>
+<p>When you commit an edit in your fork, open your fork's main page, tap <b>Contribute → Open pull request</b>, and then <b>Create pull request</b>. Editing a file straight from the main repo works too: GitHub makes the fork for you and offers <b>Propose changes</b>.</p>
+<p>In the description, say what you changed and why, and give the source: the parish book page or a Digital Chant Stand link. Add a line to <code>CHANGELOG.md</code> under <b>[Unreleased]</b>.</p>
+<p class="k">Keep each pull request to one change, so it is easy to check against the book. Questions or problems without a fix go in <a href="https://github.com/tjm1-1/liturgical-greek-bot/issues">Issues</a>.</p></li>
+</ol>
+
+<footer><a href="./">Printables</a> · <a href="how-to.html">How to use</a> · <a href="https://github.com/tjm1-1/liturgical-greek-bot">Source on GitHub</a> · Code MIT · Lessons CC BY-SA 4.0 <span class="noprint">· <button class="btn" onclick="print()">Print this page</button></span></footer>
+</main></body></html>

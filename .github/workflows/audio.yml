@@ -1,0 +1,52 @@
+name: Record Greek audio
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Record at most this many lines (blank = all missing lines)"
+        required: false
+permissions:
+  contents: write        # push the branch with the new recordings
+  pull-requests: write   # open the pull request
+concurrency:
+  group: audio
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    environment: Speech   # AZURE_SPEECH_KEY and AZURE_SPEECH_REGION live here, limited to main
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record the lines that have no audio yet
+        id: rec
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          LIMIT: ${{ inputs.limit }}
+        run: python tools/build_audio.py --limit "${LIMIT:-0}"
+      - name: Open a pull request with the new files
+        if: always() && steps.rec.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          git add docs/study/audio
+          if git diff --cached --quiet; then echo "No new audio."; exit 0; fi
+          n=$(git diff --cached --name-only --diff-filter=A -- 'docs/study/audio/*.mp3' | wc -l)
+          branch="audio/run-$RUN"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -q -m "Recorded Greek audio: $n files"
+          git push -q origin "$branch"
+          body="Recorded by the Record Greek audio workflow (run $RUN) with the Azure voice el-GR-NestorasNeural: $n new recordings. Text sent exactly as stored in data.json and the study page. No source text changes."
+          if url=$(gh api "repos/$REPO/pulls" -f title="Recorded Greek audio: $n files" -f head="$branch" -f base=main -f body="$body" --jq .html_url); then
+            echo "Pull request: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Branch $branch pushed. Open a pull request at https://github.com/$REPO/compare/main...$branch" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

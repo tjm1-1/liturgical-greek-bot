@@ -3,7 +3,7 @@
 Usage: send_lesson.py [YYYY-MM-DD] [--dry]
 Reads token and chat id from token.txt / chat_id.txt next to this file."""
 import json, sys, os, datetime, html, urllib.request, urllib.parse
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import churchcal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +35,7 @@ def chunk(lst, n, i):
     return lst[s:s + k + (1 if i < m else 0)]
 
 def build(day, start=CHANNEL_START):
-    data = json.load(open(os.path.join(HERE, "data.json")))
+    data = json.load(open(os.path.join(HERE, "data.json"), encoding="utf-8"))
     lessons = {x["num"]: x for x in data if x.get("num")}
     delta = (day - start).days
     if delta < 0:
@@ -96,11 +96,16 @@ def send(text):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    day = (datetime.date.fromisoformat(args[0]) if args
-           else datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date())
+    try:
+        day = (datetime.date.fromisoformat(args[0]) if args
+               else datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date())
+    except ZoneInfoNotFoundError:
+        raise SystemExit("No time zone data found. Run: pip install tzdata (on Windows: py -m pip install tzdata)")
     msgs = build(day)
     stamp = os.path.join(HERE, "last_sent.txt")
     dry = "--dry" in sys.argv
+    if dry:
+        sys.stdout.reconfigure(encoding="utf-8")  # the preview prints Greek, whatever the computer's own encoding
     if not dry and "--force" not in sys.argv and os.path.exists(stamp) and open(stamp).read().strip() == str(day):
         raise SystemExit(f"{day}: already sent")
     for m in msgs:

@@ -3,7 +3,7 @@ import datetime, json, os, subprocess, sys
 import churchcal as C
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-T = json.load(open(os.path.join(HERE, "churchcal_checks.json")))
+T = json.load(open(os.path.join(HERE, "churchcal_checks.json"), encoding="utf-8"))
 bad = 0
 def eq(what, got, want):
     global bad
@@ -27,7 +27,8 @@ for(let d=new Date(2000,0,1);d<=new Date(2100,11,31);d.setDate(d.getDate()+1)){o
  if(d.getDate()===1) o.feasts.push(C.nextFeasts(new Date(d),8));}
 process.stdout.write(JSON.stringify(o));"""
 try:
-    ref = json.loads(subprocess.run(["node", "-e", js], cwd=HERE, capture_output=True, text=True, check=True).stdout)
+    ref = json.loads(subprocess.run(["node", "-e", js], cwd=HERE, capture_output=True, text=True, encoding="utf-8",
+                                    check=True).stdout)
 except FileNotFoundError:
     ref = None
     print("node not found: parity check skipped")

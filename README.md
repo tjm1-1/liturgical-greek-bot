@@ -11,7 +11,7 @@ A 24-week course for learning liturgical Greek well enough to follow the Divine 
 
 ## Privacy
 
-The bot stores only the number Telegram uses to reach your chat, your start date and your on/off choices. It never stores or logs names, usernames, phone numbers or anything you type. The list is encrypted (AES-256-GCM) and kept as a single replaced commit on the `bot-state` branch, so the public repo shows only unreadable bytes. /stop, or blocking the bot, deletes your entry.
+The bot stores only the number Telegram uses to reach your chat, your start date, your on/off choices, the weeks you mark done, the date your last lesson was sent and, while you are paused, the date you paused. It never stores or logs names, usernames, phone numbers or anything you type. The list is encrypted (AES-256-GCM) and kept as a single replaced commit on the `bot-state` branch, so the public repo shows only unreadable bytes. /stop, or blocking the bot, deletes your entry.
 
 ## How the week works
 

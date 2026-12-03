@@ -31,6 +31,8 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - **Printables** on the study page, under Reference: pick any sections of the Divine Liturgy (parish book pp. 3–34, in service order), choose whether to show English and transliteration, set the Greek size, font, trace style and color, preview the pages, then download a letter-size PDF to print. Built from the tracing samples below.
 
 ### Changed
+- The README's privacy paragraph names everything the bot keeps: it now also lists the weeks marked done, the date of the last lesson and the pause date.
+- The date typed into **Run workflow** for the daily lesson reaches the script through an environment variable, as GitHub advises for typed input.
 - The study page's Printables section lists every download, and This week links there instead of having its own workbook buttons.
 - The About page now lives only inside the study page (Reference > About this app) and describes Printables. The README links there instead of the separate About page.
 

@@ -33,12 +33,13 @@ HORIZON = dt.timedelta(minutes=20)    # a run waits for events this close
 MIN_RUN = dt.timedelta(minutes=2)     # and listens for taps at least this long
 BRANCH = "bot-state"
 STATE_FILE = "state.bin"
-META = 2  # bump to re-send the bot's description and command list
+META = 3  # bump to re-send the bot's description and command list
 
 # Built-in Sunday services: kind -> (name, start time)
 SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
           "d": ("Sunday Divine Liturgy", dt.time(10, 0))}
-# Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date
+# Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date,
+# pz=date paused with /pause (on /resume the start date moves so the next unsent lesson comes next)
 TOGGLES = [("l", "Daily lesson, 8:56 AM"),
            ("o", "Sunday Orthros reminder, 8:45"),
            ("d", "Sunday Liturgy reminder, 9:45"),
@@ -225,7 +226,9 @@ def welcome(sub, today):
             f"Each lesson has an Open Week link to the course page and a Done button, "
             f"so your progress follows you to any device. "
             f"On Sundays you get a progress note with catch-up links for weeks not yet marked done.\n\n"
-            f"{PRIVACY}\n\nCommands: /settings /today /progress /restart /stop")
+            f"Go at your own pace: /next sends the next lesson now, /pause stops the daily lesson and "
+            f"/resume picks up where you left off.\n\n"
+            f"{PRIVACY}\n\nCommands: /settings /today /next /pause /resume /progress /restart /stop")
 
 
 def handle(state, u, today):
@@ -288,6 +291,7 @@ def handle(state, u, today):
         sub["s"] = week1(today).isoformat()
         sub.pop("ls", None)
         sub.pop("w", None)
+        sub.pop("pz", None)
         sub["l"] = True
         say(chat, welcome(sub, today), keyboard(sub))
     elif cmd == "/today":
@@ -297,6 +301,38 @@ def handle(state, u, today):
             msgs = [f"Your Week 1 begins Monday, {s:%B} {s.day}." if s > today else "You've finished all 24 weeks."]
         for i, t in enumerate(msgs):
             say(chat, t, lesson_kb(sub, week_of(sub, today)) if i == len(msgs) - 1 and 1 <= week_of(sub, today) <= 24 else None)
+    elif cmd == "/next":
+        start = dt.date.fromisoformat(sub["s"])
+        # Move the start date back a day so the next lesson becomes today's.
+        start = today if start > today else start - dt.timedelta(days=1)
+        sub["s"] = start.isoformat()
+        sub.pop("pz", None)
+        msgs = send_lesson.build(today, start)
+        if not msgs:
+            sub["s"] = (start + dt.timedelta(days=1)).isoformat()
+            say(chat, "You've finished all 24 weeks. Send /restart to go through it again.")
+        else:
+            sub["ls"] = today.isoformat()
+            wk = week_of(sub, today)
+            for i, t in enumerate(msgs):
+                say(chat, t, lesson_kb(sub, wk) if i == len(msgs) - 1 else None)
+    elif cmd == "/pause":
+        if not sub.get("pz"):
+            sub["pz"] = today.isoformat()
+        sub["l"] = False
+        say(chat, "Paused. No daily lessons until you send /resume. /next still sends the next lesson any time. "
+                  "Service reminders stay as they are.")
+    elif cmd == "/resume":
+        pz = sub.pop("pz", None)
+        if pz:
+            # Pick up at the first lesson not yet sent when you paused.
+            nxt = (dt.date.fromisoformat(pz) - dt.date.fromisoformat(sub["s"])).days + (sub.get("ls") == pz)
+            nxt -= sub.get("ls") == today.isoformat()
+            sub["s"] = (today - dt.timedelta(days=nxt)).isoformat()
+        sub["l"] = True
+        wk = week_of(sub, today)
+        say(chat, f"Resumed. You're on Week {max(1, min(wk, 24))}. The next lesson comes at 8:56 AM Pacific, "
+                  "or send /next for it now.")
     elif cmd == "/progress":
         say(chat, *progress(sub, today))
     elif cmd == "/privacy":
@@ -379,6 +415,9 @@ def main():
             {"command": "start", "description": "Begin the course and choose reminders"},
             {"command": "settings", "description": "Change lessons and reminders"},
             {"command": "today", "description": "Send today's lesson again"},
+            {"command": "next", "description": "Send the next lesson now"},
+            {"command": "pause", "description": "Pause the daily lesson"},
+            {"command": "resume", "description": "Resume where you left off"},
             {"command": "progress", "description": "Weeks done and catch-up links"},
             {"command": "restart", "description": "Start over at Week 1"},
             {"command": "privacy", "description": "What the bot keeps"},

@@ -9,7 +9,7 @@ import churchcal
 HERE = os.path.dirname(os.path.abspath(__file__))
 COURSE = "https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ"
 DCS = "https://dcs.goarch.org"
-START = datetime.date(2026, 11, 30)  # Monday of week 1
+CHANNEL_START = datetime.date(2026, 11, 30)  # Week 1 of the public channel; the bot uses each person's own start
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 e = html.escape
 
@@ -34,7 +34,7 @@ def chunk(lst, n, i):
     s = i * k + min(i, m)
     return lst[s:s + k + (1 if i < m else 0)]
 
-def build(day, start=START):
+def build(day, start=CHANNEL_START):
     data = json.load(open(os.path.join(HERE, "data.json")))
     lessons = {x["num"]: x for x in data if x.get("num")}
     delta = (day - start).days

@@ -1,7 +1,7 @@
 name: Bot (personal lessons and reminders)
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"   # every 15 minutes; each run also waits for sends due in the next 20
+    - cron: "*/5 * * * *"   # every 5 minutes; each run also waits for sends due in the next 8
   workflow_dispatch:
 permissions:
   actions: write

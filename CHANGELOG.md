@@ -12,6 +12,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Bot commands **/next** (send the next lesson now), **/pause** (stop the daily lesson) and **/resume** (pick up at the first lesson not yet sent).
 
 ### Changed
+- The personal bot runs every 5 minutes instead of every 15, so replies to Start, commands and taps come within about 5 minutes. The bot description, how-to, README, contributor guide and the study page's About say so. Study page mirrored to `docs/study/` (artifact version 1796268815-4e21).
 - Nothing assumes a Nov 29, 2026 start any more. The study page's unused start constant is gone. "If you start the week of November 29, 2026" in Curriculum at a glance is now "Feasts in the 2026–27 church year", without "(your Week N)" labels. The channel's date in `send_lesson.py` is renamed `CHANNEL_START` and used only for the public channel. README and contributor guide updated.
 - Study page mirrored to `docs/study/` (artifact version 1796267046-b177).
 - **Work on Liturgical Greek** at [tjm1-1.github.io/liturgical-greek-bot/contribute.html](https://tjm1-1.github.io/liturgical-greek-bot/contribute.html): a contributor guide in the how-to style covering what each file does, forking and turning on Pages, running your own bot with a `TG_TOKEN` secret, editing lessons in `data.json`, the source-text and transliteration rules, and sending changes back by pull request. Linked from the README and the printables page.

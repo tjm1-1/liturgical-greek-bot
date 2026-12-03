@@ -1,1 +1,52 @@
-[]
+[
+ {
+  "date": "2026-12-04",
+  "time": "09:00",
+  "name": "St. Barbara the Great Martyr: Orthros"
+ },
+ {
+  "date": "2026-12-04",
+  "time": "10:00",
+  "name": "St. Barbara the Great Martyr: Divine Liturgy"
+ },
+ {
+  "date": "2026-12-09",
+  "time": "10:00",
+  "name": "Paraklesis"
+ },
+ {
+  "date": "2026-12-12",
+  "time": "09:00",
+  "name": "St. Spyridon the Wonderworker: Orthros"
+ },
+ {
+  "date": "2026-12-12",
+  "time": "10:00",
+  "name": "St. Spyridon the Wonderworker: Divine Liturgy"
+ },
+ {
+  "date": "2026-12-16",
+  "time": "18:00",
+  "name": "Evening Vigil for St. Dionysios of Zakynthos"
+ },
+ {
+  "date": "2026-12-24",
+  "time": "18:00",
+  "name": "Vesperal Divine Liturgy of Christmas"
+ },
+ {
+  "date": "2026-12-25",
+  "time": "09:00",
+  "name": "The Nativity of Our Lord, God, and Savior, Jesus Christ: Orthros"
+ },
+ {
+  "date": "2026-12-25",
+  "time": "10:00",
+  "name": "The Nativity of Our Lord, God, and Savior, Jesus Christ: Divine Liturgy"
+ },
+ {
+  "date": "2026-12-30",
+  "time": "10:00",
+  "name": "Paraklesis"
+ }
+]

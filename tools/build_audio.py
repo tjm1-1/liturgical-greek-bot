@@ -1,11 +1,12 @@
 """Record the Greek lines the study page plays, with the Azure neural voice.
 
-Each line gets two MP3s in docs/study/audio/: <id>.mp3 (normal speed) and
-<id>-slow.mp3. <id> is the first 16 hex characters of the SHA-256 of the
-exact Greek text (UTF-8), so the study page finds a file from the text alone.
-index.json lists id -> text for every line that has both files.
+Each line gets <id>.mp3 (normal speed) and <id>-slow.mp3 in docs/study/audio/;
+Greek words and phrases inside notes, tables and lists get <id>.mp3 only.
+<id> is the first 16 hex characters of the SHA-256 of the exact Greek text
+(UTF-8), so the study page finds a file from the text alone. index.json lists
+id -> [text, 1 if slow].
 
-Only lines without files are recorded. The text is sent exactly as stored.
+Only texts without files are recorded. The text is sent exactly as stored.
 
   python tools/build_audio.py --list      # count what's missing; no key needed
   AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=westus2 python tools/build_audio.py
@@ -14,6 +15,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -24,6 +26,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "study" / "audio"
 SOURCES = [ROOT / "data.json", ROOT / "docs" / "study" / "data.json"]
+PAGE = ROOT / "docs" / "study" / "index.html"
 VOICE = "el-GR-NestorasNeural"
 SLOW = "-30%"
 FORMAT = "audio-24khz-48kbitrate-mono-mp3"
@@ -34,24 +37,62 @@ def line_id(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+G = "\u0370-\u03ff\u1f00-\u1fff"
+# The study page's own pattern for a run of Greek inside English text (GRX in index.html).
+GRX = re.compile(f"[{G}][{G}\u02bc'\u2019\u00b7]*(?:[ ,.]+[{G}][{G}\u02bc'\u2019\u00b7]*)*")
+# A quoted string in the page that is only Greek: headings and labels the page itself holds.
+PAGE_LIT = re.compile(f"'([{G} ,.!;\u00b7\u02bc\u2019]+)'")
+
+
+def inline_runs(s):
+    """Greek runs in a piece of text, skipping word parts written with a hyphen (-ων, -σον)."""
+    for m in GRX.finditer(s):
+        if (m.start() and s[m.start() - 1] == "-") or (m.end() < len(s) and s[m.end()] == "-"):
+            continue
+        yield m.group()
+
+
 def played_lines():
-    """Every Greek string the study page gives a speaker button."""
-    seen, out = set(), []
+    """Every Greek string the study page plays.
+
+    Returns (lines, words): lines get normal and slow recordings (each line of a
+    lesson text, each letter and letter pair, each Greek heading and label in the
+    page); words get a normal recording (Greek inside notes, tables and lists).
+    """
+    lines, words = {}, {}
+
+    def walk(x):
+        if isinstance(x, str):
+            for t in inline_runs(x):
+                words.setdefault(t, None)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y)
+        elif isinstance(x, dict):
+            for y in x.values():
+                walk(y)
+
     for src in SOURCES:
         if not src.exists():
             continue
         for page in json.loads(src.read_text(encoding="utf-8")):
             for b in page.get("blocks", []):
-                rows = []
                 if b.get("t") == "greek":
-                    rows = [r[0] for r in b.get("rows", []) if r and r[0]]
+                    for r in b.get("rows", []):
+                        if r and r[0]:
+                            lines.setdefault(r[0], None)
                 elif b.get("t") == "table" and (b.get("head") or [""])[0] in ("Letter", "Pair"):
-                    rows = [r[0] for r in b.get("rows", []) if r and r[0]]
-                for t in rows:
-                    if t not in seen:
-                        seen.add(t)
-                        out.append(t)
-    return out
+                    for r in b.get("rows", []):
+                        if r and r[0]:
+                            lines.setdefault(r[0], None)
+            walk(page)
+    if PAGE.exists():
+        for m in PAGE_LIT.finditer(PAGE.read_text(encoding="utf-8")):
+            t = m.group(1)
+            if len(re.findall(f"[{G}]", t)) >= 2:
+                lines.setdefault(t, None)
+    lines = list(lines)
+    return lines, [t for t in words if t not in set(lines)]
 
 
 def ssml(text, rate=None):
@@ -96,44 +137,52 @@ def synth(key, region, text, rate):
             raise RuntimeError(str(e.reason)) from None
 
 
-def write_index(lines):
+def has(i, slow):
+    return (OUT / f"{i}.mp3").exists() and (not slow or (OUT / f"{i}-slow.mp3").exists())
+
+
+def write_index(texts):
+    """index.json: id -> [text, 1 if there is a slow recording else 0], for every id with a file."""
     idx = {}
-    for t in lines:
-        i = line_id(t)
-        if (OUT / f"{i}.mp3").exists() and (OUT / f"{i}-slow.mp3").exists():
-            idx[i] = t
     old = OUT / "index.json"
-    if old.exists():  # keep entries for lines no longer in the lessons; their files stay
-        for i, t in json.loads(old.read_text(encoding="utf-8")).items():
-            if i not in idx and (OUT / f"{i}.mp3").exists() and (OUT / f"{i}-slow.mp3").exists():
-                idx[i] = t
-    (OUT / "index.json").write_text(
-        json.dumps(dict(sorted(idx.items())), ensure_ascii=False, indent=0) + "\n", encoding="utf-8"
+    if old.exists():  # keep lines no longer in the lessons; their files stay
+        for i, v in json.loads(old.read_text(encoding="utf-8")).items():
+            if has(i, False):
+                idx[i] = [v[0], 1 if has(i, True) else 0]
+    for t in texts:
+        i = line_id(t)
+        if has(i, False):
+            idx[i] = [t, 1 if has(i, True) else 0]
+    old.write_text(
+        json.dumps(dict(sorted(idx.items())), ensure_ascii=False, separators=(",", ":"), indent=0) + "\n",
+        encoding="utf-8",
     )
     return idx
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--list", action="store_true", help="only count missing lines")
-    ap.add_argument("--limit", type=int, default=0, help="record at most this many lines")
+    ap.add_argument("--list", action="store_true", help="only count what is missing")
+    ap.add_argument("--limit", type=int, default=0, help="record at most this many texts")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    lines = played_lines()
+    lines, words = played_lines()
+    jobs = [(t, True) for t in lines] + [(t, False) for t in words]
     ids = {}
-    for t in lines:
+    for t, _ in jobs:
         i = line_id(t)
         if i in ids and ids[i] != t:
-            sys.exit(f"Two lines share id {i}; lengthen the id.")
+            sys.exit(f"Two texts share id {i}; lengthen the id.")
         ids[i] = t
-    todo = [t for t in lines
-            if not ((OUT / f"{line_id(t)}.mp3").exists() and (OUT / f"{line_id(t)}-slow.mp3").exists())]
+    todo = [(t, slow) for t, slow in jobs if not has(line_id(t), slow)]
     if a.limit:
         todo = todo[: a.limit]
-    chars = sum(len(t) for t in todo) * 2
-    print(f"{len(lines)} lines on the study page; {len(todo)} to record ({chars} characters, both speeds).")
+    reqs = sum(1 + (slow and not (OUT / f"{line_id(t)}-slow.mp3").exists()) for t, slow in todo)
+    chars = sum(len(t) * (2 if slow else 1) for t, slow in todo)
+    print(f"{len(lines)} lines (normal and slow) and {len(words)} words and phrases (normal) on the study page.")
+    print(f"To record: {len(todo)} texts, {reqs} recordings, {chars} characters, about {reqs * (GAP + 1) / 60:.0f} minutes.")
     if a.list:
         return
 
@@ -144,10 +193,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
 
     failed = 0
-    for n, t in enumerate(todo, 1):
+    for n, (t, slow) in enumerate(todo, 1):
         i = line_id(t)
         try:
-            for name, rate in ((f"{i}.mp3", None), (f"{i}-slow.mp3", SLOW)):
+            for name, rate in ((f"{i}.mp3", None), (f"{i}-slow.mp3", SLOW))[: 2 if slow else 1]:
                 if not (OUT / name).exists():
                     (OUT / name).write_bytes(synth(key, region, t, rate))
                     time.sleep(GAP)
@@ -155,8 +204,10 @@ def main():
         except RuntimeError as e:
             failed += 1
             print(f"[{n}/{len(todo)}] {i} FAILED ({e}): {t}")
-    idx = write_index(lines)
-    print(f"{len(idx)} lines have audio. {failed} failed.")
+        if n % 50 == 0:
+            write_index(ids.values())
+    idx = write_index(ids.values())
+    print(f"{len(idx)} texts have audio. {failed} failed.")
     if failed:
         sys.exit(1)
 

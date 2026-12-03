@@ -63,13 +63,14 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <p>The code lives at <a class="go" href="https://github.com/tjm1-1/liturgical-greek-bot">github.com/tjm1-1/liturgical-greek-bot</a>.</p>
 <dl>
 <dt>data.json</dt><dd>All 24 lessons, the seasonal add-ons and the introduction and reference pages. This is the file to edit for lesson changes.</dd>
-<dt>send_lesson.py</dt><dd>Builds each day's Telegram lesson from <code>data.json</code> and posts it to the channel. <code>START</code> is the course start date.</dd>
-<dt>bot.py</dt><dd>The personal bot: Start/Stop buttons, each person's own lesson, Done ✓ and /progress, and livestream reminders.</dd>
+<dt>send_lesson.py</dt><dd>Builds each day's Telegram lesson from <code>data.json</code> and posts it to the channel. <code>CHANNEL_START</code> is Week 1 for the public channel only. The bot uses each person's own start.</dd>
+<dt>bot.py</dt><dd>The personal bot: Start/Stop buttons, each person's own lesson, /next, /pause and /resume, Done ✓ and /progress, and livestream reminders.</dd>
+<dt>tools/build_anki.py</dt><dd>Builds the optional Anki decks in <code>docs/anki/</code> from <code>data.json</code>. Run it after a lesson change: <code>pip install genanki</code>, then <code>python3 tools/build_anki.py</code>.</dd>
 <dt>services.json</dt><dd>Extra livestreamed services, such as feast days, for the bot's reminders.</dd>
 <dt>churchcal.js, churchcal.py</dt><dd>The church calendar: Pascha, feasts, named Sundays, fasting and the tone of the week. One copy for the browser, one for the bot.</dd>
 <dt>test_churchcal.*, churchcal_checks.json</dt><dd>Checks the calendar against published dates and that both copies agree.</dd>
 <dt>.github/workflows/</dt><dd><code>daily.yml</code> posts the channel lesson at 8:56 AM Pacific. <code>bot.yml</code> runs the personal bot every 15 minutes.</dd>
-<dt>docs/</dt><dd>The public website: the printables page, the how-to, this page, the tracing builder, and a copy of the study page in <code>docs/study/</code>.</dd>
+<dt>docs/</dt><dd>The public website: the printables page, the how-to, the Anki how-to and decks, this page, the tracing builder, and a copy of the study page in <code>docs/study/</code>.</dd>
 <dt>CHANGELOG.md</dt><dd>Every change, newest first.</dd>
 </dl>
 <p class="k">Not in the repo: the parish book, its page photos and its PDF, and the bot's token. Keep it that way.</p></li>

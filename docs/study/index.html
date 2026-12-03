@@ -326,6 +326,7 @@ a.card:hover,a.wkrow:hover,.pager a:hover{border-color:var(--accent)}
 .startln{display:block;color:var(--muted);font-family:var(--ui);font-size:.82rem;margin-top:14px}
 .startln a,.startopts a{color:var(--accent);font-weight:600;text-decoration:none}
 .startln a:hover,.startopts a:hover{text-decoration:underline}
+button.btn{border:0;cursor:pointer;font-family:inherit}
 .startopts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-family:var(--ui);font-size:.88rem}
 .sform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-family:var(--ui);font-size:.88rem}
 .sform[hidden]{display:none}
@@ -345,6 +346,86 @@ a.card:hover,a.wkrow:hover,.pager a:hover{border-color:var(--accent)}
 .gi .ge{font-size:.85em}
 .btn .ge,.toc a.on .ge,.sp .ge{color:inherit;opacity:.8}
 h1 .gi .ge{font-size:.5em}
+
+/* flashcards */
+.fc-sets{display:grid;gap:12px;margin:0 0 26px}
+@media (min-width:640px){.fc-sets{grid-template-columns:repeat(2,1fr)}}
+.fc-set{display:block;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.fc-set:hover{border-color:var(--accent)}
+.fc-set:active{transform:scale(.99)}
+.fc-set.mine{border-color:var(--accent);background:var(--accent-soft)}
+.fc-set.off{opacity:.6;cursor:default}
+.fc-set .k{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fc-set .v{font-weight:600;font-size:1.05rem;margin-top:2px;line-height:1.3}
+.fc-set .st{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;color:var(--muted);margin-top:8px}
+.fc-set .st b{color:var(--accent);font-weight:700}
+.fc-set .meter i{transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.fc-howto{font-size:.88rem;color:var(--muted)}
+.fc-top{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.fc-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;text-decoration:none;color:var(--ink);font-size:1.2rem;line-height:1}
+.fc-prog{flex:1;min-width:0}
+.fc-prog .lbl{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:5px}
+.fc-prog .lbl span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-prog .meter{margin:0}
+.fc-prog .meter i{transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.fc-stage{perspective:1400px;margin:0 0 14px}
+.fc-wrap{transition:transform .22s ease,opacity .22s ease}
+.fc-wrap.out-l{transform:translateX(-36px) rotate(-1.5deg);opacity:0}
+.fc-wrap.out-r{transform:translateX(36px) rotate(1.5deg);opacity:0}
+.fc-wrap.in{animation:fcIn .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes fcIn{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.fc-card{display:grid;cursor:pointer;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1);-webkit-tap-highlight-color:transparent;outline:none}
+.fc-card.flip{transform:rotateY(180deg)}
+.fc-card:focus-visible .fc-face{outline:2px solid var(--accent);outline-offset:2px}
+.fc-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--bg);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 28px rgba(60,30,20,.10);padding:18px 18px 16px;min-height:min(62vh,420px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.fc-face::before{content:"";position:absolute;inset:8px;border:1px solid var(--accent);opacity:.22;border-radius:14px;pointer-events:none}
+.fc-back{transform:rotateY(180deg)}
+.fc-tag{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;position:relative}
+.fc-tag span:first-child{flex:none}.fc-tag span:last-child{color:var(--muted);font-weight:600;text-align:right}
+.fc-q{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px 6px}
+.fc-q .g{font-family:var(--greek);line-height:1.3;color:var(--ink);text-wrap:balance}
+.fc-q .g.s1{font-size:clamp(2.2rem,9vw,3rem)}.fc-q .g.s2{font-size:clamp(1.7rem,6.5vw,2.2rem)}.fc-q .g.s3{font-size:clamp(1.35rem,5vw,1.7rem)}
+.fc-hint{text-align:center;font-size:.8rem;color:var(--muted);position:relative}
+.fc-back .gsm{font-family:var(--greek);font-size:1.15rem;line-height:1.35;margin:12px 0 0;text-align:center;color:var(--muted);position:relative}
+.fc-back .tl{font-size:1.35rem;font-weight:600;color:var(--accent);text-align:center;margin:8px 0 0;line-height:1.35;position:relative}
+.fc-back .gl{text-align:center;font-style:italic;font-family:var(--serif);font-size:1.02rem;margin:6px 0 0;position:relative}
+.fc-back .flds{margin:14px 0 0;display:grid;gap:8px;position:relative}
+.fc-back .flds div{background:var(--surface);border-radius:10px;padding:8px 12px}
+.fc-back .flds .lb,.fc-en .lb{display:block;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.fc-en{margin-top:auto;padding-top:14px;position:relative}
+.fc-en .box{border-top:1px solid var(--line);padding-top:10px;font-family:var(--serif);font-size:.95rem;line-height:1.5}
+.fc-en .cap{font-weight:600;font-family:var(--ui);font-size:.82rem;margin-bottom:2px}
+.fc-en details summary{cursor:pointer;color:var(--accent);font-family:var(--ui);font-size:.85rem;font-weight:600;list-style:none}
+.fc-en details summary::-webkit-details-marker{display:none}
+.fc-en details summary::after{content:" ▾"}
+.fc-en details[open] summary::after{content:" ▴"}
+.fc-en .bn{font-family:var(--ui);font-size:.78rem;color:var(--muted);margin-top:4px}
+.fc-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 6px}
+.fc-dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}
+.fc-dots i.on{background:var(--accent)}
+.fc-dots i.cur{transform:scale(1.35)}
+.fc-boxl{text-align:center;font-size:.78rem;color:var(--muted);margin:0 0 14px;min-height:1.2em}
+.fc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.fc-acts button{cursor:pointer;border-radius:14px;padding:15px 10px;font-weight:700;font-size:1rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:opacity .25s,transform .12s,background .2s}
+.fc-acts button.knew{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fc-acts button:active{transform:scale(.97)}
+.fc-acts button:disabled{opacity:.35;cursor:default;transform:none}
+.fc-acts small{display:block;font-weight:500;font-size:.72rem;opacity:.8}
+.fc-done{text-align:center;padding:26px 18px}
+.fc-done .ring{width:84px;height:84px;margin:0 auto 14px;display:block}
+.fc-done .ring circle{fill:none;stroke-width:5}
+.fc-done .ring .bg{stroke:var(--line)}
+.fc-done .ring .fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:226;animation:fcRing .9s .1s cubic-bezier(.2,.7,.2,1) forwards}
+.fc-done .ring path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:fcTick .4s .8s ease forwards}
+@keyframes fcRing{to{stroke-dashoffset:0}}
+@keyframes fcTick{to{stroke-dashoffset:0}}
+.fc-done h1{margin-bottom:6px}
+.fc-done .nums{display:flex;justify-content:center;gap:22px;margin:14px 0 18px;flex-wrap:wrap}
+.fc-done .nums div{font-size:.8rem;color:var(--muted)}
+.fc-done .nums b{display:block;font-size:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.fc-done .btn{margin:4px}
+@media (prefers-reduced-motion:reduce){.fc-card,.fc-wrap,.fc-set .meter i,.fc-prog .meter i{transition:none}.fc-wrap.in{animation:none}.fc-done .ring .fg,.fc-done .ring path{animation:none;stroke-dashoffset:0}}
 </style>
 
 <header class="bar">
@@ -590,7 +671,6 @@ return {init};
 <script src="churchcal.js"></script>
 <script>
 (function(){
-const START = new Date(2026,10,29); // Sunday, Nov 29, 2026
 const FEAST_GO = {
   nativity:{name:'Nativity', go:'addon-a', what:'Christmas apolytikion'},
   theophany:{name:'Theophany', go:'addon-b', what:'Theophany apolytikion'},
@@ -626,8 +706,12 @@ const today0=()=>{const d=new Date(); d.setHours(0,0,0,0); return d;};
 let startIso=store.get('lg-start',null); if(!fromIso(startIso)) startIso=null;
 let tgWeek=null;
 function setStart(d){startIso=isoOf(d); store.set('lg-start',startIso);}
-function started(){return !!startIso;}
+// Own pace: the week moves only when you tap Next week.
+let pace=store.get('lg-pace',null); if(!pace||typeof pace!=='object') pace={on:false,w:1};
+function setPace(on,w){pace={on:!!on,w:Math.min(24,Math.max(1,w||1))}; store.set('lg-pace',pace);}
+function started(){return !!startIso||pace.on;}
 function currentWeek(){
+  if(pace.on) return pace.w;
   const st=fromIso(startIso); if(!st) return 1;
   const w=Math.floor(Math.round((today0()-st)/864e5)/7)+1;
   return Math.min(24,Math.max(1,w));
@@ -640,6 +724,7 @@ start:['Δεῦτε προσκυνήσωμεν','Defte proskynisomen','Come, let
 sounds:['Πρόσχωμεν!','Proskomen!','Let us be attentive!',11],
 plan:['κατὰ πάντα καὶ διὰ πάντα.','kata panta ke dia panta.','in behalf of all, and for all!',21],
 practice:['Ἄνω σχῶμεν τὰς καρδίας.','Ano skomen tas kardias.','Let us lift up our hearts.',19],
+flashcards:['Ἄνω σχῶμεν τὰς καρδίας.','Ano skomen tas kardias.','Let us lift up our hearts.',19],
 milestones:['Ἄξιον καὶ δίκαιον.','Axion ke dikeon.','It is proper and right.',19],
 jurisdictions:['ἵνα ἐν ὁμονοίᾳ ὁμολογήσωμεν','ina en omonia omologisomen','that with one mind we may confess',17],
 resources:['Τὰ Σὰ ἐκ τῶν Σῶν','Ta Sa ek ton Son','Your Gifts, of what is Yours',21],
@@ -815,12 +900,12 @@ function home(){
   if(!started()){
     h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Welcome</p><h1>Start the course</h1><p class="sub">Your weeks count from the day you start. Feasts and the church calendar always follow today\'s date.</p>'+
       '<button class="sbtn lg" data-act="start-today">Start today</button>'+
-      '<div class="startopts"><a href="#home" data-act="show-date">Start on another date</a></div>'+dateForm+'</div>';
+      '<div class="startopts"><a href="#home" data-act="show-date">Start on another date</a><a href="#home" data-act="pace-on">Go at my own pace</a></div>'+dateForm+'</div>';
   } else {
   h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Week '+cw+' of 24 · '+esc(L.phase)+'</p><h1>'+trT(L.title,1)+'</h1><p class="sub">'+rich(L.sub||'')+'</p>'+
-    '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#practice">Daily routine</a>'+
+    '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily routine</a>'+
     '<div class="dlbox"><a class="btn dl" href="#printables">Printables: workbook and tracing sheets</a></div>'+
-    '<span class="startln">Started '+esc(fmtL(fromIso(startIso)))+' · <a href="#home" data-act="show-date">Change start date</a></span>'+dateForm+'</div>';
+    (pace.on?'<div class="dlbox">'+(cw<24?'<button class="btn" data-act="pace-next">Next week →</button> ':'')+(cw>1?'<button class="btn ghost" data-act="pace-prev">← Previous week</button>':'')+'</div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
   }
   h+='<div id="calbox">'+calHTML()+'</div><div class="cards">';
   if(next){const days=Math.round((next.d-now)/864e5);
@@ -838,10 +923,11 @@ function about(){
   '<h1>About this app</h1><p>A 24-week course for learning liturgical Greek well enough to follow the Divine Liturgy of St. John Chrysostom. It starts with the alphabet and the people\'s responses and works through the service in order, with Greek, transliteration, a word-for-word gloss and grammar notes for every line.</p></header>'+
   '<section><h2>Who it\'s for</h2><p>Anyone who stands in a Greek Orthodox church on Sunday and wants to know what is being sung. No Greek is needed to start. Fifteen to thirty minutes a day, six days a week, is enough to keep pace.</p></section>'+
   '<section><h2>How it works</h2><div class="parts">'+
-  '<div class="part"><h3>Lessons</h3><p>Every lesson, line by line. Hide any column to quiz yourself. Opens on the current week, with the church calendar and fasting days for the week.</p><a href="#home">This week</a></div>'+
+  '<div class="part"><h3>Lessons</h3><p>Every lesson, line by line. Hide any column to quiz yourself. Opens on the current week, by your start date or at your own pace, with the church calendar and fasting days for the week.</p><a href="#home">This week</a></div>'+
+  '<div class="part"><h3>Flashcards</h3><p>One row per card, in sets by phase. Cards you know come back less often, from every day to once a month. Progress stays on your device. The same sets come as optional Anki decks.</p><a href="#flashcards">Flashcards</a></div>'+
   '<div class="part"><h3>Printables</h3><p>Every download in one place: the workbook, ready-made tracing sheets for the whole Liturgy or any section, and a builder to make your own.</p><a href="#printables">Printables</a></div>'+
   '<div class="part"><h3>Printable workbook</h3><p>One section per week, with tick boxes for each prayer and each day, as a PDF or a Word file. Download it from Printables.</p></div>'+
-  '<div class="part"><h3>Daily lessons on Telegram</h3><p>Get lessons on your own schedule: open t.me/AnnunciationBot in Telegram and tap Start. Your Week 1 begins that Monday (or the next one). Each lesson links back to this page and has a Done ✓ button, so your progress follows you on any device. You can also choose reminders before the livestreamed Sunday Orthros, Liturgy and feast-day services. The bot keeps only your chat number, start date, choices and finished weeks, encrypted; no names or phone numbers. /stop deletes everything. Replies can take up to 15 minutes.</p><a href="https://t.me/AnnunciationBot" target="_blank" rel="noopener">t.me/AnnunciationBot</a><p>Or follow the shared channel, which posts at 8:56 AM Pacific: <a href="https://t.me/LiturgicalGreek" target="_blank" rel="noopener">t.me/LiturgicalGreek</a></p></div>'+
+  '<div class="part"><h3>Daily lessons on Telegram</h3><p>Get lessons on your own schedule: open t.me/AnnunciationBot in Telegram and tap Start. Your Week 1 begins that Monday (or the next one). /next sends the next lesson any time; /pause and /resume stop and restart the daily lesson. Each lesson links back to this page and has a Done ✓ button, so your progress follows you on any device. You can also choose reminders before the livestreamed Sunday Orthros, Liturgy and feast-day services. The bot keeps only your chat number, start date, choices and finished weeks, encrypted; no names or phone numbers. /stop deletes everything. Replies can take up to 15 minutes.</p><a href="https://t.me/AnnunciationBot" target="_blank" rel="noopener">t.me/AnnunciationBot</a><p>Or follow the shared channel, which posts at 8:56 AM Pacific: <a href="https://t.me/LiturgicalGreek" target="_blank" rel="noopener">t.me/LiturgicalGreek</a></p></div>'+
   '</div><dl class="week"><dt>Mon–Thu</dt><dd>A quarter of the week\'s new lines each day</dd><dt>Fri</dt><dd>Read the whole lesson aloud, transliteration covered</dd><dt>Sat</dt><dd>Preview Sunday\'s hymns and Gospel on the GOARCH Digital Chant Stand</dd><dt>Sun</dt><dd>No new cards. Follow the service.</dd></dl></section>'+
   '<section><h2>How it got here</h2><p>The course began as a 24-week curriculum and was rebuilt around a red parish edition of the Divine Liturgy, so the spelling, transliteration and wording match what is in the pews. The Liturgy texts were matched line by line to photographs of that book. A study page came first, then the printable workbook for anyone who would rather use paper, then the daily Telegram posts, which now run on a GitHub schedule. A church calendar strip, clearer pronunciation notes and handwriting practice sheets followed. Each change is listed in the changelog.</p></section>'+
   '<footer><a href="https://github.com/tjm1-1/liturgical-greek-bot" target="_blank" rel="noopener">Source on GitHub</a><a href="https://github.com/tjm1-1/liturgical-greek-bot/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a><span>Code MIT · Lessons CC BY-SA 4.0</span></footer>'+
@@ -850,7 +936,7 @@ function about(){
 
 const PT_BODY="<div class=\"pt\">\n  <section class=\"pt-panel\" aria-label=\"Options\">\n    <div class=\"pt-row\">\n      <details class=\"pt-secs\" id=\"pt-secs\">\n        <summary><span class=\"pt-sumtxt\" id=\"pt-sumtxt\">Sections<\/span><\/summary>\n        <div class=\"pt-list\" id=\"pt-list\">\n          <div class=\"pt-acts\"><button type=\"button\" id=\"pt-all\">Select all<\/button><button type=\"button\" id=\"pt-none\">Clear<\/button><\/div>\n        <\/div>\n      <\/details>\n    <\/div>\n    <div class=\"pt-row\">\n      <label class=\"pt-tog\"><input type=\"checkbox\" id=\"pt-tr\" checked> Transliteration<\/label>\n      <label class=\"pt-tog\"><input type=\"checkbox\" id=\"pt-en\" checked> English<\/label>\n      <div class=\"pt-field\"><label for=\"pt-gs\">Greek size (pt)<\/label><input type=\"number\" id=\"pt-gs\" min=\"10\" max=\"40\" step=\"1\" value=\"16\"><\/div>\n      <div class=\"pt-field\"><label for=\"pt-os\">Other text (pt)<\/label><input type=\"number\" id=\"pt-os\" min=\"7\" max=\"16\" step=\"0.5\" value=\"11\"><\/div>\n    <\/div>\n    <div class=\"pt-row\">\n      <div class=\"pt-field\"><label for=\"pt-font\">Greek font<\/label>\n        <select id=\"pt-font\">\n          <option value=\"GFS Didot\">Didot (like the book)<\/option>\n          <option value=\"Noto Serif\">Noto Serif<\/option>\n          <option value=\"Gentium Book Plus\">Gentium<\/option>\n          <option value=\"EB Garamond\">Garamond<\/option>\n          <option value=\"Noto Sans\">Noto Sans (plain)<\/option>\n        <\/select><\/div>\n      <div class=\"pt-field\"><label for=\"pt-style\">Trace style<\/label>\n        <select id=\"pt-style\">\n          <option value=\"dash\">Dashed outline<\/option>\n          <option value=\"dot\">Dotted outline<\/option>\n          <option value=\"line\">Thin solid outline<\/option>\n          <option value=\"fill\">Pale solid letters<\/option>\n        <\/select><\/div>\n      <div class=\"pt-field\"><label for=\"pt-color\">Trace color<\/label><input type=\"color\" id=\"pt-color\" value=\"#b4b4b4\"><\/div>\n      <button type=\"button\" id=\"pt-reset\">Reset look<\/button>\n    <\/div>\n    <div class=\"pt-row\">\n      <button type=\"button\" class=\"pt-print\" id=\"pt-print\">Download PDF to print<\/button>\n      <div class=\"pt-status\" id=\"pt-status\" role=\"status\"><\/div>\n    <\/div>\n  <\/section>\n\n  <div class=\"pt-pages\" id=\"pt-pages\"><div class=\"pt-empty\">Loading the Liturgy text…<\/div><\/div>\n<\/div>\n\n";
 function printables(){
-  return decoHTML('printables')+'<p class="kicker">Reference</p><h1>Printables</h1><p class="sub">Every download opens on the printables site, so it works for anyone with the link. Print PDFs on letter paper at 100%. Tracing sheets come from the parish book, pages 3–34.</p>'+"<h2>Workbook<\/h2><div class=\"dlrow\"><a class=\"btn\" href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/Liturgical-Greek-Workbook.pdf\" target=\"_blank\" rel=\"noopener\">Workbook (PDF)<\/a><a class=\"btn dl\" href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/Liturgical-Greek-Workbook.docx\" target=\"_blank\" rel=\"noopener\">Workbook (Word)<\/a><\/div><p class=\"note-tl\" style=\"margin:8px 0 0\">One section per week, with tick boxes for each prayer and each day. Print the PDF, or tick the boxes in Word.<\/p><h2>Tracing sheets<\/h2><div class=\"dlrow\"><a class=\"btn\" href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/00-Divine-Liturgy-complete.pdf\" target=\"_blank\" rel=\"noopener\">Whole Divine Liturgy (PDF)<\/a><a class=\"btn dl\" href=\"https://tjm1-1.github.io/liturgical-greek-bot/\" target=\"_blank\" rel=\"noopener\">All printables page<\/a><\/div><details class=\"pt-secs pr-secs\"><summary><span class=\"pt-sumtxt\">One section at a time (PDF)<\/span><\/summary><ul class=\"pr-list\"><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/01-Opening-blessing.pdf\" target=\"_blank\" rel=\"noopener\">Opening blessing<\/a><span class=\"pt-pg\">p. 3<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/02-The-Great-Litany.pdf\" target=\"_blank\" rel=\"noopener\">The Great Litany<\/a><span class=\"pt-pg\">p. 3<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/03-First-Antiphon.pdf\" target=\"_blank\" rel=\"noopener\">First Antiphon<\/a><span class=\"pt-pg\">p. 5<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/04-Small-Litany-and-Second-Antiphon.pdf\" target=\"_blank\" rel=\"noopener\">Small Litany and Second Antiphon<\/a><span class=\"pt-pg\">p. 5<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/05-Small-Litany-and-Third-Antiphon.pdf\" target=\"_blank\" rel=\"noopener\">Small Litany and Third Antiphon<\/a><span class=\"pt-pg\">p. 7<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/06-The-Small-Entrance.pdf\" target=\"_blank\" rel=\"noopener\">The Small Entrance<\/a><span class=\"pt-pg\">p. 8<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/07-The-Trisagion.pdf\" target=\"_blank\" rel=\"noopener\">The Trisagion<\/a><span class=\"pt-pg\">p. 9<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/08-The-Epistle.pdf\" target=\"_blank\" rel=\"noopener\">The Epistle<\/a><span class=\"pt-pg\">p. 10<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/09-The-Gospel-and-Homily.pdf\" target=\"_blank\" rel=\"noopener\">The Gospel and Homily<\/a><span class=\"pt-pg\">p. 11<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/10-Prayers-of-the-Faithful-and-Cherubic-Hymn.pdf\" target=\"_blank\" rel=\"noopener\">Prayers of the Faithful and Cherubic Hymn<\/a><span class=\"pt-pg\">p. 12<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/11-The-Great-Entrance.pdf\" target=\"_blank\" rel=\"noopener\">The Great Entrance<\/a><span class=\"pt-pg\">p. 14<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/12-Litany-of-Supplication.pdf\" target=\"_blank\" rel=\"noopener\">Litany of Supplication<\/a><span class=\"pt-pg\">p. 15<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/13-The-Kiss-of-Peace-and-the-Creed.pdf\" target=\"_blank\" rel=\"noopener\">The Kiss of Peace and the Creed<\/a><span class=\"pt-pg\">p. 17<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/14-The-Holy-Anaphora.pdf\" target=\"_blank\" rel=\"noopener\">The Holy Anaphora<\/a><span class=\"pt-pg\">p. 18<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/15-The-Consecration-of-the-Holy-Gifts.pdf\" target=\"_blank\" rel=\"noopener\">The Consecration of the Holy Gifts<\/a><span class=\"pt-pg\">p. 21<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/16-Commemorations-and-Axion-Estin.pdf\" target=\"_blank\" rel=\"noopener\">Commemorations and Axion Estin<\/a><span class=\"pt-pg\">p. 22<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/17-Litany-before-the-Lord-s-Prayer.pdf\" target=\"_blank\" rel=\"noopener\">Litany before the Lord's Prayer<\/a><span class=\"pt-pg\">p. 25<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/18-The-Lord-s-Prayer.pdf\" target=\"_blank\" rel=\"noopener\">The Lord's Prayer<\/a><span class=\"pt-pg\">p. 26<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/19-Holy-Communion.pdf\" target=\"_blank\" rel=\"noopener\">Holy Communion<\/a><span class=\"pt-pg\">p. 28<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/20-Prayers-before-Holy-Communion.pdf\" target=\"_blank\" rel=\"noopener\">Prayers before Holy Communion<\/a><span class=\"pt-pg\">p. 29<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/21-The-Priest-s-Communion.pdf\" target=\"_blank\" rel=\"noopener\">The Priest's Communion<\/a><span class=\"pt-pg\">p. 31<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/22-Communion-of-the-Faithful.pdf\" target=\"_blank\" rel=\"noopener\">Communion of the Faithful<\/a><span class=\"pt-pg\">p. 33<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/23-Thanksgiving-and-Dismissal.pdf\" target=\"_blank\" rel=\"noopener\">Thanksgiving and Dismissal<\/a><span class=\"pt-pg\">p. 34<\/span><\/li><\/ul><\/details><h2>Make your own<\/h2><p class=\"note-tl\" style=\"margin:0 0 12px\">Pick sections, set the size and look, then download. If the download button doesn’t work here, use the <a href=\"https://tjm1-1.github.io/liturgical-greek-bot/tracing/\" target=\"_blank\" rel=\"noopener\">same builder on the printables site<\/a>.<\/p>"+PT_BODY;
+  return decoHTML('printables')+'<p class="kicker">Reference</p><h1>Printables</h1><p class="sub">Every download opens on the printables site, so it works for anyone with the link. Print PDFs on letter paper at 100%. Tracing sheets come from the parish book, pages 3–34.</p>'+"<h2>Workbook<\/h2><div class=\"dlrow\"><a class=\"btn\" href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/Liturgical-Greek-Workbook.pdf\" target=\"_blank\" rel=\"noopener\">Workbook (PDF)<\/a><a class=\"btn dl\" href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/Liturgical-Greek-Workbook.docx\" target=\"_blank\" rel=\"noopener\">Workbook (Word)<\/a><\/div><p class=\"note-tl\" style=\"margin:8px 0 0\">One section per week, with tick boxes for each prayer and each day. Print the PDF, or tick the boxes in Word.<\/p><h2>Flashcards (Anki, optional)<\/h2><div class=\"dlrow\"><a class=\"btn\" href=\"#flashcards\">Flashcards on this page<\/a><a class=\"btn dl\" href=\"https://tjm1-1.github.io/liturgical-greek-bot/anki.html\" target=\"_blank\" rel=\"noopener\">Anki decks and how-to<\/a><\/div><p class=\"note-tl\" style=\"margin:8px 0 0\">The same sets as the flashcards here, for the free Anki app on Android or Windows. No account needed.<\/p><h2>Tracing sheets<\/h2><div class=\"dlrow\"><a class=\"btn\" href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/00-Divine-Liturgy-complete.pdf\" target=\"_blank\" rel=\"noopener\">Whole Divine Liturgy (PDF)<\/a><a class=\"btn dl\" href=\"https://tjm1-1.github.io/liturgical-greek-bot/\" target=\"_blank\" rel=\"noopener\">All printables page<\/a><\/div><details class=\"pt-secs pr-secs\"><summary><span class=\"pt-sumtxt\">One section at a time (PDF)<\/span><\/summary><ul class=\"pr-list\"><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/01-Opening-blessing.pdf\" target=\"_blank\" rel=\"noopener\">Opening blessing<\/a><span class=\"pt-pg\">p. 3<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/02-The-Great-Litany.pdf\" target=\"_blank\" rel=\"noopener\">The Great Litany<\/a><span class=\"pt-pg\">p. 3<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/03-First-Antiphon.pdf\" target=\"_blank\" rel=\"noopener\">First Antiphon<\/a><span class=\"pt-pg\">p. 5<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/04-Small-Litany-and-Second-Antiphon.pdf\" target=\"_blank\" rel=\"noopener\">Small Litany and Second Antiphon<\/a><span class=\"pt-pg\">p. 5<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/05-Small-Litany-and-Third-Antiphon.pdf\" target=\"_blank\" rel=\"noopener\">Small Litany and Third Antiphon<\/a><span class=\"pt-pg\">p. 7<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/06-The-Small-Entrance.pdf\" target=\"_blank\" rel=\"noopener\">The Small Entrance<\/a><span class=\"pt-pg\">p. 8<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/07-The-Trisagion.pdf\" target=\"_blank\" rel=\"noopener\">The Trisagion<\/a><span class=\"pt-pg\">p. 9<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/08-The-Epistle.pdf\" target=\"_blank\" rel=\"noopener\">The Epistle<\/a><span class=\"pt-pg\">p. 10<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/09-The-Gospel-and-Homily.pdf\" target=\"_blank\" rel=\"noopener\">The Gospel and Homily<\/a><span class=\"pt-pg\">p. 11<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/10-Prayers-of-the-Faithful-and-Cherubic-Hymn.pdf\" target=\"_blank\" rel=\"noopener\">Prayers of the Faithful and Cherubic Hymn<\/a><span class=\"pt-pg\">p. 12<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/11-The-Great-Entrance.pdf\" target=\"_blank\" rel=\"noopener\">The Great Entrance<\/a><span class=\"pt-pg\">p. 14<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/12-Litany-of-Supplication.pdf\" target=\"_blank\" rel=\"noopener\">Litany of Supplication<\/a><span class=\"pt-pg\">p. 15<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/13-The-Kiss-of-Peace-and-the-Creed.pdf\" target=\"_blank\" rel=\"noopener\">The Kiss of Peace and the Creed<\/a><span class=\"pt-pg\">p. 17<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/14-The-Holy-Anaphora.pdf\" target=\"_blank\" rel=\"noopener\">The Holy Anaphora<\/a><span class=\"pt-pg\">p. 18<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/15-The-Consecration-of-the-Holy-Gifts.pdf\" target=\"_blank\" rel=\"noopener\">The Consecration of the Holy Gifts<\/a><span class=\"pt-pg\">p. 21<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/16-Commemorations-and-Axion-Estin.pdf\" target=\"_blank\" rel=\"noopener\">Commemorations and Axion Estin<\/a><span class=\"pt-pg\">p. 22<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/17-Litany-before-the-Lord-s-Prayer.pdf\" target=\"_blank\" rel=\"noopener\">Litany before the Lord's Prayer<\/a><span class=\"pt-pg\">p. 25<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/18-The-Lord-s-Prayer.pdf\" target=\"_blank\" rel=\"noopener\">The Lord's Prayer<\/a><span class=\"pt-pg\">p. 26<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/19-Holy-Communion.pdf\" target=\"_blank\" rel=\"noopener\">Holy Communion<\/a><span class=\"pt-pg\">p. 28<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/20-Prayers-before-Holy-Communion.pdf\" target=\"_blank\" rel=\"noopener\">Prayers before Holy Communion<\/a><span class=\"pt-pg\">p. 29<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/21-The-Priest-s-Communion.pdf\" target=\"_blank\" rel=\"noopener\">The Priest's Communion<\/a><span class=\"pt-pg\">p. 31<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/22-Communion-of-the-Faithful.pdf\" target=\"_blank\" rel=\"noopener\">Communion of the Faithful<\/a><span class=\"pt-pg\">p. 33<\/span><\/li><li><a href=\"https://github.com/tjm1-1/liturgical-greek-bot/raw/main/docs/printables/tracing/23-Thanksgiving-and-Dismissal.pdf\" target=\"_blank\" rel=\"noopener\">Thanksgiving and Dismissal<\/a><span class=\"pt-pg\">p. 34<\/span><\/li><\/ul><\/details><h2>Make your own<\/h2><p class=\"note-tl\" style=\"margin:0 0 12px\">Pick sections, set the size and look, then download. If the download button doesn’t work here, use the <a href=\"https://tjm1-1.github.io/liturgical-greek-bot/tracing/\" target=\"_blank\" rel=\"noopener\">same builder on the printables site<\/a>.<\/p>"+PT_BODY;
 }
 function render(){
   let id=(location.hash||'#home').slice(1);
@@ -858,6 +944,7 @@ function render(){
   if(wm){ const n=+wm[1];
     if(n>=1&&n<=24){ if(!started()){ setStart(startForWeek(n)); tgWeek=null; } else tgWeek=(currentWeek()!==n)?n:null; id='lesson-'+n; }
   } else tgWeek=null;
+  let fcSet=null; const fm=/^flashcards\/([a-z0-9]+)$/.exec(id); if(fm){ fcSet=fm[1]; id='flashcards'; }
   if(id!=='home' && !BY[id]) id='home';
   const v=document.getElementById('view');
   document.getElementById('toc').innerHTML=navHTML(id);
@@ -866,6 +953,7 @@ function render(){
   if(id==='home'){ v.innerHTML=home(); }
   else if(id==='about'){ v.innerHTML=about(); }
   else if(id==='printables'){ v.innerHTML=printables(); if(window.PT) window.PT.init(); }
+  else if(id==='flashcards'){ if(fcSet) v.innerHTML=FC.view(fcSet); else { FC.reset(); v.innerHTML=FC.listHTML(); FC.animateMeters(); } }
   else {
     const p=BY[id]; let h='';
     if(tgWeek && p.num===tgWeek) h+='<div class="tgsync" role="status"><span>Telegram has you on week '+tgWeek+'. This device says week '+cw+'.</span><button class="sbtn" data-act="match-tg" data-w="'+tgWeek+'">Match Telegram (week '+tgWeek+')</button></div>';
@@ -892,11 +980,15 @@ function render(){
 document.addEventListener('click',e=>{
   const act=e.target.closest('[data-act]');
   if(act){ const a=act.dataset.act; e.preventDefault();
-    if(a==='start-today'){ setStart(today0()); render(); }
+    if(a==='start-today'){ setPace(false,1); setStart(today0()); render(); }
     else if(a==='show-date'){ const f=document.getElementById('sForm'); if(f){ f.hidden=!f.hidden; if(!f.hidden) document.getElementById('sDate').focus(); } }
-    else if(a==='save-start'){ const d=fromIso(document.getElementById('sDate').value); if(d && d<=today0()){ setStart(d); render(); } }
-    else if(a==='restart'){ setStart(today0()); render(); }
-    else if(a==='match-tg'){ setStart(startForWeek(+act.dataset.w)); tgWeek=null; render(); }
+    else if(a==='save-start'){ const d=fromIso(document.getElementById('sDate').value); if(d && d<=today0()){ setPace(false,1); setStart(d); render(); } }
+    else if(a==='restart'){ setPace(false,1); setStart(today0()); render(); }
+    else if(a==='match-tg'){ if(pace.on) setPace(true,+act.dataset.w); else setStart(startForWeek(+act.dataset.w)); tgWeek=null; render(); }
+    else if(a==='pace-on'){ setPace(true,started()?currentWeek():1); render(); }
+    else if(a==='pace-off'){ const w=pace.w; setPace(false,w); setStart(startForWeek(w)); render(); }
+    else if(a==='pace-next'){ setPace(true,pace.w+1); render(); }
+    else if(a==='pace-prev'){ setPace(true,pace.w-1); render(); }
     return; }
   const cn=e.target.closest('.cnav,.day');
   if(cn){ if(cn.classList.contains('cnav')){calOff+=+cn.dataset.c;calSel=null;} else calSel=new Date(+cn.dataset.d);
@@ -956,7 +1048,197 @@ document.addEventListener('click',async e=>{
   }
 },true);
 
+
+// Flashcards: one row per card, six-box schedule, progress kept on this device.
+// Cards are built only from the lesson data (data.json), exactly as printed there.
+const FC=(function(){
+  const SETS=[
+    {id:'alpha',name:'Alphabet and sounds',wk:'Weeks 1–3',from:1,to:3},
+    {id:'resp',name:'People’s responses',wk:'Weeks 4–7',from:4,to:7},
+    {id:'dl1',name:'Divine Liturgy, Part 1',wk:'Weeks 8–10 · Opening blessing to the Gospel',from:8,to:10},
+    {id:'dl2',name:'Divine Liturgy, Part 2',wk:'Weeks 11–14 · Cherubic Hymn to the Creed',from:11,to:14},
+    {id:'dl3',name:'Divine Liturgy, Part 3',wk:'Weeks 15–17 · Anaphora to the dismissal',from:15,to:17},
+    {id:'vo',name:'Vespers and Orthros',wk:'Weeks 18–21',from:18,to:21},
+    {id:'var',name:'What changes',wk:'Weeks 22–24 and the feast add-ons',from:22,to:24,addons:true}
+  ];
+  const DAYS=[0,1,2,4,7,14,30], NEW_PER_DAY=8, MINUTES=15;
+  let CARDS={}, BYLESSON={}, built=false;
+  let st=store.get('lg-fc',null); if(!st||typeof st!=='object'||!st.c) st={c:{},n:{d:'',k:0}};
+  const save=()=>store.set('lg-fc',st);
+  const todayIso=()=>isoOf(today0());
+  const addD=n=>{const d=today0(); d.setDate(d.getDate()+n); return isoOf(d);};
+
+  function build(){
+    if(built) return; built=true;
+    for(const p of PAGES){
+      const key=p.num||(/^addon-/.test(p.id)?p.id:null); if(!key) continue;
+      const ids=[]; const lab=p.num?'Lesson '+p.num:(p.kicker||p.title);
+      for(const b of p.blocks){
+        if(b.t==='table' && p.num<=2 && (b.head[0]==='Letter'||b.head[0]==='Pair')){
+          for(const r of b.rows){ const id='a:'+r[0];
+            if(!CARDS[id]) CARDS[id]={id,kind:'t',g:r[0],lab,cap:b.cap||'',f:b.head.slice(1).map((h,i)=>[h,r[i+1]])};
+            ids.push(id); }
+        }
+        if(b.t==='greek'){
+          for(const r of b.rows){ if(!r[0]) continue; const id='g:'+r[0];
+            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:b.sp||'',en:b.book||b.tr||'',enk:b.book?'The book’s English':'Translation',bn:b.bnote||'',n:b.rows.length};
+            ids.push(id); }
+        }
+      }
+      BYLESSON[key]=ids;
+    }
+  }
+  function setIds(s){
+    const keys=[]; for(let n=s.from;n<=s.to;n++) keys.push(n);
+    if(s.addons) keys.push('addon-a','addon-b','addon-c');
+    const seen=new Set(), out=[];
+    for(const k of keys) for(const id of (BYLESSON[k]||[])) if(!seen.has(id)){seen.add(id);out.push(id);}
+    return out;
+  }
+  function mine(){ return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1–'+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
+  function setById(id){ return id==='mine'?mine():SETS.find(s=>s.id===id); }
+  function newLeft(){ if(today0().getDay()===0) return 0; return st.n.d===todayIso()?Math.max(0,NEW_PER_DAY-st.n.k):NEW_PER_DAY; }
+  function stats(ids){
+    const t=todayIso(); let due=0,unseen=0,sum=0;
+    for(const id of ids){ const c=st.c[id]; if(!c){unseen++;continue;} sum+=c[0]; if(c[1]<=t) due++; }
+    return {n:ids.length,due,unseen,pct:ids.length?Math.round(sum/(6*ids.length)*100):0};
+  }
+  function dueToday(){ build(); const all=Object.keys(CARDS); return stats(all).due; }
+
+  function setCard(s,isMine){
+    const ids=setIds(s), x=stats(ids), off=isMine&&!started();
+    const nw=Math.min(x.unseen,newLeft());
+    return '<a class="fc-set'+(isMine?' mine':'')+(off?' off':'')+'" href="'+(off?'#home':'#flashcards/'+s.id)+'">'+
+      '<div class="k">'+esc(s.wk)+'</div><div class="v">'+esc(s.name)+'</div>'+
+      (off?'':'<div class="meter"><i style="width:0" data-w="'+x.pct+'"></i></div><div class="st"><span><b>'+x.due+'</b> to review</span><span>'+nw+' new</span><span>'+x.n+' cards</span><span>'+x.pct+'% learned</span></div>')+'</a>';
+  }
+  function listHTML(){
+    build();
+    let h=decoHTML('flashcards')+'<p class="kicker">Course</p><h1>Flashcards</h1>'+
+      '<p class="sub">One row per card, from the lessons as printed. Read the Greek aloud, tap the card to check, then say whether you knew it. Cards you know come back less often: every day, 2 days, 4 days, a week, 2 weeks, then a month. Up to '+NEW_PER_DAY+' new cards a day. A session is about '+MINUTES+' minutes.</p>';
+    h+='<div class="fc-sets">'+setCard(mine(),true)+SETS.map(s=>setCard(s,false)).join('')+'</div>';
+    h+='<p class="fc-howto">Progress is kept on this phone or computer only. Prefer an app? The same sets come as <a href="https://tjm1-1.github.io/liturgical-greek-bot/anki.html" target="_blank" rel="noopener">Anki decks</a>.</p>';
+    return h;
+  }
+  function animateMeters(){ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.fc-set .meter i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'))); }
+
+  // ---------- session ----------
+  let S=null;
+  function startSession(id,extraNew){
+    build(); const s=setById(id); if(!s||(id==='mine'&&!started())) return null;
+    const ids=setIds(s), t=todayIso();
+    const due=ids.filter(i=>st.c[i]&&st.c[i][1]<=t).sort((a,b)=>st.c[a][1]<st.c[b][1]?-1:st.c[a][1]>st.c[b][1]?1:0);
+    const unseen=ids.filter(i=>!st.c[i]);
+    const nNew=extraNew?Math.min(unseen.length,extraNew):Math.min(unseen.length,newLeft());
+    const fresh=unseen.slice(0,nNew);
+    // mix new cards in among the reviews
+    const q=due.slice(); fresh.forEach((c,i)=>q.splice(Math.min(q.length,Math.round((i+1)*(due.length/(fresh.length+1)))+i),0,c));
+    S={set:s,q,total:q.length,done:0,missed:new Set(),fresh:new Set(fresh),newDone:0,rev:0,t0:Date.now(),timeUp:false,flip:false};
+    return S;
+  }
+  function boxOf(id){ return st.c[id]?st.c[id][0]:0; }
+  function frontHTML(c){
+    const L=c.g.length, sz=L<=14?'s1':L<=34?'s2':'s3';
+    return '<div class="fc-face fc-front"><div class="fc-tag"><span>'+esc(c.lab)+'</span><span>'+(S.fresh.has(c.id)&&!st.c[c.id]?'New':'')+'</span></div>'+
+      '<div class="fc-q"><div class="g '+sz+'" lang="grc">'+esc(c.g)+'</div></div><div class="fc-hint">Read it aloud, then tap to check</div></div>';
+  }
+  function backHTML(c){
+    let h='<div class="fc-face fc-back"><div class="fc-tag"><span>'+esc(c.lab)+'</span><span>'+esc(c.kind==='g'?c.sp:'')+'</span></div>';
+    h+='<div class="gsm" lang="grc">'+esc(c.g)+'</div>';
+    if(c.kind==='t'){
+      h+='<div class="flds">'+c.f.filter(x=>x[1]).map(x=>'<div><span class="lb">'+esc(x[0])+'</span>'+rich(x[1])+'</div>').join('')+'</div>';
+      if(c.cap) h+='<div class="fc-en"><div class="box"><div class="cap">'+esc(c.cap)+'</div></div></div>';
+    } else {
+      if(c.t) h+='<div class="tl">'+esc(c.t)+'</div>';
+      if(c.w) h+='<div class="gl">'+esc(c.w)+'</div>';
+      if(c.en){
+        const inner='<span class="lb">'+esc(c.enk)+'</span>'+esc(c.en)+(c.bn?'<div class="bn">'+esc(c.bn)+'</div>':'');
+        h+='<div class="fc-en"><div class="box"><div class="cap">'+esc(c.cap)+'</div>'+
+          (c.n<=2?inner:'<details><summary>The whole text in English</summary>'+inner+'</details>')+'</div></div>';
+      }
+    }
+    return h+'</div>';
+  }
+  function dots(id){ const b=boxOf(id); let h='<div class="fc-dots" aria-hidden="true">'; for(let i=1;i<=6;i++) h+='<i class="'+(i<=b?'on':'')+(i===b?' cur':'')+'"></i>'; return h+'</div>'; }
+  function boxLabel(id){ const b=boxOf(id); return b?'Box '+b+' of 6':'New card'; }
+  function topHTML(){
+    const pct=S.total?Math.round(S.done/S.total*100):100, left=S.q.length;
+    const m=Math.floor((Date.now()-S.t0)/60000);
+    return '<div class="fc-top"><a class="fc-x" href="#flashcards" aria-label="Close and go back to the sets">×</a><div class="fc-prog"><div class="lbl"><span>'+esc(S.set.name)+'</span><span>'+left+' left · '+m+' min</span></div><div class="meter"><i style="width:'+pct+'%"></i></div></div></div>';
+  }
+  function cardHTML(){
+    const c=CARDS[S.q[0]];
+    return topHTML()+'<div class="fc-stage"><div class="fc-wrap in"><div class="fc-card" id="fcCard" tabindex="0" role="button" aria-label="Turn the card">'+frontHTML(c)+backHTML(c)+'</div></div></div>'+
+      dots(c.id)+'<p class="fc-boxl">'+boxLabel(c.id)+'</p>'+
+      '<div class="fc-acts"><button class="again" data-fc="again" disabled>Again<small>back to box 1</small></button><button class="knew" data-fc="knew" disabled>Knew it<small>'+nextLabel(c.id)+'</small></button></div>';
+  }
+  function nextLabel(id){ if(S.missed.has(id)) return 'see it tomorrow'; const b=Math.min(6,boxOf(id)+1); const d=DAYS[b]; return 'next in '+(d===1?'1 day':d===7?'a week':d===14?'2 weeks':d===30?'a month':d+' days'); }
+  function doneHTML(){
+    const s=S.set, ids=setIds(s), x=stats(ids), unseen=x.unseen;
+    const tomorrow=ids.filter(i=>st.c[i]&&st.c[i][1]<=addD(1)).length;
+    const head=S.total===0?(today0().getDay()===0&&unseen?'Sunday: no new cards':'Nothing to review right now'):S.timeUp?MINUTES+' minutes done':'Today’s cards are done';
+    let h='<div class="hero fc-done"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/><path d="M29 43l9 9 17-19"/></svg>'+
+      '<p class="kicker">'+esc(s.name)+'</p><h1>'+head+'</h1>';
+    if(S.total) h+='<div class="nums"><div><b>'+S.rev+'</b>reviewed</div><div><b>'+S.newDone+'</b>new</div><div><b>'+x.pct+'%</b>of the set learned</div></div>';
+    h+='<p class="sub">'+(tomorrow?tomorrow+' card'+(tomorrow===1?'':'s')+' come back tomorrow.':'Come back tomorrow for the next cards.')+'</p>';
+    if(S.timeUp&&S.q.length) h+='<button class="btn" data-fc="more-time">Keep going ('+S.q.length+' left)</button>';
+    else if(unseen) h+='<button class="btn'+(S.total?' ghost':'')+'" data-fc="more-new">Learn '+Math.min(NEW_PER_DAY,unseen)+' more new cards</button>';
+    h+='<a class="btn ghost" href="#flashcards">All sets</a></div>';
+    return h;
+  }
+  function paint(v){
+    if(S.q.length && !S.timeUp) v.innerHTML=cardHTML(); else v.innerHTML=doneHTML();
+    S.flip=false;
+  }
+  function flip(){
+    const el=document.getElementById('fcCard'); if(!el) return;
+    S.flip=!S.flip; el.classList.toggle('flip',S.flip);
+    document.querySelectorAll('.fc-acts button').forEach(b=>b.disabled=!S.flip);
+  }
+  function answer(knew){
+    if(!S||!S.q.length||!S.flip) return;
+    const id=S.q.shift(), t=todayIso(), wasNew=!st.c[id];
+    if(wasNew){ if(st.n.d!==t) st.n={d:t,k:0}; st.n.k++; S.newDone++; } else if(!S.missed.has(id)) S.rev++;
+    if(knew){
+      const b=S.missed.has(id)?1:Math.min(6,boxOf(id)+1);
+      st.c[id]=[b,addD(DAYS[b])]; S.done++;
+    } else {
+      st.c[id]=[1,t]; S.missed.add(id);
+      S.q.splice(Math.min(S.q.length,3),0,id); S.total++; S.done++;
+    }
+    save();
+    if(Date.now()-S.t0>=MINUTES*60000 && !S.extended) S.timeUp=true;
+    const w=document.querySelector('.fc-wrap'), v=document.getElementById('view');
+    const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(w&&!reduce){ w.classList.remove('in'); w.classList.add(knew?'out-l':'out-r'); setTimeout(()=>paint(v),200); } else paint(v);
+  }
+  function view(id){
+    if(!S||S.set.id!==id) startSession(id);
+    if(!S) return listHTML();
+    return S.q.length&&!S.timeUp?cardHTML():doneHTML();
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-fc]');
+    if(b){ e.preventDefault(); const a=b.dataset.fc, v=document.getElementById('view');
+      if(a==='knew') answer(true); else if(a==='again') answer(false);
+      else if(a==='more-time'){ S.timeUp=false; S.extended=true; paint(v); }
+      else if(a==='more-new'){ const id=S.set.id; startSession(id,NEW_PER_DAY); paint(v); }
+      return; }
+    if(e.target.closest('.fc-en summary')){ e.stopPropagation(); return; }
+    if(e.target.closest('.fc-en details')) { e.stopPropagation(); return; }
+    if(e.target.closest('#fcCard')) flip();
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(!document.getElementById('fcCard')||e.target.closest('input,textarea,select')) return;
+    if(e.key===' '||e.key==='Enter'){ if(e.target.closest('a,button,summary')&&e.target.id!=='fcCard') return; e.preventDefault(); flip(); }
+    else if(e.key==='1'||e.key==='ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); answer(false); }
+    else if(e.key==='2'||e.key==='ArrowRight'){ e.preventDefault(); e.stopImmediatePropagation(); answer(true); }
+  },true);
+  return {listHTML,view,animateMeters,dueToday,reset(){S=null;}};
+})();
+
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  const pi=d.findIndex(p=>p.id==='practice'); d.splice(pi+1,0,{id:'flashcards',title:'Flashcards',group:'Course',blocks:[]});
   PAGES=d.concat([{id:'printables',title:'Printables',group:'Reference',blocks:[]},{id:'about',title:'About this app',group:'Reference',blocks:[]}]); PAGES.forEach(p=>BY[p.id]=p); ORDER=PAGES.map(p=>p.id); render();
 }).catch(()=>{document.getElementById('view').innerHTML='<p>The course text did not load. Reload the page to try again.</p>'});
 })();

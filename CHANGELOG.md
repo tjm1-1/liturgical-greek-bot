@@ -16,6 +16,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Bot commands **/next** (send the next lesson now), **/pause** (stop the daily lesson) and **/resume** (pick up at the first lesson not yet sent).
 
 ### Changed
+- The rules and the contributor page say where a correction goes: the book transcription is corrected in `docs/tracing/liturgy.json`, and the study page's copy in `docs/study/` follows when the page is next published. A change to the study page itself is proposed in an issue, because the page's original is not in the repo.
 - The bot and daily-lesson schedules are saved again so GitHub registers them; until now neither had started a timed run. The bot runs at 2, 7, 12 … minutes past the hour, away from the busy top of the hour.
 - The bot and daily-lesson workflows read `TG_TOKEN` from the `Telegram` environment, which only the `main` branch can use, so a workflow edited on another branch cannot reach the token. Forks that keep `TG_TOKEN` as a repository secret work as before.
 - The personal bot runs every 5 minutes instead of every 15, so replies to Start, commands and taps come within about 5 minutes. The bot description, how-to, README, contributor guide and the study page's About say so. Study page mirrored to `docs/study/` (artifact version 1796268815-4e21).

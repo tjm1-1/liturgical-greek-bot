@@ -1,0 +1,3 @@
+# What the scripts need besides Python itself: pip install -r requirements.txt
+cryptography                            # bot.py: the encrypted subscriber list
+tzdata; platform_system == "Windows"    # Windows has no time zone data of its own

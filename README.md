@@ -63,6 +63,8 @@ Preview a day locally without sending anything:
 python3 send_lesson.py 2026-12-07 --dry
 ```
 
+On Windows, write `py` in place of `python3`. To preview today's lesson (no date), Windows also needs `py -m pip install tzdata` once.
+
 The public channel counts its weeks from `CHANNEL_START` in `send_lesson.py`. The bot and the study page use each person's own start date, or their own pace.
 
 Rebuild the Anki decks after a lesson change: `pip install genanki`, then `python3 tools/build_anki.py`.

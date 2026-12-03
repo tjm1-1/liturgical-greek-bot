@@ -29,11 +29,11 @@ LIVE = "https://www.youtube.com/live/djx6S5tu650"
 LESSON_AT = dt.time(8, 56)
 LEAD = dt.timedelta(minutes=15)       # reminder goes out this long before
 LATE = dt.timedelta(minutes=30)       # still send this long after start
-HORIZON = dt.timedelta(minutes=20)    # a run waits for events this close
+HORIZON = dt.timedelta(minutes=8)     # a run waits for events this close
 MIN_RUN = dt.timedelta(minutes=2)     # and listens for taps at least this long
 BRANCH = "bot-state"
 STATE_FILE = "state.bin"
-META = 3  # bump to re-send the bot's description and command list
+META = 4  # bump to re-send the bot's description and command list
 
 # Built-in Sunday services: kind -> (name, start time)
 SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
@@ -425,7 +425,7 @@ def main():
         api("setMyDescription", description=(
             "Daily liturgical Greek lessons and reminders before the livestreamed services "
             "of the Greek Orthodox Church of the Annunciation, Sacramento. Tap Start, then "
-            "allow up to 15 minutes for the first reply. No names or phone numbers are kept."))
+            "allow up to 5 minutes for the first reply. No names or phone numbers are kept."))
         api("setMyShortDescription", short_description="Daily liturgical Greek lessons and livestream reminders.")
         state["meta"] = META
         head = save(state, head)

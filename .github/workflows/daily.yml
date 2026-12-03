@@ -1,8 +1,8 @@
 name: Daily Greek lesson
 on:
   schedule:
-    - cron: "56 15 * * *"   # 8:56 AM Pacific during daylight time
-    - cron: "56 16 * * *"   # 8:56 AM Pacific during standard time
+    - cron: "56 15 * * *"   # 8:56 AM Pacific during daylight time (PDT, UTC-7)
+    - cron: "56 16 * * *"   # 8:56 AM Pacific during standard time (PST, UTC-8)
   workflow_dispatch:
     inputs:
       date:

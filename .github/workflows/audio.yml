@@ -37,15 +37,15 @@ jobs:
         run: |
           git add docs/study/audio
           if git diff --cached --quiet; then echo "No new audio."; exit 0; fi
-          n=$(git diff --cached --name-only -- 'docs/study/audio/*-slow.mp3' | wc -l)
+          n=$(git diff --cached --name-only --diff-filter=A -- 'docs/study/audio/*.mp3' | wc -l)
           branch="audio/run-$RUN"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git commit -q -m "Recorded Greek audio: $n lines"
+          git commit -q -m "Recorded Greek audio: $n files"
           git push -q origin "$branch"
-          body="Recorded by the Record Greek audio workflow (run $RUN) with the Azure voice el-GR-NestorasNeural: $n lines, each at normal speed and slow. Text sent exactly as stored in data.json. No source text changes."
-          if url=$(gh api "repos/$REPO/pulls" -f title="Recorded Greek audio: $n lines" -f head="$branch" -f base=main -f body="$body" --jq .html_url); then
+          body="Recorded by the Record Greek audio workflow (run $RUN) with the Azure voice el-GR-NestorasNeural: $n new recordings. Text sent exactly as stored in data.json and the study page. No source text changes."
+          if url=$(gh api "repos/$REPO/pulls" -f title="Recorded Greek audio: $n files" -f head="$branch" -f base=main -f body="$body" --jq .html_url); then
             echo "Pull request: $url" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             echo "Branch $branch pushed. Open a pull request at https://github.com/$REPO/compare/main...$branch" | tee -a "$GITHUB_STEP_SUMMARY"

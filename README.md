@@ -40,7 +40,12 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | `services.json` | Extra livestreamed services (feasts) as `{"date", "time", "name", "kind"}`; `kind` "orthros" or "liturgy" replaces that day's usual Sunday time |
 | `docs/` | The printables site (GitHub Pages): workbook, tracing sheet PDFs and the tracing builder |
 | `docs/study/` | Copy of the current study page, updated each time the page is published. Workbook downloads there work only inside Claude; use the printables site for them |
+| `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` | Source material and rules for anyone working on the course (same text in all three) |
 | `CHANGELOG.md` | Every change, newest first |
+
+## Rules for contributors
+
+Before changing anything, read [`AGENTS.md`](AGENTS.md) (the same text is in `CLAUDE.md` and `CONTRIBUTING.md`). It lists the source material, where each source lives in this repo, and the rules for putting lessons together: never alter source texts, the book's transliteration style, the lesson format and the repo rules. It applies to people and AI assistants alike.
 
 ## Run your own copy
 

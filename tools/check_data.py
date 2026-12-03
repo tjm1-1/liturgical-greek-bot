@@ -21,6 +21,9 @@ for p in pages:
             for r in b["rows"]:
                 if len(r) != 3 or not all(isinstance(c, str) for c in r) or not r[0].strip():
                     bad.append(f"data.json {p['id']}, card '{b.get('cap')}': a row needs Greek, transliteration and gloss: {r}")
+            el, en = b.get("el"), b.get("book") or b.get("tr", "")
+            if el is not None and (len(el) != len(b["rows"]) or " ".join(x for x in el if x) != en):
+                bad.append(f"data.json {p['id']}, card '{b.get('cap')}': el needs one line per row, and its lines joined must give the English exactly")
 
 for i, s in enumerate(load("services.json"), 1):
     try:

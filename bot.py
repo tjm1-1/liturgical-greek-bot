@@ -25,7 +25,7 @@ import send_lesson
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TZ = ZoneInfo("America/Los_Angeles")
-LIVE = "https://www.youtube.com/live/djx6S5tu650"
+LIVE = os.environ.get("LIVE_URL", "")  # livestream link, from the LIVE_URL repository variable
 LESSON_AT = dt.time(8, 56)
 LEAD = dt.timedelta(minutes=15)       # reminder goes out this long before
 LATE = dt.timedelta(minutes=30)       # still send this long after start
@@ -33,7 +33,7 @@ HORIZON = dt.timedelta(minutes=8)     # a run waits for events this close
 MIN_RUN = dt.timedelta(minutes=2)     # and listens for taps at least this long
 BRANCH = "bot-state"
 STATE_FILE = "state.bin"
-META = 4  # bump to re-send the bot's description and command list
+META = 5  # bump to re-send the bot's description and command list
 
 # Built-in Sunday services: kind -> (name, start time)
 SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
@@ -428,7 +428,7 @@ def due(state, t):
         live.add(k)
         when = f"{start:%I:%M %p}".lstrip("0")
         text = (f"<b>{html.escape(name)}</b> {'starts' if t < start else 'started'} at {when}.\n"
-                f'<a href="{LIVE}">Watch the livestream</a>')
+                + (f'<a href="{LIVE}">Watch the livestream</a>' if LIVE else ""))
         got, failed = rp.get(k, []), False
         for chat, sub in list(state["subs"].items()):
             if not sub.get(kind) or chat in got:
@@ -492,8 +492,8 @@ def main():
             {"command": "privacy", "description": "What the bot keeps"},
             {"command": "stop", "description": "Stop and delete everything about me"}])
         api("setMyDescription", description=(
-            "Daily liturgical Greek lessons and reminders before the livestreamed services "
-            "of the Greek Orthodox Church of the Annunciation, Sacramento. Tap Start, then "
+            "Daily liturgical Greek lessons and reminders before livestreamed services. "
+            "Tap Start, then "
             "allow up to 5 minutes for the first reply. No names or phone numbers are kept."))
         api("setMyShortDescription", short_description="Daily liturgical Greek lessons and livestream reminders.")
         state["meta"] = META

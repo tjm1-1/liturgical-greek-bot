@@ -33,7 +33,7 @@ jobs:
           LESSON_DATE: ${{ inputs.date }}
         run: |
           printf '%s' "$TG_TOKEN" > token.txt
-          echo "-1005659133314" > chat_id.txt
+          echo "@LiturgicalGreek" > chat_id.txt
           python3 send_lesson.py ${LESSON_DATE:+"$LESSON_DATE"} --force
       - name: Keep the schedule from being auto-disabled
         env:

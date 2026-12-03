@@ -93,7 +93,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <h3>Personal bot and reminders</h3>
 <ul class="sub-list">
 <li>It runs by itself once <code>TG_TOKEN</code> is set and Actions are on. The first run creates the <code>bot-state</code> branch, where the subscriber list is saved encrypted.</li>
-<li>For another parish, change the livestream link (<code>LIVE</code>) and the Sunday times (<code>SUNDAY</code>) near the top of <code>bot.py</code>, and put feast-day services in <code>services.json</code>.</li>
+<li>For another parish, set the livestream link in the <code>LIVE_URL</code> repository variable, change the Sunday times (<code>SUNDAY</code>) near the top of <code>bot.py</code>, and put feast-day services in <code>services.json</code>.</li>
 <li>Change <code>COURSE</code> in <code>send_lesson.py</code> to your own study page link, such as <code>https://YOUR-NAME.github.io/liturgical-greek-bot/study/</code>.</li>
 </ul>
 <p class="warn">Never paste the token into a file, a commit, an issue or a pull request. It goes only in the <code>TG_TOKEN</code> secret. If it ever leaks, send <code>/revoke</code> to @BotFather and save the new token as the secret.</p></li>

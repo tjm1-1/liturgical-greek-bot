@@ -844,6 +844,46 @@ const CELLS={Listen:['Ἀκούσωμεν',11],Review:['Ἔτι καὶ ἔτι'
 function openLbl(n){const s=stageOf(11); return (s?gl('Come','Δεῦτε',11)+' · Lesson '+n:'Open Lesson '+n)+' →';}
 function startForWeek(n){const d=today0(); d.setDate(d.getDate()-((d.getDay()+6)%7)-7*(n-1)); return d;}
 
+// Display line breaks for an English text, placed at its own punctuation and phrase starts so the lines follow the Greek rows. The text itself is not changed.
+const EN_STOP=new Set('the a an of to and or in on for with by is be are was were us our we you your thy thee o who that this as at from it its his her he him they them their all let not but so those these which may me my i'.split(' '));
+function enToks(s){return (s.toLowerCase().match(/[a-z]+/g)||[]).filter(w=>!EN_STOP.has(w)).map(w=>w.replace(/ies$/,'y').replace(/([^s])s$/,'$1'));}
+function enLines(s,rows){
+  const n=rows.length; if(n<2||!s) return [s];
+  const P=',;:.!?·', Q='"”’\')', cand=[];
+  for(let i=1;i<s.length;i++){ if(s[i]!==' ') continue;
+    const pre=s.slice(0,i), pw=pre.split(' ').pop(), nx=s.slice(i+1).split(' ')[0], a=s[i-1], b=s[i-2];
+    if(/^\d+\.$/.test(pw)||/^[A-Z]{3,}:$/.test(pw)) continue;
+    if((pre.match(/\(/g)||[]).length>(pre.match(/\)/g)||[]).length) continue;
+    if(/^\d+\.$/.test(nx)||/^[A-Z]{3,}:$/.test(nx)) cand.push([i,-0.1]);
+    else if(Q.includes(a)&&P.includes(b)&&/^["“]/.test(nx)) cand.push([i,-0.25]);
+    else if(/[.!?;]/.test(a)&&/^[A-Z"“(]/.test(nx)) cand.push([i,-0.12]);
+    else if(P.includes(a)||(Q.includes(a)&&P.includes(b))) cand.push([i,0]);
+    else if(/^(and|but|who|which)$/i.test(nx)) cand.push([i,0.05]);
+    else if(/^(that|for|as|with|through|from|to|in|of|by|on|unto|now|before|after|together)$/i.test(nx)) cand.push([i,0.12]);
+  }
+  const where={};
+  rows.forEach((r,j)=>{for(const w of enToks(r[2]||'')){ if(where[w]===undefined) where[w]=j; else if(where[w]!==j) where[w]=-1; }});
+  const ew=[], re=/[A-Za-z]+/g; let mt;
+  while((mt=re.exec(s))){const w=enToks(mt[0])[0]; if(w&&where[w]>=0) ew.push([mt.index,where[w]]);}
+  const gl=rows.map(r=>(r[2]||r[0]).length), G=gl.reduce((x,y)=>x+y,0)||1, T=[]; let acc=0;
+  for(let j=0;j<n-1;j++){acc+=gl[j];T.push(acc/G);}
+  const L=s.length, SK=0.5, m=cand.length, INF=1e9;
+  const cost=(c,j)=>{const p=cand[c][0]; let bad=0; for(const [i,r] of ew){ if((i<p&&r>j)||(i>p&&r<=j)) bad++; } return bad*0.2+0.5*Math.abs(p/L-T[j])+cand[c][1];};
+  const sh=(x,y)=>{const t=s.slice(x,y).trim(); return (/^["“A-Z0-9]/.test(t)&&/[,;:.!?·"”)]$/.test(t))||t.split(/\s+/).length>1?0:0.6;};
+  const dp=[], bk=[];
+  for(let c=0;c<m;c++){dp.push(Array(n-1).fill(INF)); bk.push(Array(n-1).fill(null));
+    const s0=sh(0,cand[c][0]), shs=[]; for(let c2=0;c2<c;c2++) shs.push(sh(cand[c2][0],cand[c][0]));
+    for(let j=0;j<n-1;j++){
+      let best=j*SK+s0, arg=null;
+      for(let c2=0;c2<c;c2++) for(let j2=0;j2<j;j2++){const v=dp[c2][j2]+(j-j2-1)*SK+shs[c2]; if(v<best){best=v;arg=[c2,j2];}}
+      dp[c][j]=best+cost(c,j); bk[c][j]=arg;
+    }}
+  let best=(n-1)*SK, end=null;
+  for(let c=0;c<m;c++){const se=sh(cand[c][0],L); for(let j=0;j<n-1;j++){const v=dp[c][j]+(n-2-j)*SK+se; if(v<best){best=v;end=[c,j];}}}
+  const cuts=[]; while(end){cuts.push(cand[end[0]][0]); end=bk[end[0]][end[1]];}
+  cuts.reverse(); const out=[]; let p=0; for(const c of cuts){out.push(s.slice(p,c)); p=c+1;} out.push(s.slice(p)); return out;
+}
+
 function blockHTML(b){
   switch(b.t){
     case 'h': return '<h2>'+(b.text==='Notes'?gl('Notes','Πρόσχωμεν',11):rich(b.text))+'</h2>';
@@ -862,8 +902,8 @@ function blockHTML(b){
       const tl=b.rows.map(r=>r[1]).filter(x=>x&&x.trim());
       if(tl.length) h+='<div class="tr tl"><span class="k">Transliteration</span><span>'+tl.map(esc).join('<br>')+'</span></div>';
       h+='<div class="tr">';
-      if(b.book) h+='<span class="k">The book’s English</span><span>'+esc(b.book)+'</span><div class="alt">Study translation: '+esc(b.tr)+'</div>';
-      else h+='<span class="k">Translation</span><span>'+rich(b.tr)+'</span>';
+      if(b.book) h+='<span class="k">The book’s English</span><span>'+enLines(b.book,b.rows).map(esc).join('<br>')+'</span><div class="alt">Study translation: '+esc(b.tr)+'</div>';
+      else h+='<span class="k">Translation</span><span>'+enLines(b.tr,b.rows).map(rich).join('<br>')+'</span>';
       if(b.bnote) h+='<div class="alt bn">'+esc(b.bnote)+'</div>';
       return h+'</div></section>';
     }

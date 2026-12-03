@@ -96,14 +96,17 @@ li::marker{color:var(--muted)}
 .t{color:var(--accent);font-size:.98rem;font-weight:500}
 .w{color:var(--muted);font-size:.88rem}
 .hide-t .row:not(.rev) .t, .hide-w .row:not(.rev) .w{display:none}
-.hide-t .row, .hide-w .row{cursor:pointer}
+.hide-w .row{cursor:pointer}
 .tr{padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);font-size:.95rem}
 .tr .k{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .tr .k + span{display:block}
 .tr .alt{margin-top:8px;color:var(--muted);font-size:.88rem}
-.hide-e .tr:not(.rev) > *{display:none}
-.hide-e .tr:not(.rev)::before{content:'English hidden · tap to show';font-size:.8rem;color:var(--muted)}
-.hide-e .tr{cursor:pointer}
+.hide-e .tr:not(.tl):not(.rev) > *{display:none}
+.hide-e .tr:not(.tl):not(.rev)::before{content:'English hidden · tap to show';font-size:.8rem;color:var(--muted)}
+.hide-e .tr:not(.tl){cursor:pointer}
+.hide-t .tl:not(.rev) > *{display:none}
+.hide-t .tl:not(.rev)::before{content:'Transliteration hidden · tap to show';font-size:.8rem;color:var(--muted)}
+.hide-t .tl{cursor:pointer}
 
 /* tables */
 .tbl{margin:0 0 22px}
@@ -854,8 +857,11 @@ function blockHTML(b){
       let h='<section class="text"><header><h3>'+trT(b.cap||'Text',1)+'</h3>';
       if(b.sp) h+='<span class="sp">'+trSp(b.sp)+'</span>';
       h+='</header><div class="rows">';
-      for(const r of b.rows) h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0]):'')+'<div class="t">'+esc(r[1])+'</div><div class="w">'+esc(r[2])+'</div></div>';
-      h+='</div><div class="tr">';
+      for(const r of b.rows) h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0]):'')+'<div class="w">'+esc(r[2])+'</div></div>';
+      h+='</div>';
+      const tl=b.rows.map(r=>r[1]).filter(x=>x&&x.trim());
+      if(tl.length) h+='<div class="tr tl"><span class="k">Transliteration</span><span>'+tl.map(esc).join('<br>')+'</span></div>';
+      h+='<div class="tr">';
       if(b.book) h+='<span class="k">The book’s English</span><span>'+esc(b.book)+'</span><div class="alt">Study translation: '+esc(b.tr)+'</div>';
       else h+='<span class="k">Translation</span><span>'+rich(b.tr)+'</span>';
       if(b.bnote) h+='<div class="alt bn">'+esc(b.bnote)+'</div>';

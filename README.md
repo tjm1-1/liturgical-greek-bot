@@ -36,6 +36,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | `test_churchcal.js`, `test_churchcal.py`, `churchcal_checks.json` | Checks the calendar against published values and that both versions agree |
 | `.github/workflows/daily.yml` | Runs the send every day at 8:56 AM Pacific |
 | `bot.py`, `.github/workflows/bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders, every 5 minutes |
+| `test_bot.py` | Checks the bot's scheduled sends with a stand-in for Telegram, so nothing is sent |
 | `tools/build_anki.py` | Builds the optional Anki decks in `docs/anki/` from `data.json` |
 | `services.json` | Extra livestreamed services (feasts) as `{"date", "time", "name", "kind"}`; `kind` "orthros" or "liturgy" replaces that day's usual Sunday time |
 | `docs/` | The printables site (GitHub Pages): workbook, tracing sheet PDFs and the tracing builder |

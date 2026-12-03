@@ -15,7 +15,7 @@ up in history. /stop deletes the person's entry.
 
 Env: TG_TOKEN (required). --dry prints instead of sending (no state saved).
 """
-import base64, datetime as dt, hashlib, json, os, subprocess, sys, time
+import base64, datetime as dt, hashlib, html, json, os, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
@@ -81,6 +81,9 @@ def api(method, **params):
             if e.code == 400 and method in ("answerCallbackQuery", "editMessageReplyMarkup"):
                 return None  # stale button or unchanged markup
             print(f"{method}: HTTP {e.code} {desc}")  # never includes chat ids
+            if e.code >= 500:  # trouble on Telegram's side: try again, like a network error
+                time.sleep(3)
+                continue
             return None
         except (urllib.error.URLError, TimeoutError) as e:
             print(f"{method}: network error {type(e).__name__}")
@@ -148,17 +151,44 @@ def week1(today):
     return today + dt.timedelta(days=(7 - today.weekday()) % 7)
 
 
+_services = None
+WARN = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
+
+
+def services():
+    """[(date, time, kind, name)] from services.json, read once per run.
+
+    An entry that cannot be read is skipped with a warning that names it, and so is a file
+    that does not parse, so a slip in services.json cannot stop the lessons."""
+    global _services
+    if _services is None:
+        _services, rows = [], []
+        try:
+            with open(os.path.join(HERE, "services.json"), encoding="utf-8") as f:
+                rows = json.load(f)
+            if not isinstance(rows, list):
+                raise ValueError("it must be a list of entries")
+        except FileNotFoundError:
+            pass
+        except ValueError as e:  # includes JSON that does not parse
+            print(f"{WARN}services.json skipped: {e}")
+            rows = []
+        for i, x in enumerate(rows, 1):
+            try:
+                day = dt.date.fromisoformat(x["date"])
+                h, m = map(int, x["time"].split(":"))
+                if not x["name"].strip():
+                    raise ValueError("name is empty")
+                kind = {"orthros": "o", "liturgy": "d"}.get(x.get("kind"), "f")
+                _services.append((day, dt.time(h, m), kind, x["name"]))
+            except (KeyError, ValueError, TypeError, AttributeError) as e:
+                print(f"{WARN}services.json entry {i} skipped: {type(e).__name__}: {e}")
+    return _services
+
+
 def services_on(day):
     """[(key, kind, name, start datetime)] for a date."""
-    extra = []
-    try:
-        for x in json.load(open(os.path.join(HERE, "services.json"))):
-            if x.get("date") == day.isoformat():
-                h, m = map(int, x["time"].split(":"))
-                kind = {"orthros": "o", "liturgy": "d"}.get(x.get("kind"), "f")
-                extra.append((kind, x["name"], dt.datetime.combine(day, dt.time(h, m), TZ)))
-    except FileNotFoundError:
-        pass
+    extra = [(kind, name, dt.datetime.combine(day, t, TZ)) for d, t, kind, name in services() if d == day]
     out = []
     if day.weekday() == 6:
         replaced = {k for k, _, _ in extra if k in SUNDAY}
@@ -344,9 +374,11 @@ def handle(state, u, today):
 # ---------- scheduled sends ----------
 
 def send_to(state, chat, texts, kb=None):
+    """Send the texts to one chat. True only if Telegram accepted every one of them."""
     try:
         for i, t in enumerate(texts):
-            say(chat, t, kb if i == len(texts) - 1 else None)
+            if say(chat, t, kb if i == len(texts) - 1 else None) is None:
+                return False
             time.sleep(0.05)
         return True
     except Blocked:
@@ -354,39 +386,76 @@ def send_to(state, chat, texts, kb=None):
         return False
 
 
+_failed = set()  # sends Telegram did not accept in this run; they wait for the next run
+
+
 def due(state, t):
-    """Send everything due at time t. Returns True if state changed."""
+    """Send everything due at time t. Returns True if state changed.
+
+    A lesson or reminder counts as sent only once Telegram has accepted it. One that failed
+    is left for the next run, so a send that keeps failing is tried once every run, not on every pass."""
     today, changed = t.date(), False
     if t.time() >= LESSON_AT:
         for chat, sub in list(state["subs"].items()):
-            if not sub.get("l") or sub.get("ls") == today.isoformat():
+            if not sub.get("l") or sub.get("ls") == today.isoformat() or (chat, "lesson") in _failed:
                 continue
             start = dt.date.fromisoformat(sub["s"])
             if start > today:
                 continue
             msgs = send_lesson.build(today, start)
             kb = lesson_kb(sub, week_of(sub, today)) if msgs else None
-            if not msgs:
+            finished = not msgs
+            if finished:
                 msgs = ["You've finished all 24 weeks of the course. Daily lessons are now off; "
                         "service reminders stay as they are. Send /restart to go through it again."]
-                sub["l"] = False
-            if send_to(state, chat, msgs, kb) and chat in state["subs"]:
+            if send_to(state, chat, msgs, kb):
                 sub["ls"] = today.isoformat()
-                if today.weekday() == 6 and kb:
+                if finished:
+                    sub["l"] = False
+                elif today.weekday() == 6:
                     text, pkb = progress(sub, today)
                     send_to(state, chat, [text], pkb)
-            changed = True
+                changed = True
+            elif chat in state["subs"]:
+                _failed.add((chat, "lesson"))
+            else:
+                changed = True  # they blocked the bot, so their entry is gone
+    # rp: reminder key -> chats that already have it, kept only while some of its sends are failing
+    rp, live = state.get("rp", {}), set()
     for k, kind, name, start in services_on(today):
         if k in state["rem"] or not (start - LEAD <= t < start + LATE):
             continue
-        when = f"{start:%-I:%M %p}"
-        text = (f"<b>{name}</b> {'starts' if t < start else 'started'} at {when}.\n"
+        live.add(k)
+        when = f"{start:%I:%M %p}".lstrip("0")
+        text = (f"<b>{html.escape(name)}</b> {'starts' if t < start else 'started'} at {when}.\n"
                 f'<a href="{LIVE}">Watch the livestream</a>')
+        got, failed = rp.get(k, []), False
         for chat, sub in list(state["subs"].items()):
-            if sub.get(kind):
-                send_to(state, chat, [text])
-        state["rem"] = (state["rem"] + [k])[-60:]
+            if not sub.get(kind) or chat in got:
+                continue
+            if (chat, k) in _failed:
+                failed = True
+            elif send_to(state, chat, [text]):
+                got.append(chat)
+                changed = True
+            elif chat in state["subs"]:
+                failed = True
+                _failed.add((chat, k))
+            else:
+                changed = True
+        if failed:
+            if got:
+                rp[k] = got
+        else:
+            state["rem"] = (state["rem"] + [k])[-60:]
+            changed = True
+    for k in [k for k in rp if k not in live or k in state["rem"]]:
+        del rp[k]
         changed = True
+    if rp:
+        state["rp"] = rp
+    else:
+        state.pop("rp", None)
     return changed
 
 

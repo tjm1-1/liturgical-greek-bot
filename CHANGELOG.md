@@ -34,6 +34,12 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - The study page's Printables section lists every download, and This week links there instead of having its own workbook buttons.
 - The About page now lives only inside the study page (Reference > About this app) and describes Printables. The README links there instead of the separate About page.
 
+### Fixed
+- The bot marks a lesson or a service reminder as sent only after Telegram has accepted it. One that fails is tried again on the next run, five minutes later, and a reminder goes again only to the people it failed for. Server errors from Telegram are retried the way network errors are.
+- A mistake in `services.json` no longer stops the lessons. An entry that cannot be read is skipped with a warning that names it, and so is a file that does not parse.
+- Service names in reminders are escaped, so a name with `&` or `<` in it cannot make Telegram reject the message. The reminder's clock time is formatted in a way that also works on Windows.
+- `test_bot.py` checks the bot's scheduled sends with a stand-in for Telegram: `python3 test_bot.py`.
+
 ## [0.8.0] - 2026-12-02
 
 ### Changed

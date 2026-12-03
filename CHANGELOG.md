@@ -39,6 +39,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - The date typed into **Run workflow** for the daily lesson reaches the script through an environment variable, as GitHub advises for typed input.
 - The study page's Printables section lists every download, and This week links there instead of having its own workbook buttons.
 - The About page now lives only inside the study page (Reference > About this app) and describes Printables. The README links there instead of the separate About page.
+- Three cards say again that an odd spelling in the transliteration is the parish book's own: Basilia with a B in Lesson 6 (page 26), "deithomon" in Lesson 8 (page 4) and "prophfiton" in Lesson 14 (page 18). The notes had been removed with the verification notes; the spellings themselves were kept.
 
 ### Fixed
 - The bot marks a lesson or a service reminder as sent only after Telegram has accepted it. One that fails is tried again on the next run, five minutes later, and a reminder goes again only to the people it failed for. Server errors from Telegram are retried the way network errors are.

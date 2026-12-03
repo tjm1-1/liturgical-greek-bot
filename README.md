@@ -38,6 +38,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: ο�
 | `bot.py`, `.github/workflows/bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders, every 5 minutes |
 | `test_bot.py` | Checks the bot's scheduled sends with a stand-in for Telegram, so nothing is sent |
 | `tools/build_anki.py` | Builds the optional Anki decks in `docs/anki/` from `data.json` |
+| `tools/build_audio.py`, `.github/workflows/audio.yml` | Records each Greek line the study page plays (normal and slow) with the Azure Greek voice `el-GR-NestorasNeural` into `docs/study/audio/`. Run it from **Actions → Record Greek audio → Run workflow** after a lesson change; it records only new lines and opens a pull request |
 | `services.json` | Extra livestreamed services (feasts) as `{"date", "time", "name", "kind"}`; `kind` "orthros" or "liturgy" replaces that day's usual Sunday time |
 | `docs/` | The printables site (GitHub Pages): workbook, tracing sheet PDFs and the tracing builder |
 | `docs/study/` | Copy of the current study page, updated each time the page is published. Workbook downloads there work only inside Claude; use the printables site for them |

@@ -43,6 +43,12 @@ Match the book's style, not the curriculum's "Sounds like" scheme. When the word
 - **Practice:** 15 to 30 minutes a day, six days a week. One-row flashcards on a six-box spaced-repetition schedule. Everything has to work on an Android phone.
 - **Format of `data.json`:** see "Edit a lesson" on the [contributor page](https://tjm1-1.github.io/liturgical-greek-bot/contribute.html).
 
+## Recorded audio
+
+- The study page's speaker buttons play recordings in `docs/study/audio/`, made by the Azure neural Greek voice `el-GR-NestorasNeural` from the Greek exactly as stored in `data.json`: `<id>.mp3` at normal speed and `<id>-slow.mp3` slower, where `<id>` is the first 16 hex characters of the SHA-256 of the text. `index.json` lists id and text. A line with no recording falls back to the device's own Greek voice.
+- To record new or changed lines, merge the lesson change to `main`, then run **Actions → Record Greek audio → Run workflow**. It records only lines without files and opens a pull request with them. The key lives in the `Speech` environment (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`), limited to `main`. Never commit, paste or print it.
+- `python3 tools/build_audio.py --list` counts the missing lines without the key. Don't hand-edit or replace the recordings.
+
 ## Repo rules
 
 - Work on a branch and open a pull request. Don't push to `main`.

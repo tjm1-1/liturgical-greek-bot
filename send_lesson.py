@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import churchcal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-COURSE = "https://claude.ai/artifact/LkWD1MKB1TBbMSqmKhmrzJ"
+COURSE = "https://tjm1-1.github.io/liturgical-greek-bot/study/"
 DCS = "https://dcs.goarch.org"
 CHANNEL_START = datetime.date(2026, 11, 30)  # Week 1 of the public channel; the bot uses each person's own start
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]

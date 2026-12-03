@@ -41,6 +41,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - The About page now lives only inside the study page (Reference > About this app) and describes Printables. The README links there instead of the separate About page.
 
 ### Fixed
+- Every link to the study page now goes to the same copy, [tjm1-1.github.io/liturgical-greek-bot/study](https://tjm1-1.github.io/liturgical-greek-bot/study/): the bot's **Open Week**, **Catch up** and **Course page** links (`COURSE` in `send_lesson.py`), the README and the printables page footer. The how-to already pointed there. Before, the bot and the README opened a second copy, which keeps its own start date, week and flashcard progress.
 - The bot marks a lesson or a service reminder as sent only after Telegram has accepted it. One that fails is tried again on the next run, five minutes later, and a reminder goes again only to the people it failed for. Server errors from Telegram are retried the way network errors are.
 - A mistake in `services.json` no longer stops the lessons. An entry that cannot be read is skipped with a warning that names it, and so is a file that does not parse.
 - Service names in reminders are escaped, so a name with `&` or `<` in it cannot make Telegram reject the message. The reminder's clock time is formatted in a way that also works on Windows.

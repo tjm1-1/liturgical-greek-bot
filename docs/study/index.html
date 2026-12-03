@@ -355,13 +355,21 @@ h1 .gi .ge{font-size:.5em}
 .say:active{transform:scale(.92)}
 .say.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .say svg{width:16px;height:16px}
-.row{position:relative;padding-right:56px}
-.row>.say{position:absolute;right:12px;top:10px}
-td .say{width:30px;height:30px;margin-left:8px}
+.row{position:relative;padding-right:60px}
+.says{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.row>.says{position:absolute;right:12px;top:10px;flex-direction:column;gap:5px}
+.say.slow{width:auto;height:24px;min-width:42px;border-radius:999px;padding:0 8px;font-family:var(--ui);font-size:.68rem;font-weight:600;letter-spacing:.04em}
+td .says{margin-left:8px}
+td .says .say:not(.slow){width:30px;height:30px}
 td .say svg{width:14px;height:14px}
-.fc-say{display:flex;justify-content:center;margin-top:6px;position:relative}
+.say.sm{width:20px;height:20px;border:0;background:transparent;margin:0 1px 0 2px;vertical-align:-3px;opacity:.75}
+.say.sm:hover,.say.sm.on{opacity:1}
+.say.sm svg,td .say.sm svg{width:13px;height:13px}
+.deco .says{margin-top:8px}
+.fc-say{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;position:relative}
 .fc-say .say{width:44px;height:44px}
 .fc-say .say svg{width:20px;height:20px}
+.fc-say .say.slow{width:auto;height:32px;padding:0 12px;font-size:.75rem}
 .say-note{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92vw,460px);z-index:60;background:var(--ink);color:var(--bg);font-family:var(--ui);font-size:.86rem;line-height:1.45;padding:12px 40px 12px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .say-note button{position:absolute;right:6px;top:6px;border:0;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer;width:28px;height:28px}
 
@@ -707,43 +715,62 @@ let marks = store.get('lg-milestones',{});
 
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GRX = /([Ͱ-Ͽἀ-῿][Ͱ-Ͽἀ-῿ʼ'’·]*(?:[ ,.]+[Ͱ-Ͽἀ-῿][Ͱ-Ͽἀ-῿ʼ'’·]*)*)/g;
-function rich(s){
+function rich(s,say){
   let h = esc(s);
-  h = h.replace(GRX,'<span class="gr">$1</span>');
+  h = h.replace(GRX,(g,_,i,all)=>'<span class="gr">'+g+'</span>'+(say&&all[i-1]!=='-'&&all[i+g.length]!=='-'?SAY.btn(g,'Hear it','sm'):''));
   return h;
 }
-function richP(s){
+function richP(s,say){
   const m = s.match(/^([A-Z][^.]{2,48}\.)\s(.+)$/);
-  if(m && s.length>70 && !/^Week \d/.test(s)) return '<span class="lead">'+rich(m[1])+'</span> '+rich(m[2]);
-  return rich(s);
+  if(m && s.length>70 && !/^Week \d/.test(s)) return '<span class="lead">'+rich(m[1],say)+'</span> '+rich(m[2],say);
+  return rich(s,say);
 }
 
-// Read aloud with the device's own Greek voice. The exact printed text is spoken, unchanged.
+// Read aloud: recordings of the printed Greek (Azure voice el-GR-NestorasNeural, files in audio/), or the device's own Greek voice for anything not yet recorded. The exact printed text is played, unchanged.
 const SAY=(function(){
   const ok=typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
   const ICON='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 7a4 4 0 0 1 0 6M15.2 4.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  let voice=null, loaded=false, cur=null;
+  const BASE=/github\.io$/.test(location.hostname)?'audio/':'https://tjm1-1.github.io/liturgical-greek-bot/study/audio/';
+  let idxP=null, voice=null, loaded=false, cur=null, aud=null;
+  const ids=new Map();
+  function loadIdx(){ if(!idxP) idxP=fetch(BASE+'index.json').then(r=>r.ok?r.json():null).catch(()=>null); return idxP; }
+  async function idOf(t){ if(ids.has(t)) return ids.get(t);
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+    const h=[...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join(''); ids.set(t,h); return h; }
   function pick(){ if(!ok) return; const v=speechSynthesis.getVoices(); if(v.length) loaded=true;
     voice=v.find(x=>/^el([-_]|$)/i.test(x.lang)&&x.localService)||v.find(x=>/^el([-_]|$)/i.test(x.lang))||null; }
   if(ok){ pick(); if(speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',pick); }
   function note(html){ let n=document.getElementById('sayNote'); if(!n){ n=document.createElement('div'); n.id='sayNote'; n.className='say-note'; n.setAttribute('role','status'); document.body.appendChild(n); }
     n.innerHTML=html+'<button type="button" aria-label="Close">×</button>'; n.querySelector('button').onclick=()=>n.remove(); }
-  function speak(text,btn){
-    if(!ok){ note('This browser can’t read aloud. Open the page in Chrome on Android or Edge on Windows.'); return; }
+  function done(btn){ if(btn) btn.classList.remove('on'); if(cur===btn) cur=null; }
+  function stop(){ if(aud){ aud.onended=aud.onerror=null; aud.pause(); aud=null; } if(ok) speechSynthesis.cancel();
+    document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on')); cur=null; }
+  function tts(text,btn,slow){
+    if(!ok){ done(btn); note('This has no recording yet, and this browser can’t read aloud. Open the page in Chrome on Android or Edge on Windows.'); return; }
     pick();
-    if(loaded&&!voice){ note('No Greek voice on this device yet. On Android: open <b>Settings</b>, search <b>Text-to-speech</b>, tap the gear next to the speech engine, then <b>Install voice data</b> and choose <b>Greek</b>. On Windows: <b>Settings → Time &amp; language → Speech → Add voices → Greek</b>. Then reload this page.'); return; }
-    if(cur===btn&&speechSynthesis.speaking){ speechSynthesis.cancel(); return; }
-    speechSynthesis.cancel();
-    document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on'));
-    const u=new SpeechSynthesisUtterance(text); u.lang=voice?voice.lang:'el-GR'; if(voice) u.voice=voice; u.rate=.85;
-    cur=btn; if(btn) btn.classList.add('on');
-    u.onend=u.onerror=()=>{ if(btn) btn.classList.remove('on'); if(cur===btn) cur=null; };
+    if(loaded&&!voice){ done(btn); note('This has no recording yet. To hear it, add a Greek voice to this device. On Android: open <b>Settings</b>, search <b>Text-to-speech</b>, tap the gear next to the speech engine, then <b>Install voice data</b> and choose <b>Greek</b>. On Windows: <b>Settings → Time &amp; language → Speech → Add voices → Greek</b>. Then reload this page.'); return; }
+    const u=new SpeechSynthesisUtterance(text); u.lang=voice?voice.lang:'el-GR'; if(voice) u.voice=voice; u.rate=slow?.6:.85;
+    u.onend=u.onerror=()=>done(btn);
     speechSynthesis.speak(u);
   }
-  function btn(text,label){ return '<button type="button" class="say" data-say="'+esc(text)+'" aria-label="'+esc(label||'Hear it read aloud')+'">'+ICON+'</button>'; }
+  async function speak(text,btn,slow){
+    if(btn&&cur===btn){ stop(); return; }
+    stop(); cur=btn; if(btn) btn.classList.add('on');
+    let id=null; try{ id=await idOf(text); }catch(e){}
+    const d=await loadIdx(); if(cur!==btn) return;
+    if(!id||!d||!d[id]||(slow&&!d[id][1])){ tts(text,btn,slow); return; }
+    const a=new Audio(BASE+id+(slow?'-slow':'')+'.mp3'); aud=a;
+    a.onended=()=>{ if(aud===a) aud=null; done(btn); };
+    a.onerror=()=>{ if(aud!==a) return; aud=null; tts(text,btn,slow); };
+    a.play().catch(()=>{ if(aud!==a) return; aud=null; tts(text,btn,slow); });
+  }
+  function btn(text,label,cls){ return '<button type="button" class="say'+(cls?' '+cls:'')+'" data-say="'+esc(text)+'" aria-label="'+esc(label||'Hear it read aloud')+'">'+ICON+'</button>'; }
+  function slowBtn(text){ return '<button type="button" class="say slow" data-say="'+esc(text)+'" data-slow="1" aria-label="Hear it slowly">Slow</button>'; }
+  function pair(text,label){ return '<span class="says">'+btn(text,label)+slowBtn(text)+'</span>'; }
   document.addEventListener('click',e=>{ const b=e.target.closest('.say'); if(!b) return;
-    e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b); },true);
-  return {btn,speak};
+    e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b,b.hasAttribute('data-slow')); },true);
+  setTimeout(loadIdx,1500);
+  return {btn,slowBtn,pair,speak};
 })();
 const isGreek = s => /[Ͱ-Ͽἀ-῿]/.test(s) && !/[A-Za-z]/.test(s);
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -804,7 +831,7 @@ printables:['Σοφία!','Sofia!','Wisdom!',11],
 'lesson-24':['Ἀκούσωμεν τοῦ Ἁγίου Εὐαγγελίου.','Akusomen tu Aghiu Evangeliu.','Let us hear the holy Gospel.',12]
 };
 function decoHTML(id){const d=DECO[id]; if(!d) return '';
-  return '<div class="deco" title="Parish book, page '+d[3]+'"><p class="dg" lang="grc">'+esc(d[0])+'</p><p class="dt">'+esc(d[1])+(d[2]?' · '+esc(d[2]):'')+'</p></div>';}
+  return '<div class="deco" title="Parish book, page '+d[3]+'"><p class="dg" lang="grc">'+esc(d[0])+'</p>'+SAY.pair(d[0],'Hear the heading')+'<p class="dt">'+esc(d[1])+(d[2]?' · '+esc(d[2]):'')+'</p></div>';}
 // Gradual Greek: a label turns Greek in its first week, shows its English underneath for 4 weeks, then Greek only.
 function wkNow(){try{return started()?currentWeek():1}catch(e){return 1}}
 function stageOf(w0){const w=wkNow(); return w<w0?0:(w<w0+4?1:2);}
@@ -886,18 +913,18 @@ function enLines(s,rows){
 
 function blockHTML(b){
   switch(b.t){
-    case 'h': return '<h2>'+(b.text==='Notes'?gl('Notes','Πρόσχωμεν',11):rich(b.text))+'</h2>';
-    case 'p': return '<p>'+richP(b.text)+'</p>';
-    case 'ul': return '<ul>'+b.items.map(x=>'<li>'+richP(x)+'</li>').join('')+'</ul>';
-    case 'ol': return '<ol>'+b.items.map(x=>'<li>'+rich(x)+'</li>').join('')+'</ol>';
+    case 'h': return '<h2>'+(b.text==='Notes'?gl('Notes','Πρόσχωμεν',11):rich(b.text,1))+'</h2>';
+    case 'p': return '<p>'+richP(b.text,1)+'</p>';
+    case 'ul': return '<ul>'+b.items.map(x=>'<li>'+richP(x,1)+'</li>').join('')+'</ul>';
+    case 'ol': return '<ol>'+b.items.map(x=>'<li>'+rich(x,1)+'</li>').join('')+'</ol>';
     case 'check': return '<ul class="checks">'+b.items.map(x=>{
         const id='m'+x.match(/Week (\d+)/)[1];
-        return '<li><label><input type="checkbox" id="'+id+'" data-m="'+id+'"'+(marks[id]?' checked':'')+'><span>'+rich(x)+'</span></label></li>'}).join('')+'</ul>';
+        return '<li><label><input type="checkbox" id="'+id+'" data-m="'+id+'"'+(marks[id]?' checked':'')+'><span>'+rich(x,1)+'</span></label></li>'}).join('')+'</ul>';
     case 'greek': {
       let h='<section class="text"><header><h3>'+trT(b.cap||'Text',1)+'</h3>';
       if(b.sp) h+='<span class="sp">'+trSp(b.sp)+'</span>';
       h+='</header><div class="rows">';
-      for(const r of b.rows) h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0]):'')+'<div class="w">'+esc(r[2])+'</div></div>';
+      for(const r of b.rows) h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.pair(r[0]):'')+'<div class="w">'+esc(r[2])+'</div></div>';
       h+='</div>';
       const tl=b.rows.map(r=>r[1]).filter(x=>x&&x.trim());
       if(tl.length) h+='<div class="tr tl"><span class="k">Transliteration</span><span>'+tl.map(esc).join('<br>')+'</span></div>';
@@ -912,7 +939,7 @@ function blockHTML(b){
       let h='<div class="tbl">'+(b.cap?'<div class="cap">'+rich(b.cap)+'</div>':'')+'<table'+(stack?' class="stack"':'')+'><thead><tr>'+b.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
       for(const r of b.rows){h+='<tr>'+r.map((c,i)=>{
         const cls = b.head[i]==='Transliteration'?'tl':(isGreek(c)&&c.length<60?'grc':'');
-        return '<td data-l="'+esc(b.head[i])+'"'+(cls?' class="'+cls+'"':'')+'><div>'+(CELLS[c]?gl(c,CELLS[c][0],CELLS[c][1]):rich(c))+(i===0&&(b.head[0]==='Letter'||b.head[0]==='Pair')?SAY.btn(c):'')+'</div></td>'}).join('')+'</tr>'}
+        return '<td data-l="'+esc(b.head[i])+'"'+(cls?' class="'+cls+'"':'')+'><div>'+(CELLS[c]?gl(c,CELLS[c][0],CELLS[c][1]):(i===0&&(b.head[0]==='Letter'||b.head[0]==='Pair'))?rich(c)+SAY.pair(c):rich(c,1))+'</div></td>'}).join('')+'</tr>'}
       return h+'</tbody></table></div>';
     }
     case 'weeks': {
@@ -1049,8 +1076,8 @@ function render(){
     h+=decoHTML(id);
     h+='<p class="kicker">'+esc(p.num?(p.phase+' · Week '+p.num):(p.kicker||p.group))+'</p>';
     h+='<h1>'+(p.num?'Lesson '+p.num+': ':'')+trT(p.title,1)+'</h1>';
-    if(p.sub) h+='<p class="sub">'+rich(p.sub)+'</p>';
-    if(p.phaseIntro) h+='<p class="phase-intro">'+rich(p.phaseIntro)+'</p>';
+    if(p.sub) h+='<p class="sub">'+rich(p.sub,1)+'</p>';
+    if(p.phaseIntro) h+='<p class="phase-intro">'+rich(p.phaseIntro,1)+'</p>';
     const hasText=p.blocks.some(b=>b.t==='greek');
     if(hasText){ h+=toolbar(); h+='<p class="note-tl">Transliteration follows the parish book. Tap a line to show what is hidden.</p>'; }
     h+=p.blocks.filter(b=>id!=='plan'||b.t!=='weeks'||true).map(blockHTML).join('');
@@ -1229,13 +1256,13 @@ const FC=(function(){
   function frontHTML(c){
     const L=c.g.length, sz=L<=14?'s1':L<=34?'s2':'s3';
     return '<div class="fc-face fc-front"><div class="fc-tag"><span>'+esc(c.lab)+'</span><span>'+(S.fresh.has(c.id)&&!st.c[c.id]?'New':'')+'</span></div>'+
-      '<div class="fc-q"><div class="g '+sz+'" lang="grc">'+esc(c.g)+'</div></div><div class="fc-hint">Read it aloud, then tap to check</div><div class="fc-say">'+SAY.btn(c.g,'Hear the Greek')+'</div></div>';
+      '<div class="fc-q"><div class="g '+sz+'" lang="grc">'+esc(c.g)+'</div></div><div class="fc-hint">Read it aloud, then tap to check</div><div class="fc-say">'+SAY.btn(c.g,'Hear the Greek')+SAY.slowBtn(c.g)+'</div></div>';
   }
   function backHTML(c){
     let h='<div class="fc-face fc-back"><div class="fc-tag"><span>'+esc(c.lab)+'</span><span>'+esc(c.kind==='g'?c.sp:'')+'</span></div>';
-    h+='<div class="gsm" lang="grc">'+esc(c.g)+'</div><div class="fc-say">'+SAY.btn(c.g,'Hear the Greek')+'</div>';
+    h+='<div class="gsm" lang="grc">'+esc(c.g)+'</div><div class="fc-say">'+SAY.btn(c.g,'Hear the Greek')+SAY.slowBtn(c.g)+'</div>';
     if(c.kind==='t'){
-      h+='<div class="flds">'+c.f.filter(x=>x[1]).map(x=>'<div><span class="lb">'+esc(x[0])+'</span>'+rich(x[1])+'</div>').join('')+'</div>';
+      h+='<div class="flds">'+c.f.filter(x=>x[1]).map(x=>'<div><span class="lb">'+esc(x[0])+'</span>'+rich(x[1],1)+'</div>').join('')+'</div>';
       if(c.cap) h+='<div class="fc-en"><div class="box"><div class="cap">'+esc(c.cap)+'</div></div></div>';
     } else {
       if(c.t) h+='<div class="tl">'+esc(c.t)+'</div>';

@@ -121,7 +121,15 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <p class="k">Edit only the top-level <code>data.json</code>. The maintainer refreshes the study page and its copy in <code>docs/study/</code> after a change is merged. If you change the calendar, run <code>python3 test_churchcal.py</code> and <code>node test_churchcal.js</code>.</p></li>
 
 <li><h2>Follow the text rules</h2>
-<p>These are the course's rules, word for word. Every change has to keep them.</p>
+<p>These are the course's rules, word for word. Every change has to keep them. The same rules are in <code>AGENTS.md</code>, <code>CLAUDE.md</code> and <code>CONTRIBUTING.md</code> at the top of the repo, so AI assistants working in the repo read them too.</p>
+<h3>Source material</h3>
+<p>Use these in this order. A higher source wins over a lower one.</p>
+<ol class="sub-list">
+<li><b>The parish book</b>, the red hardcover <i>The Divine Liturgy of St. John Chrysostom / Η Θεία Λειτουργία Ιωάννου του Χρυσοστόμου</i>: the standard for Greek, transliteration and English. Pages 3 to 34 are transcribed in <code>docs/study/liturgy.json</code> (Greek <code>g</code>, transliteration <code>tr</code>, English <code>e</code>, page). In <code>data.json</code>, every <code>greek</code> block with a <code>bnote</code> comes from the book. The book, its photos and its PDF are not in the repo. For other pages, ask the maintainer for a photo of the page.</li>
+<li><b>The <a href="https://dcs.goarch.org">GOARCH Digital Chant Stand</a></b> and goarch.org, for texts the book doesn't print (Vespers, Orthros, hymns, readings). In <code>data.json</code> these are the <code>greek</code> blocks without a <code>bnote</code>.</li>
+<li><b>The <a href="https://www.goarch.org/chapel/calendar">GOARCH calendar</a></b> for feasts, Sunday names and fasting: fixed feasts on the Revised Julian calendar, movable feasts from the Orthodox Paschalion. In the repo: <code>churchcal.py</code>, <code>churchcal.js</code> and <code>churchcal_checks.json</code>. Parish service times go in <code>services.json</code>.</li>
+<li><b>The 24-week Liturgical Greek curriculum</b> for lesson order, grammar notes and practice, which is <code>data.json</code>. Where its text differs from the book, use the book's and note the difference in <code>bnote</code>.</li>
+</ol>
 <h3>Source texts</h3>
 <div class="rule"><p>Never alter source texts. Liturgical and scriptural texts are reproduced exactly as the source prints them: the parish book first, then GOARCH or another named source. This covers the Greek (letters, accents, breathings, capitalization, punctuation), the transliteration and the English. Never reword, paraphrase, modernize, shorten, "correct", swap in another translation, or fill gaps from memory, for any reason: copyright, consistency, readability, space, or a curriculum's version. If a source seems to have an error or two sources differ, show it exactly as printed and tell the user. Never fix it silently. If a needed text isn't available from a source, leave it out and say so instead of writing a substitute. This applies everywhere: study page, workbook, printables, Telegram lessons, the GitHub repo and any new deliverable.</p></div>
 <p class="k">The parish book is the red hardcover <i>The Divine Liturgy of St. John Chrysostom / Η Θεία Λειτουργία Ιωάννου του Χρυσοστόμου</i>. Other texts are checked against the <a href="https://dcs.goarch.org">GOARCH Digital Chant Stand</a>. In a pull request, name the book page or the source link for every text you add or change.</p>
@@ -134,7 +142,14 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <li>χ = h in most words (hariti, eeparhon, akrantu), but Christ stays Christo/Christe.</li>
 <li>αι = e (ke). ἀεί = aee. Kyrie keeps y. τῷ = toh.</li>
 <li>No accent marks in transliteration. Speaker labels: IEREFS/PRIEST, LAOS/PEOPLE.</li>
-</ul></div></li>
+</ul></div>
+<h3>How a lesson is put together</h3>
+<ul class="sub-list">
+<li>Each text: the book's Greek, the book's transliteration, a word-for-word gloss, the book's English, then the grammar point.</li>
+<li>Order: alphabet and sounds, the people's responses, the Divine Liturgy in service order, Vespers and Orthros, then the texts that change week to week. Lessons for Nativity, Theophany, Great Lent and Pascha are pulled forward to land before each feast.</li>
+<li>Practice: 15 to 30 minutes a day, six days a week, one-row flashcards on a six-box spaced-repetition schedule. Everything has to work on an Android phone.</li>
+<li>Never type liturgical Greek from memory. Copy it from the book transcription or the Chant Stand, and flag anything you could not check.</li>
+</ul></li>
 
 <li><h2>Send your change back</h2>
 <p>When you commit an edit in your fork, open your fork's main page, tap <b>Contribute → Open pull request</b>, and then <b>Create pull request</b>. Editing a file straight from the main repo works too: GitHub makes the fork for you and offers <b>Propose changes</b>.</p>

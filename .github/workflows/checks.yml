@@ -1,0 +1,26 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Calendar tests
+        run: |
+          node test_churchcal.js
+          python test_churchcal.py
+      - name: Lesson data, services and every lesson day
+        run: python tools/check_data.py
+      - name: Bot tests
+        if: hashFiles('test_bot.py') != ''
+        run: |
+          pip install --quiet cryptography
+          python test_bot.py

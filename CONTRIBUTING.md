@@ -2,6 +2,8 @@
 
 > **Start here.** The current work is making the course go on after Week 24. Read the spec, [issue #82](https://github.com/tjm1-1/liturgical-greek-bot/issues/82), and take its child issues in order, one pull request each.
 
+> **Who does what.** Claude Opus takes every issue by default. Issues labelled `for t2` are for t2operator: work that needs a person (listening, real-phone tests) and the hardest problems (Opus tried and failed, unknown cause across systems, hard cross-part design, out of Opus's reach). Issues for t2 describe the problem and what done looks like, never how to fix it. Details: [issue #104](https://github.com/tjm1-1/liturgical-greek-bot/issues/104).
+
 Read this before changing anything in this repo. It applies to everyone: people, Claude, Fable, Codex, Copilot and any other assistant. `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md` hold the same text; change all three together. The same rules, with how-to steps, are on [Work on Liturgical Greek](https://tjm1-1.github.io/liturgical-greek-bot/contribute.html).
 
 The course teaches liturgical Greek well enough to follow services in a GOARCH parish. Everything in it is assembled from the source material below, following the rules below.

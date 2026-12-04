@@ -58,6 +58,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Service names in reminders are escaped, so a name with `&` or `<` in it cannot make Telegram reject the message. The reminder's clock time is formatted in a way that also works on Windows.
 - `test_bot.py` checks the bot's scheduled sends with a stand-in for Telegram: `python3 test_bot.py`.
 - The book transcription in `docs/tracing/liturgy.json` matches the printed parish book in 32 more words: 29 Greek words on pages 5 to 33 that had the usual accent, breathing, iota subscript or punctuation where the book prints something else, and the name Jesus in the transliteration on pages 19, 25 and 28, which the book spells with two i's. Articles 3 to 12 of the Creed now carry page 18. The lessons already had the printed forms. The copy in `docs/study/` changes when the study page is next published.
+- The whole book transcription has now been read against the printed parish book, pages 3 to 34. 62 more words in `docs/tracing/liturgy.json` match the print: 46 accents, 11 breathings, 5 iota subscripts and one letter, on pages 5 to 33. Elided words use the same apostrophe character as the lessons (U+02BC in place of U+1FBF, 26 times). The copy in `docs/study/` changes when the study page is next published.
 
 ## [0.8.0] - 2026-12-02
 

@@ -111,6 +111,30 @@ del sent[:]
 bot.due(state, at(TUE, 8, 56))
 eq("the lesson still goes out", [c for c, _ in sent], ["a"])
 
+# Off the calendar week, lessons are headed by number and the two weekend lessons go by the real weekend.
+def lesson(day, start):
+    """The heading and the rest of the lesson built for this day, for someone whose Week 1 began on start."""
+    text = bot.send_lesson.build(day, start)[0]
+    return text.split("</b>")[0].replace("<b>", ""), text
+
+SUN = MON + dt.timedelta(days=6)                # Sunday, December 13, 2026
+for n, name in enumerate(bot.send_lesson.DAYS):
+    eq("on the calendar week: headed " + name, lesson(MON + dt.timedelta(days=n), MON)[0], "Week 1 · " + name)
+eq("on the calendar week: Saturday previews the next day", "Preview Sunday Dec 13" in lesson(SUN - dt.timedelta(days=1), MON)[1], True)
+eq("on the calendar week: Sunday has the service times", "Orthros 9:00, Liturgy 10:00" in lesson(SUN, MON)[1], True)
+early = MON - dt.timedelta(days=1)              # one /next: Week 1 began a day early, on a Sunday
+head, text = lesson(MON + dt.timedelta(days=4), early)
+eq("a day ahead: Friday brings day 6", head, "Week 1 · Day 6")
+eq("a day ahead: the preview names the real next Sunday", "Preview Sunday Dec 13" in text, True)
+head, text = lesson(SUN - dt.timedelta(days=1), early)
+eq("a day ahead: Saturday brings day 7", head, "Week 1 · Day 7")
+eq("a day ahead: no service times on a Saturday", ("Orthros" in text, "No new cards. On Sunday, follow along" in text), (False, True))
+eq("a day ahead: Sunday brings day 1 of Week 2", lesson(SUN, early)[0], "Week 2 · Day 1")
+head, text = lesson(SUN, TUE)                   # a day behind: day 6 falls on a Sunday
+eq("a day behind: Sunday brings day 6", head, "Week 1 · Day 6")
+eq("a day behind: the preview is for the Sunday after", "Preview Sunday Dec 20" in text, True)
+eq("a day behind: Monday brings day 7, without service times", "Orthros" in lesson(SUN + dt.timedelta(days=1), TUE)[1], False)
+
 # A server error from Telegram is tried again.
 calls = []
 def urlopen(url, data, timeout):

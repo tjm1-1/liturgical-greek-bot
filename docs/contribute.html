@@ -83,6 +83,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <li><h2>Run your own bot</h2>
 <p>In Telegram, open <a href="https://t.me/BotFather">@BotFather</a>, send <code>/newbot</code> and follow the prompts. It gives you a token, a long line of numbers and letters. Treat the token like a password.</p>
 <p>In your fork: <b>Settings → Secrets and variables → Actions → New repository secret</b>. Name it <code>TG_TOKEN</code>, paste the token, and tap <b>Add secret</b>. Both workflows use this one secret.</p>
+<p>Add a second secret named <code>STATE_KEY</code>: a long random line of your own, 40 or more letters and numbers, for example from a password manager. The bot encrypts its subscriber list with it. Keep a copy somewhere safe and never change it. Without it the list cannot be opened.</p>
 <p>Turn on Actions: open the <b>Actions</b> tab and tap <b>I understand my workflows, go ahead and enable them</b>. GitHub keeps scheduled runs off in a fork until you do. If a workflow still shows <b>Enable workflow</b>, tap it.</p>
 <h3>Daily channel lesson</h3>
 <ul class="sub-list">
@@ -96,7 +97,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <li>For another parish, set the livestream link in the <code>LIVE_URL</code> repository variable, change the Sunday times (<code>SUNDAY</code>) near the top of <code>bot.py</code>, and put feast-day services in <code>services.json</code>.</li>
 <li>Change <code>COURSE</code> in <code>send_lesson.py</code> to your own study page link, such as <code>https://YOUR-NAME.github.io/liturgical-greek-bot/study/</code>.</li>
 </ul>
-<p class="warn">Never paste the token into a file, a commit, an issue or a pull request. It goes only in the <code>TG_TOKEN</code> secret. If it ever leaks, send <code>/revoke</code> to @BotFather and save the new token as the secret.</p></li>
+<p class="warn">Never paste the token into a file, a commit, an issue or a pull request. It goes only in the <code>TG_TOKEN</code> secret, and the same holds for <code>STATE_KEY</code>. If the token ever leaks, send <code>/revoke</code> to @BotFather and save the new token as the secret. The subscriber list is kept, as long as <code>STATE_KEY</code> was set and the bot has run at least once since: the list is then encrypted with <code>STATE_KEY</code>, not with the token. Without a <code>STATE_KEY</code> the list is encrypted with the token itself, and a new token cannot open it.</p></li>
 
 <li><h2>Edit a lesson</h2>
 <p>Open <code>data.json</code> on GitHub and tap the pencil icon. The file is a list of pages. Weekly lessons have ids <code>lesson-1</code> to <code>lesson-24</code>, and each page has a list of <code>blocks</code>. Text blocks are <code>p</code> (paragraph), <code>h</code> (heading), <code>ul</code> and <code>ol</code> (lists) and <code>table</code>.</p>

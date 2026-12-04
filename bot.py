@@ -9,16 +9,20 @@ Runs on a schedule (see .github/workflows/bot.yml). Each run:
 Privacy: for each person it keeps only the Telegram chat number, the date
 their Week 1 began and their on/off choices. No names, usernames, phone
 numbers or message text are ever stored or logged. The list is encrypted
-(AES-256-GCM, key derived from the bot token) and kept as a single commit
-on the `bot-state` branch, replaced on every save so old copies don't pile
-up in history. /stop deletes the person's entry.
+(AES-256-GCM) and kept as a single commit on the `bot-state` branch,
+replaced on every save so old copies don't pile up in history. The key is
+made from the STATE_KEY secret, so the bot token can be changed without
+losing the list. With no STATE_KEY the key is made from the token itself.
+/stop deletes the person's entry.
 
-Env: TG_TOKEN (required). --dry prints instead of sending (no state saved).
+Env: TG_TOKEN (required), STATE_KEY (recommended). --dry prints instead of
+sending (no state saved).
 """
 import base64, datetime as dt, hashlib, html, json, os, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 import send_lesson
@@ -39,7 +43,8 @@ META = 5  # bump to re-send the bot's description and command list
 SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
           "d": ("Sunday Divine Liturgy", dt.time(10, 0))}
 # Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date,
-# pz=date paused with /pause (on /resume the start date moves so the next unsent lesson comes next)
+# pz=date the daily lesson was paused, by /pause or the Daily lesson button. While it is set, the next
+# lesson is the first one not sent by that date; /next and /resume move the start date to keep it so.
 TOGGLES = [("l", "Daily lesson, 8:56 AM"),
            ("o", "Sunday Orthros reminder, 8:45"),
            ("d", "Sunday Liturgy reminder, 9:45"),
@@ -48,6 +53,7 @@ DEFAULTS = {"l": True, "o": False, "d": True, "f": True}
 
 DRY = "--dry" in sys.argv
 TOKEN = os.environ.get("TG_TOKEN", "").strip()
+STATE_KEY = os.environ.get("STATE_KEY", "").strip()  # encrypts the subscriber list; set once and never changed
 
 
 # ---------- Telegram ----------
@@ -100,8 +106,24 @@ def say(chat, text, kb=None):
 
 # ---------- encrypted state on the bot-state branch ----------
 
-def key():
-    return hashlib.sha256(b"liturgical-greek-bot state v1|" + TOKEN.encode()).digest()
+def keys():
+    """The keys that may open the subscriber list, the one to save with first.
+
+    With a STATE_KEY the list is encrypted with a key made from it, and the bot token can change
+    freely. The key made from the token comes second: it opens a list saved before STATE_KEY was
+    set. With no STATE_KEY it is the only key, as it always was."""
+    from_token = hashlib.sha256(b"liturgical-greek-bot state v1|" + TOKEN.encode()).digest()
+    if not STATE_KEY:
+        return [from_token]
+    return [hashlib.sha256(b"liturgical-greek-bot state v2|" + STATE_KEY.encode()).digest(), from_token]
+
+
+CANNOT_OPEN = """The subscriber list on the bot-state branch cannot be opened with STATE_KEY or with the bot token.
+Nothing was changed and nothing was sent.
+- If STATE_KEY was changed, put back the value it had. The list was saved with that one.
+- If the bot token was changed before the bot had run with a STATE_KEY, the list was saved with the old token and only that token opens it.
+- If this is a fork that copied another repository's bot-state branch, that list belongs to the other bot. Delete the branch here and run again."""
+rekey = False  # set by load() when the list was opened with the token's key although there is a STATE_KEY
 
 
 def git(*args, inp=None):
@@ -117,15 +139,22 @@ def load():
     head = git("rev-parse", f"refs/remotes/origin/{BRANCH}").stdout.decode().strip()
     blob = git("show", f"{head}:{STATE_FILE}").stdout
     raw = base64.b64decode(blob)
-    plain = AESGCM(key()).decrypt(raw[:12], raw[12:], b"state")
-    return json.loads(plain), head
+    global rekey
+    for i, k in enumerate(keys()):
+        try:
+            plain = AESGCM(k).decrypt(raw[:12], raw[12:], b"state")
+        except InvalidTag:
+            continue
+        rekey = i > 0
+        return json.loads(plain), head
+    raise SystemExit(CANNOT_OPEN)
 
 
 def save(state, head):
     if DRY:
         return head
     nonce = os.urandom(12)
-    ct = nonce + AESGCM(key()).encrypt(nonce, json.dumps(state, separators=(",", ":")).encode(), b"state")
+    ct = nonce + AESGCM(keys()[0]).encrypt(nonce, json.dumps(state, separators=(",", ":")).encode(), b"state")
     blob = git("hash-object", "-w", "--stdin", inp=base64.b64encode(ct) + b"\n").stdout.decode().strip()
     tree = git("mktree", inp=f"100644 blob {blob}\t{STATE_FILE}\n".encode()).stdout.decode().strip()
     env_id = ["-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com"]
@@ -261,6 +290,37 @@ def welcome(sub, today):
             f"{PRIVACY}\n\nCommands: /settings /today /next /pause /resume /progress /restart /stop")
 
 
+def paused_on(sub):
+    """The date the daily lesson was paused, or None. A date left over while lessons are on does not count."""
+    return None if sub.get("l") else sub.get("pz")
+
+
+def unsent(sub, pz):
+    """How many days into the course the first lesson not sent by the pause date pz is. 0 is Week 1, day 1."""
+    return (dt.date.fromisoformat(pz) - dt.date.fromisoformat(sub["s"])).days + (sub.get("ls") == pz)
+
+
+def pause(sub, today):
+    """Stop the daily lesson and note the day, so the place in the course is kept."""
+    if sub.get("l") or not sub.get("pz"):
+        sub["pz"] = today.isoformat()
+    sub["l"] = False
+
+
+def resume(sub, today):
+    """Turn the daily lesson on. The start date moves so that the first lesson not sent when the
+    pause began is the next one to go out: today's, or tomorrow's if one has gone out today."""
+    pz = paused_on(sub)
+    sub.pop("pz", None)
+    if pz and unsent(sub, pz) < 0:
+        # Week 1 had not begun. It keeps its Monday if that is still ahead, or takes the next one.
+        sub["s"] = max(dt.date.fromisoformat(sub["s"]), week1(today)).isoformat()
+    elif pz:
+        nxt = unsent(sub, pz) - (sub.get("ls") == today.isoformat())
+        sub["s"] = (today - dt.timedelta(days=nxt)).isoformat()
+    sub["l"] = True
+
+
 def handle(state, u, today):
     subs = state["subs"]
     if "my_chat_member" in u:
@@ -288,7 +348,10 @@ def handle(state, u, today):
             api("editMessageReplyMarkup", chat_id=chat, message_id=msg["message_id"], reply_markup=kb)
             note = f"Week {w} marked done" if w in weeks else f"Week {w} unmarked"
         elif data.startswith("t:") and data[2:] in DEFAULTS:
-            sub[data[2:]] = not sub.get(data[2:])
+            if data[2:] == "l":  # the Daily lesson button does what /pause and /resume do
+                (pause if sub.get("l") else resume)(sub, today)
+            else:
+                sub[data[2:]] = not sub.get(data[2:])
             api("editMessageReplyMarkup", chat_id=chat, message_id=msg["message_id"], reply_markup=keyboard(sub))
             note = "Saved"
         elif data == "stop":
@@ -332,37 +395,39 @@ def handle(state, u, today):
         for i, t in enumerate(msgs):
             say(chat, t, lesson_kb(sub, week_of(sub, today)) if i == len(msgs) - 1 and 1 <= week_of(sub, today) <= 24 else None)
     elif cmd == "/next":
-        start = dt.date.fromisoformat(sub["s"])
-        # Move the start date back a day so the next lesson becomes today's.
-        start = today if start > today else start - dt.timedelta(days=1)
-        sub["s"] = start.isoformat()
-        sub.pop("pz", None)
+        # Send the next lesson not yet sent. The start date moves only as far as it takes to make
+        # that lesson today's, so nothing is skipped.
+        start, pz = dt.date.fromisoformat(sub["s"]), paused_on(sub)
+        if pz:
+            start = today - dt.timedelta(days=max(unsent(sub, pz), 0))  # carry on from where the pause began
+        elif start > today:
+            start = today  # Week 1 has not begun: it begins now
+        elif sub.get("ls") == today.isoformat():
+            start -= dt.timedelta(days=1)  # today's lesson has gone out, so the one after it is next
+        # Otherwise today's lesson has not gone out yet and is the next one. The start date stays.
         msgs = send_lesson.build(today, start)
         if not msgs:
-            sub["s"] = (start + dt.timedelta(days=1)).isoformat()
             say(chat, "You've finished all 24 weeks. Send /restart to go through it again.")
         else:
+            sub["s"] = start.isoformat()
             sub["ls"] = today.isoformat()
+            if pz:
+                sub["pz"] = today.isoformat()  # still paused, and now one lesson further on
             wk = week_of(sub, today)
             for i, t in enumerate(msgs):
                 say(chat, t, lesson_kb(sub, wk) if i == len(msgs) - 1 else None)
     elif cmd == "/pause":
-        if not sub.get("pz"):
-            sub["pz"] = today.isoformat()
-        sub["l"] = False
+        pause(sub, today)
         say(chat, "Paused. No daily lessons until you send /resume. /next still sends the next lesson any time. "
                   "Service reminders stay as they are.")
     elif cmd == "/resume":
-        pz = sub.pop("pz", None)
-        if pz:
-            # Pick up at the first lesson not yet sent when you paused.
-            nxt = (dt.date.fromisoformat(pz) - dt.date.fromisoformat(sub["s"])).days + (sub.get("ls") == pz)
-            nxt -= sub.get("ls") == today.isoformat()
-            sub["s"] = (today - dt.timedelta(days=nxt)).isoformat()
-        sub["l"] = True
-        wk = week_of(sub, today)
-        say(chat, f"Resumed. You're on Week {max(1, min(wk, 24))}. The next lesson comes at 8:56 AM Pacific, "
-                  "or send /next for it now.")
+        resume(sub, today)
+        wk, s = week_of(sub, today), dt.date.fromisoformat(sub["s"])
+        if s > today:
+            say(chat, f"Resumed. Your Week 1 begins {s:%A}, {s:%B} {s.day}. Send /next to begin now.")
+        else:
+            say(chat, f"Resumed. You're on Week {max(1, min(wk, 24))}. The next lesson comes at 8:56 AM Pacific, "
+                      "or send /next for it now.")
     elif cmd == "/progress":
         say(chat, *progress(sub, today))
     elif cmd == "/privacy":
@@ -408,6 +473,8 @@ def due(state, t):
             if finished:
                 msgs = ["You've finished all 24 weeks of the course. Daily lessons are now off; "
                         "service reminders stay as they are. Send /restart to go through it again."]
+            else:
+                msgs = send_lesson.addon(today) + msgs  # a feast add-on, on its day, comes before the lesson
             if send_to(state, chat, msgs, kb):
                 sub["ls"] = today.isoformat()
                 if finished:
@@ -479,6 +546,9 @@ def main():
         raise SystemExit("TG_TOKEN not set")
     state, head = load()
     state.setdefault("subs", {}); state.setdefault("rem", [])
+    if rekey and not DRY:
+        head = save(state, head)
+        print("The subscriber list is now saved with STATE_KEY. The bot token can be changed without losing it.")
     if state.get("meta") != META:
         api("setMyCommands", commands=[
             {"command": "start", "description": "Begin the course and choose reminders"},

@@ -62,6 +62,96 @@ next_run()
 bot.due(state, at(MON, 9, 35))
 eq("closing message delivered: lessons off", state["subs"]["a"]["l"], False)
 
+# /next sends the next lesson not yet sent and skips none. Each check names the day of the course that went out:
+# 0 is Week 1, day 1.
+def cmd(state, text, day, chat="a"):
+    bot.handle(state, {"message": {"chat": {"id": chat, "type": "private"}, "text": text}}, day)
+
+def tap(state, data, day, chat="a"):
+    bot.handle(state, {"callback_query": {"id": "q", "data": data,
+                                          "message": {"message_id": 1, "chat": {"id": chat, "type": "private"}}}}, day)
+
+def course_day(state, day, chat="a"):
+    """The day of the course that went out on this date, or None if no lesson did."""
+    sub = state["subs"][chat]
+    return (day - dt.date.fromisoformat(sub["s"])).days if sub.get("ls") == day.isoformat() else None
+
+WED, FRI, SAT = (MON + dt.timedelta(days=n) for n in (2, 4, 5))
+real_api, bot.api = bot.api, lambda method, **params: {}
+
+state = subs("a", start=MON)   # before the morning lesson
+bot.due(state, at(MON, 8, 56))
+cmd(state, "/next", TUE)
+eq("/next before the morning lesson: Tuesday's own lesson", (course_day(state, TUE), state["subs"]["a"]["s"]), (1, MON.isoformat()))
+del sent[:]
+eq("the morning lesson does not go out twice", (bot.due(state, at(TUE, 8, 56)), sent), (False, []))
+bot.due(state, at(WED, 8, 56))
+eq("Wednesday follows", course_day(state, WED), 2)
+
+state = subs("a", start=MON)   # after the morning lesson
+for day in (MON, TUE):
+    bot.due(state, at(day, 8, 56))
+cmd(state, "/next", TUE)
+eq("/next after the morning lesson: the one after it", course_day(state, TUE), 2)
+cmd(state, "/next", TUE)
+eq("/next again: the one after that", course_day(state, TUE), 3)
+bot.due(state, at(WED, 8, 56))
+eq("the morning lesson carries on from there", course_day(state, WED), 4)
+
+for off, on in (("/pause", "/resume"), ("t:l", "t:l")):   # paused by command, or with the Daily lesson button
+    state = subs("a", start=MON)
+    for day in (MON, TUE):
+        bot.due(state, at(day, 8, 56))
+    (tap if off == "t:l" else cmd)(state, off, TUE)
+    eq(off + ": lessons off", (state["subs"]["a"]["l"], bot.due(state, at(WED, 8, 56))), (False, False))
+    cmd(state, "/next", FRI)
+    eq(off + ", then /next three days later: Wednesday's lesson", course_day(state, FRI), 2)
+    cmd(state, "/next", FRI)
+    eq(off + ", /next again: Thursday's lesson", course_day(state, FRI), 3)
+    eq(off + ": still paused", (state["subs"]["a"]["l"], bot.due(state, at(SAT, 8, 56))), (False, False))
+    (tap if on == "t:l" else cmd)(state, on, SAT)
+    bot.due(state, at(SAT, 8, 56))
+    eq(on + ": picks up at Friday's lesson", (state["subs"]["a"]["l"], course_day(state, SAT)), (True, 4))
+
+state = subs("a", start=MON)   # paused before that day's lesson, resumed the same day after /next
+bot.due(state, at(MON, 8, 56))
+cmd(state, "/pause", TUE)
+cmd(state, "/next", TUE)
+eq("paused before the lesson, /next: Tuesday's lesson", course_day(state, TUE), 1)
+cmd(state, "/resume", TUE)
+eq("resumed the same day: nothing more today", bot.due(state, at(TUE, 8, 56)), False)
+bot.due(state, at(WED, 8, 56))
+eq("and Wednesday's lesson the day after", course_day(state, WED), 2)
+
+state = subs("a", start=LATER)   # Week 1 has not begun
+tap(state, "t:l", MON)
+tap(state, "t:l", WED)
+eq("button off and on before Week 1: the start date stays", state["subs"]["a"]["s"], LATER.isoformat())
+cmd(state, "/pause", MON)
+cmd(state, "/next", TUE)
+eq("/next before Week 1, paused: Week 1 begins now", (course_day(state, TUE), state["subs"]["a"]["l"]), (0, False))
+cmd(state, "/next", TUE)
+eq("and goes on to day 2", course_day(state, TUE), 1)
+state = subs("a", start=MON)
+cmd(state, "/pause", MON - dt.timedelta(days=3))
+cmd(state, "/resume", TUE)
+eq("paused before Week 1, resumed after its Monday: the next Monday", state["subs"]["a"]["s"], (MON + dt.timedelta(days=7)).isoformat())
+
+state = subs("a", start=MON - dt.timedelta(days=24 * 7 - 1))   # the last day of the course
+bot.due(state, at(MON, 8, 56))
+before = dict(state["subs"]["a"])
+del sent[:]
+cmd(state, "/next", MON)
+eq("/next after the last lesson: says so, changes nothing", (sent[0][1][:28], state["subs"]["a"]), ("You've finished all 24 weeks", before))
+
+state = subs("a", start=MON)   # a pause date left over while lessons are on does not count
+state["subs"]["a"]["pz"] = MON.isoformat()
+for day in (MON, TUE, WED):
+    bot.due(state, at(day, 8, 56))
+cmd(state, "/next", WED)
+eq("lessons on with an old pause date: /next sends the one after today's", course_day(state, WED), 3)
+bot.api = real_api
+
 # A reminder goes again only to the people it failed for.
 with_services(json.dumps([{"date": "2026-12-08", "time": "09:00", "name": "Sts. Peter & Paul"}]))
 state = subs("a", "b", "c", start=LATER)
@@ -79,6 +169,29 @@ eq("reminder: name escaped", sent[0][1], "<b>Sts. Peter &amp; Paul</b> starts at
 bot.due(state, at(TUE, 8, 55))
 eq("reminder: not sent again", len(sent), 3)
 
+# A feast add-on goes out once, a week before its feast, ahead of that day's lesson.
+# The day after Week 24 the channel gets a closing post.
+sl = bot.send_lesson
+with_services("[]")
+want = {dt.date(2026, 12, 18): "<b>Add-on A", dt.date(2026, 12, 30): "<b>Add-on B", dt.date(2027, 3, 8): "<b>Add-on C"}
+year = [sl.CHANNEL_START + dt.timedelta(days=n) for n in range(366)]
+eq("add-ons: a week before Christmas, Theophany and Lent, and on no other day",
+   {d: sl.addon(d)[0].split(" · ")[0] for d in year if sl.addon(d)}, want)
+for d in want:
+    eq(f"add-on of {d}: one message that fits Telegram", [len(m) <= 4096 and "Course page" in m for m in sl.addon(d)], [True])
+state = subs("a", "b", start=MON)
+state["subs"]["b"]["l"] = False
+del sent[:]
+bot.due(state, at(dt.date(2026, 12, 18), 8, 56))
+eq("the bot sends the add-on, then the lesson, to those with the daily lesson on",
+   [(c, h.split(" · ")[0]) for c, h in sent], [("a", "<b>Add-on A"), ("a", "<b>Week 2")])
+del sent[:]
+bot.handle(state, {"message": {"chat": {"id": "a", "type": "private"}, "text": "/today"}}, dt.date(2026, 12, 18))
+eq("/today repeats the lesson without the add-on", [h.split(" · ")[0] for _, h in sent], ["<b>Week 2"])
+last = sl.CHANNEL_START + dt.timedelta(days=24 * 7)
+eq("the channel's closing post: the day after Week 24 only", [len(sl.closing(last + dt.timedelta(days=n))) for n in (-1, 0, 1)], [0, 1, 0])
+eq("the closing post links the bot and the course page", [x in sl.closing(last)[0] for x in (sl.BOT, sl.COURSE)], [True, True])
+
 # The clock time in a reminder.
 for hhmm, want in (("09:00", "9:00 AM"), ("10:00", "10:00 AM"), ("12:05", "12:05 PM"), ("18:00", "6:00 PM")):
     with_services(json.dumps([{"date": "2026-12-08", "time": hhmm, "name": "X"}]))
@@ -87,6 +200,45 @@ for hhmm, want in (("09:00", "9:00 AM"), ("10:00", "10:00 AM"), ("12:05", "12:05
     h, m = map(int, hhmm.split(":"))
     bot.due(state, at(TUE, h, m) - bot.LEAD)
     eq("clock time " + hhmm, sent and sent[0][1], f"<b>X</b> starts at {want}.")
+
+# The subscriber list is saved with STATE_KEY, so the bot token can be changed. A list saved with the
+# token's key is opened once more with that key and saved again with the new one.
+import base64, types
+
+def stored(state, key):
+    """The list as it sits on the bot-state branch, encrypted with this key."""
+    nonce = b"0" * 12
+    return base64.b64encode(nonce + bot.AESGCM(key).encrypt(nonce, json.dumps(state).encode(), b"state"))
+
+class Branch:
+    """Stands in for git and the bot-state branch: gives load() the saved list and keeps what save() pushes."""
+    def __init__(self, blob):
+        self.blob, self.pushed = blob, None
+    def __call__(self, *args, inp=None):
+        out = b"abc123"
+        if args[0] == "show":
+            out = self.blob
+        elif args[0] == "hash-object":
+            self.pushed = inp.strip()
+        return types.SimpleNamespace(returncode=0, stdout=out, stderr=b"")
+
+real_git, people = bot.git, {"subs": {"a": {"s": MON.isoformat(), "l": True}}, "rem": []}
+bot.TOKEN, bot.STATE_KEY = "the first token", ""
+bot.git = Branch(stored(people, bot.keys()[0]))
+eq("no STATE_KEY: the token's key opens the list", (bot.load()[0], bot.rekey), (people, False))
+bot.STATE_KEY = "a long line that only the owner knows"
+eq("STATE_KEY just set: the list still opens, to be saved again", (bot.load()[0], bot.rekey), (people, True))
+bot.save(people, "abc123")
+bot.git = Branch(bot.git.pushed)
+bot.TOKEN = "a new token after /revoke"
+eq("the token changed: STATE_KEY opens the list", (bot.load()[0], bot.rekey), (people, False))
+bot.STATE_KEY = "some other line"
+try:
+    bot.load()
+    eq("neither key fits: the run stops", "went on", "stopped")
+except SystemExit as ex:
+    eq("neither key fits: the run stops and says why", "cannot be opened" in str(ex), True)
+bot.git, bot.TOKEN, bot.STATE_KEY, bot.rekey = real_git, "", "", False
 
 # Someone who blocked the bot is removed.
 state = subs("blocked", start=MON)
@@ -110,6 +262,30 @@ state = subs("a", start=MON)
 del sent[:]
 bot.due(state, at(TUE, 8, 56))
 eq("the lesson still goes out", [c for c, _ in sent], ["a"])
+
+# Off the calendar week, lessons are headed by number and the two weekend lessons go by the real weekend.
+def lesson(day, start):
+    """The heading and the rest of the lesson built for this day, for someone whose Week 1 began on start."""
+    text = bot.send_lesson.build(day, start)[0]
+    return text.split("</b>")[0].replace("<b>", ""), text
+
+SUN = MON + dt.timedelta(days=6)                # Sunday, December 13, 2026
+for n, name in enumerate(bot.send_lesson.DAYS):
+    eq("on the calendar week: headed " + name, lesson(MON + dt.timedelta(days=n), MON)[0], "Week 1 · " + name)
+eq("on the calendar week: Saturday previews the next day", "Preview Sunday Dec 13" in lesson(SUN - dt.timedelta(days=1), MON)[1], True)
+eq("on the calendar week: Sunday has the service times", "Orthros 9:00, Liturgy 10:00" in lesson(SUN, MON)[1], True)
+early = MON - dt.timedelta(days=1)              # one /next: Week 1 began a day early, on a Sunday
+head, text = lesson(MON + dt.timedelta(days=4), early)
+eq("a day ahead: Friday brings day 6", head, "Week 1 · Day 6")
+eq("a day ahead: the preview names the real next Sunday", "Preview Sunday Dec 13" in text, True)
+head, text = lesson(SUN - dt.timedelta(days=1), early)
+eq("a day ahead: Saturday brings day 7", head, "Week 1 · Day 7")
+eq("a day ahead: no service times on a Saturday", ("Orthros" in text, "No new cards. On Sunday, follow along" in text), (False, True))
+eq("a day ahead: Sunday brings day 1 of Week 2", lesson(SUN, early)[0], "Week 2 · Day 1")
+head, text = lesson(SUN, TUE)                   # a day behind: day 6 falls on a Sunday
+eq("a day behind: Sunday brings day 6", head, "Week 1 · Day 6")
+eq("a day behind: the preview is for the Sunday after", "Preview Sunday Dec 20" in text, True)
+eq("a day behind: Monday brings day 7, without service times", "Orthros" in lesson(SUN + dt.timedelta(days=1), TUE)[1], False)
 
 # A server error from Telegram is tried again.
 calls = []

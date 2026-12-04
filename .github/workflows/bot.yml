@@ -25,6 +25,7 @@ jobs:
       - name: Read taps, send lessons and reminders
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          STATE_KEY: ${{ secrets.STATE_KEY }}   # encrypts the subscriber list, so the token can be changed
           LIVE_URL: ${{ vars.LIVE_URL }}
         run: python bot.py
       - name: Keep the schedule from being auto-disabled

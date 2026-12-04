@@ -408,6 +408,8 @@ def due(state, t):
             if finished:
                 msgs = ["You've finished all 24 weeks of the course. Daily lessons are now off; "
                         "service reminders stay as they are. Send /restart to go through it again."]
+            else:
+                msgs = send_lesson.addon(today) + msgs  # a feast add-on, on its day, comes before the lesson
             if send_to(state, chat, msgs, kb):
                 sub["ls"] = today.isoformat()
                 if finished:

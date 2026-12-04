@@ -37,7 +37,7 @@ def hymn_page(p):
             out.append(f"{card}: tr and el go together: the English, and the same English one line per row")
         for r in b.get("rows", []):
             g = r[0] if isinstance(r, list) and r and isinstance(r[0], str) else ""
-            if unicodedata.normalize("NFC", g) != g or "’" in g or "'" in g:
+            if unicodedata.normalize("NFC", g) != g or "\u2019" in g or "'" in g:
                 out.append(f"{card}: the Greek must use the same characters as the lessons (accents in NFC, the elision mark U+02BC): {g}")
     return out
 

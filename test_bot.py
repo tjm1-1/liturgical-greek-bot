@@ -52,15 +52,14 @@ eq("next run: something to save", bot.due(state, at(MON, 9, 1)), True)
 eq("next run: marked", state["subs"]["a"].get("ls"), MON.isoformat())
 eq("no second copy", (bot.due(state, at(MON, 9, 2)), [c for c, _ in sent]), (False, ["a"]))
 
-# The closing message turns lessons off only once it has been delivered.
-state = subs("a", start=MON - dt.timedelta(days=24 * 7))
-fail.add("a")
-bot.due(state, at(MON, 9, 30))
-eq("closing message failed: lessons stay on", state["subs"]["a"]["l"], True)
-fail.clear()
-next_run()
-bot.due(state, at(MON, 9, 35))
-eq("closing message delivered: lessons off", state["subs"]["a"]["l"], False)
+# After the weeks of lessons the daily lesson goes on: Week 25 and Week 200 each get a lesson, with an Open and a Done button.
+for wk in (25, 200):
+    state = subs("a", start=MON - dt.timedelta(weeks=wk - 1))
+    del sent[:]
+    eq(f"Week {wk}: a lesson goes out", (bot.due(state, at(MON, 9, 30)), state["subs"]["a"]["l"], sent[-1][1].startswith(f"<b>Week {wk} · Mon</b>")), (True, True, True))
+    eq(f"Week {wk}: the course page itself", bot.lesson_kb(state["subs"]["a"], wk)["inline_keyboard"][0][0]["url"], bot.send_lesson.COURSE)
+    text, kb = bot.progress(state["subs"]["a"], MON)
+    eq(f"Week {wk}: progress counts the Sunday weeks on their own", f"and 0 of the {wk - 24} Sunday week" in text, True)
 
 # /next sends the next lesson not yet sent and skips none. Each check names the day of the course that went out:
 # 0 is Week 1, day 1.
@@ -142,7 +141,13 @@ bot.due(state, at(MON, 8, 56))
 before = dict(state["subs"]["a"])
 del sent[:]
 cmd(state, "/next", MON)
-eq("/next after the last lesson: says so, changes nothing", (sent[0][1][:28], state["subs"]["a"]), ("You've finished all 24 weeks", before))
+eq("/next after the last lesson: Week 25 begins", sent[0][1][:20], "<b>Week 25 · Mon</b>")
+
+# Done works for a week after the lessons, and not for a week still to come.
+state = subs("a", start=MON - dt.timedelta(weeks=29))
+tap(state, "w:30", MON)
+tap(state, "w:31", MON)
+eq("Done on Week 30, not on Week 31", state["subs"]["a"].get("w"), [30])
 
 state = subs("a", start=MON)   # a pause date left over while lessons are on does not count
 state["subs"]["a"]["pz"] = MON.isoformat()

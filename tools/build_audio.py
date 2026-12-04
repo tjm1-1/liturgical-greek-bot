@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -30,6 +31,8 @@ PAGE = ROOT / "docs" / "study" / "index.html"
 VOICE = "el-GR-NestorasNeural"
 SLOW = "-30%"
 FORMAT = "audio-24khz-48kbitrate-mono-mp3"
+# Recordings made before this version are made again. 2: the voice is given the monotonic spelling (see spoken()).
+VERSION = 2
 GAP = 3.2  # seconds between requests; the free tier allows 20 a minute
 
 
@@ -95,8 +98,20 @@ def played_lines():
     return lines, [t for t in words if t not in set(lines)]
 
 
+def spoken(text):
+    """The spelling the voice is given. The voice skips polytonic letters (ὁ, ἀ, ᾳ, ῶ) as unknown, so a word
+    like Ἀμήν came out as "min". It gets the same text with breathings and iota subscripts dropped and every
+    accent written as the one modern Greek uses. Only the voice sees this; the stored text, the file name and
+    everything on the page stay exactly as printed."""
+    d = unicodedata.normalize("NFD", text)
+    d = re.sub("[\u0313\u0314\u0343\u0345\u1fbd\u1fbf\u1ffe]", "", d)  # breathings, koronis, iota subscript
+    d = re.sub("[\u0300\u0342\u0341]", "\u0301", d)  # grave and circumflex -> acute (tonos)
+    d = re.sub("\u0301+", "\u0301", d)
+    return unicodedata.normalize("NFC", d)
+
+
 def ssml(text, rate=None):
-    body = escape(text)
+    body = escape(spoken(text))
     if rate:
         body = f"<prosody rate='{rate}'>{body}</prosody>"
     return (
@@ -135,22 +150,37 @@ def synth(key, region, text, rate):
             raise RuntimeError(str(e.reason)) from None
 
 
-def has(i, slow):
+FRESH = set()  # ids recorded at VERSION
+
+
+def load_fresh():
+    old = OUT / "index.json"
+    if old.exists():
+        for i, v in json.loads(old.read_text(encoding="utf-8")).items():
+            if (len(v) > 2 and v[2] >= VERSION) or spoken(v[0]) == v[0]:  # version 1 sent the text as stored
+                FRESH.add(i)
+
+
+def files(i, slow):
     return (OUT / f"{i}.mp3").exists() and (not slow or (OUT / f"{i}-slow.mp3").exists())
 
 
+def has(i, slow):
+    return i in FRESH and files(i, slow)
+
+
 def write_index(texts):
-    """index.json: id -> [text, 1 if there is a slow recording else 0], for every id with a file."""
+    """index.json: id -> [text, 1 if there is a slow recording else 0, version], for every id with a file."""
     idx = {}
     old = OUT / "index.json"
     if old.exists():  # keep lines no longer in the lessons; their files stay
         for i, v in json.loads(old.read_text(encoding="utf-8")).items():
-            if has(i, False):
-                idx[i] = [v[0], 1 if has(i, True) else 0]
+            if files(i, False):
+                idx[i] = [v[0], 1 if files(i, True) else 0, VERSION if i in FRESH else 1]
     for t in texts:
         i = line_id(t)
-        if has(i, False):
-            idx[i] = [t, 1 if has(i, True) else 0]
+        if files(i, False):
+            idx[i] = [t, 1 if files(i, True) else 0, VERSION if i in FRESH else 1]
     old.write_text(
         json.dumps(dict(sorted(idx.items())), ensure_ascii=False, separators=(",", ":"), indent=0) + "\n",
         encoding="utf-8",
@@ -166,6 +196,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
+    load_fresh()
     lines, words = played_lines()
     jobs = [(t, True) for t in lines] + [(t, False) for t in words]
     ids = {}
@@ -177,7 +208,7 @@ def main():
     todo = [(t, slow) for t, slow in jobs if not has(line_id(t), slow)]
     if a.limit:
         todo = todo[: a.limit]
-    reqs = sum(1 + (slow and not (OUT / f"{line_id(t)}-slow.mp3").exists()) for t, slow in todo)
+    reqs = sum(2 if slow else 1 for t, slow in todo)
     chars = sum(len(t) * (2 if slow else 1) for t, slow in todo)
     print(f"{len(lines)} lines (normal and slow) and {len(words)} words and phrases (normal) on the study page.")
     print(f"To record: {len(todo)} texts, {reqs} recordings, {chars} characters, about {reqs * (GAP + 1) / 60:.0f} minutes.")
@@ -195,12 +226,12 @@ def main():
         i = line_id(t)
         try:
             for name, rate in ((f"{i}.mp3", None), (f"{i}-slow.mp3", SLOW))[: 2 if slow else 1]:
-                if not (OUT / name).exists():
-                    data = synth(key, region, t, rate)
-                    time.sleep(GAP)
-                    if not data:
-                        raise LookupError
-                    (OUT / name).write_bytes(data)
+                data = synth(key, region, t, rate)
+                time.sleep(GAP)
+                if not data:
+                    raise LookupError
+                (OUT / name).write_bytes(data)
+            FRESH.add(i)
             print(f"[{n}/{len(todo)}] {i} {t}")
         except LookupError:
             silent += 1

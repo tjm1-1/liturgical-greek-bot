@@ -8,7 +8,7 @@ only as salted SHA-256 hashes, so this file does not contain them.
   python3 tools/check_names.py --event    in a workflow: replace the word with tjm1-1 in the
                                           issue, pull request or comment that triggered it
 """
-import hashlib, json, os, re, subprocess, sys, urllib.request
+import hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
 
 SALT = "liturgical-greek-names:"
 BLOCKED = {
@@ -50,6 +50,13 @@ def check_files():
     return bad
 
 
+def item_url(event):
+    for key in ("comment", "review", "pull_request", "issue"):
+        if key in event and event[key].get("html_url"):
+            return event[key]["html_url"]
+    return "the item that started this run"
+
+
 def fix_event():
     event = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
     repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
@@ -73,7 +80,15 @@ def fix_event():
         return
     req = urllib.request.Request(url, data=json.dumps(changed).encode(), method=method,
                                  headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
-    urllib.request.urlopen(req).read()
+    try:
+        urllib.request.urlopen(req).read()
+    except urllib.error.HTTPError as e:
+        if e.code not in (403, 404):
+            raise
+        # A pull request from a fork gets a read-only token, so the text cannot be edited from here.
+        sys.exit(f"A blocked name is in the {' and '.join(changed)} at {item_url(event)}. "
+                 "This run cannot edit it: GitHub gives pull requests from forks a read-only token. "
+                 "Edit the text by hand and call the owner tjm1-1.")
     print(f"Replaced a blocked word in: {', '.join(changed)}.")
 
 

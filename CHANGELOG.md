@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Feast hymns after Week 24** (#86): the apolytikion of fourteen great feasts, `feast-<key>` pages in `data.json` for every feast key in the calendar not already in the course (Circumcision, Presentation, Annunciation, Holy Apostles, Transfiguration, Dormition, Beheading of St. John, Ecclesiastical New Year, Nativity of the Theotokos, Holy Cross, Entry of the Theotokos, Palm Sunday, Ascension and Pentecost). Greek and English as the Digital Chant Stand prints them on each feast's Divine Liturgy page, with transliteration and a word-for-word gloss. A week after Week 24 that holds one of these feasts takes its apolytikion. The Anki set of Sunday and feast hymns is rebuilt.
 - **English for the Sunday hymns:** each tone page (`tone-1` to `tone-8`) carries the English the Digital Chant Stand prints beside the Greek on the same page, exactly as printed (with its `*` marks), set line by line against the Greek. The Anki set of Sunday and feast hymns is rebuilt.
 - **Start here** note at the top of `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`, pointing to the plan for the course going on after Week 24 (#82). A rule against tool or AI branding in issues, pull requests, comments, commits and files.
 - General text tidy-up, and a check for it on every pull request (`tools/check_names.py`). The **Name guard** workflow applies the same tidy-up to new or edited issues, pull requests and comments.

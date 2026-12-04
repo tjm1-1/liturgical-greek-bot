@@ -50,6 +50,11 @@ mode1 = next((b for b in l23["blocks"] if b["t"] == "greek" and openings and b["
 tone_pages = [p for p in pages if p["id"].startswith("tone-")]
 if tone_pages and (len(openings) != 8 or mode1 is None):
     bad.append("data.json lesson-23: its table of the eight opening words and its Mode 1 apolytikion were not found, so the tone pages could not be compared with them")
+feast_keys = {k for k, _ in churchcal.FIXED.values()} | set(churchcal.MOVABLE_KEYS.values())
+for p in (p for p in pages if p["id"].startswith("feast-")):
+    bad += hymn_page(p)
+    if p["id"][6:] not in feast_keys:
+        bad.append(f"data.json {p['id']}: feast-<key> needs a feast key that churchcal gives")
 for p in tone_pages:
     bad += hymn_page(p)
     n = p["id"][5:]

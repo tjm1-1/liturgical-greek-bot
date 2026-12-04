@@ -34,8 +34,8 @@ Transliteration follows the style of a common parish edition of the Liturgy: ο�
 | `send_lesson.py` | Builds the day's Telegram message from `data.json` and sends it |
 | `churchcal.js`, `churchcal.py` | Church calendar for any date: Pascha, fixed and movable feasts, named Sundays, fasting level and tone of the week. Same results in the browser and in the bot |
 | `test_churchcal.js`, `test_churchcal.py`, `churchcal_checks.json` | Checks the calendar against published values and that both versions agree |
-| `.github/workflows/daily.yml` | Runs the send every day at 8:56 AM Pacific |
-| `bot.py`, `.github/workflows/bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders, every 5 minutes |
+| `.github/workflows/daily-lesson.yml` | Runs the send every day at 8:56 AM Pacific |
+| `bot.py`, `.github/workflows/personal-bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders, every 5 minutes |
 | `test_bot.py` | Checks the bot's scheduled sends with a stand-in for Telegram, so nothing is sent |
 | `tools/build_anki.py` | Builds the optional Anki decks in `docs/anki/` from `data.json` |
 | `tools/build_audio.py`, `.github/workflows/audio.yml` | Records the Greek on the study page (lesson lines and headings at normal and slow speed, words in notes and tables at normal speed) with the Azure Greek voice `el-GR-NestorasNeural` into `docs/study/audio/`. Run it from **Actions → Record Greek audio → Run workflow** after a lesson change; it records only new lines and opens a pull request |
@@ -56,7 +56,7 @@ The full guide, with forking, Pages, the bot, editing lessons, the text rules an
 1. Fork this repo.
 2. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and add it as an admin of your channel.
 3. In your fork, go to **Settings → Secrets and variables → Actions → New repository secret**. Name it `TG_TOKEN` and paste the bot token. Add a second secret, `STATE_KEY`: a long random line of your own. It encrypts the bot's subscriber list, so the token can be changed later without losing the list. Keep a copy and never change it.
-4. In `.github/workflows/daily.yml`, replace the chat id with your channel's id.
+4. In `.github/workflows/daily-lesson.yml`, replace the chat id with your channel's id.
 5. To send a day by hand, open **Actions → Daily Greek lesson → Run workflow** and enter a date (`YYYY-MM-DD`), or leave it blank for today.
 
 Preview a day locally without sending anything:

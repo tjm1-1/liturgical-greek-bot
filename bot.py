@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Personal lessons and livestream reminders for @AnnunciationBot.
 
-Runs on a schedule (see .github/workflows/bot.yml). Each run:
+Runs on a schedule (see .github/workflows/personal-bot.yml). Each run:
   1. reads Start/Stop/button taps sent to the bot since the last run,
   2. sends each subscriber their own day's lesson at 8:56 AM Pacific,
   3. sends livestream reminders 15 minutes before services they chose.

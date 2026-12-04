@@ -32,8 +32,10 @@ PAGE = ROOT / "docs" / "study" / "index.html"
 VOICE = "el-GR-NestorasNeural"
 SLOW = "-30%"
 FORMAT = "audio-24khz-48kbitrate-mono-mp3"
-# Recordings made before this version are made again. 2: the voice is given the monotonic spelling (see spoken()).
-VERSION = 2
+# What the voice is given has changed twice (see SPELLING). A recording is made again only if the spelling of
+# its own text changed since the version it was made at. 2: the monotonic spelling. 3: numbers are not read
+# out, and a one-syllable word made only of vowels has no accent.
+VERSION = 3
 GAP = 3.2  # seconds between requests; the free tier allows 20 a minute
 
 
@@ -99,11 +101,50 @@ def played_lines():
     return lines, [t for t in words if t not in set(lines)]
 
 
+WORD = re.compile(f"[{G}]+")
+VOWEL_GROUP = re.compile("αι|ει|οι|υι|ου|αυ|ευ|ηυ|[αεηιουω]")
+ONLY_VOWELS = re.compile("[αεηιουω]+")
+# Words of one syllable that modern Greek still writes with an accent: "or", and the question words "where" and "how".
+KEEPS_ACCENT = {unicodedata.normalize("NFC", w) for w in ("ή", "πού", "πώς")}
+# "1. " before an article of the Creed, and "(3)" after a line that is said three times.
+NUMBER = re.compile(r"^\d+\.\s+|\s*\(\d+\)")
+TRIES = 2  # how often the usual spelling is asked for before another one is tried
+
+
+def _letters(s):
+    """The letters of a word, small, without the punctuation that can sit inside the Greek block."""
+    return "".join(c for c in s.lower() if unicodedata.category(c)[0] == "L")
+
+
+def _unaccent(m, only_vowels):
+    """A word of one syllable without its accent; any other word as it is."""
+    w = m.group()
+    d = unicodedata.normalize("NFD", w)
+    if "́" not in d or "̈" in d:  # no accent to take off; a diaeresis means two syllables
+        return w
+    base = _letters(d)
+    if _letters(unicodedata.normalize("NFC", w)) in KEEPS_ACCENT or len(VOWEL_GROUP.findall(base)) != 1:
+        return w
+    if only_vowels and not ONLY_VOWELS.fullmatch(base):
+        return w
+    return unicodedata.normalize("NFC", d.replace("́", ""))
+
+
 def spoken(text):
-    """The spelling the voice is given. The voice skips polytonic letters (ὁ, ἀ, ᾳ, ῶ) as unknown, so a word
+    """The spelling the voice is given. Only the voice sees it; the stored text, the file name and everything
+    on the page stay exactly as printed. It is spoken_v2(text), with two things the recordings showed:
+
+    - The voice reads a number aloud. So the "1." before an article of the Creed and the "(3)" after a line
+      that is said three times are left out.
+    - The voice reads an accented word made only of vowels letter by letter, and reads the same word without
+      the accent as a sound. So a word of one syllable made only of vowels loses its accent."""
+    return WORD.sub(lambda m: _unaccent(m, True), spoken_v2(NUMBER.sub("", text)))
+
+
+def spoken_v2(text):
+    """The spelling of version 2. The voice skips polytonic letters (ὁ, ἀ, ᾳ, ῶ) as unknown, so a word
     like Ἀμήν came out as "min". It gets the same text with breathings and iota subscripts dropped and every
-    accent written as the one modern Greek uses. Only the voice sees this; the stored text, the file name and
-    everything on the page stay exactly as printed."""
+    accent written as the one modern Greek uses."""
     d = unicodedata.normalize("NFD", text)
     d = re.sub("[\u0313\u0314\u0343\u0345\u1fbd\u1fbf\u1ffe]", "", d)  # breathings, koronis, iota subscript
     d = re.sub("[\u0300\u0342\u0341]", "\u0301", d)  # grave and circumflex -> acute (tonos)
@@ -111,30 +152,10 @@ def spoken(text):
     return unicodedata.normalize("NFC", d)
 
 
-WORD = re.compile(f"[{G}]+")
-VOWEL_GROUP = re.compile("\u03b1\u03b9|\u03b5\u03b9|\u03bf\u03b9|\u03c5\u03b9|\u03bf\u03c5|\u03b1\u03c5|\u03b5\u03c5|\u03b7\u03c5|[\u03b1\u03b5\u03b7\u03b9\u03bf\u03c5\u03c9]")
-# Words of one syllable that modern Greek still writes with an accent: "or", and the question words "where" and "how".
-KEEPS_ACCENT = {unicodedata.normalize("NFC", w) for w in ("\u03ae", "\u03c0\u03bf\u03cd", "\u03c0\u03ce\u03c2")}
-TRIES = 2  # how often the usual spelling is asked for before another one is tried
-
-
 def modern(say):
-    """A spelling from spoken() with the accent taken off words of one syllable, the way modern Greek
+    """A spelling from spoken() with the accent taken off every word of one syllable, the way modern Greek
     writes them and the way the voice has learnt them. Words of two or more syllables are not touched."""
-
-    def letters(s):  # the letters of a word, without the punctuation that can sit inside the Greek block
-        return "".join(c for c in s.lower() if unicodedata.category(c)[0] == "L")
-
-    def word(m):
-        w = m.group()
-        d = unicodedata.normalize("NFD", w)
-        if "\u0301" not in d or "\u0308" in d:  # no accent to take off; a diaeresis means two syllables
-            return w
-        if letters(unicodedata.normalize("NFC", w)) in KEEPS_ACCENT or len(VOWEL_GROUP.findall(letters(d))) != 1:
-            return w
-        return unicodedata.normalize("NFC", d.replace("\u0301", ""))
-
-    return WORD.sub(word, say)
+    return WORD.sub(lambda m: _unaccent(m, False), say)
 
 
 def spellings(text):
@@ -204,14 +225,19 @@ def synth(key, region, say, rate):
             raise RuntimeError(str(e.reason)) from None
 
 
-FRESH = set()  # ids recorded at VERSION
+SPELLING = {1: lambda text: text, 2: spoken_v2, 3: spoken}  # what the voice was given at each version
+FRESH = set()  # ids whose recording was made from the spelling the voice is given now
+MADE = {}  # id -> the version its recording was made at
 
 
 def load_fresh():
+    """A recording is fresh if the voice was given, when it was made, what it would be given now."""
     old = OUT / "index.json"
     if old.exists():
         for i, v in json.loads(old.read_text(encoding="utf-8")).items():
-            if (len(v) > 2 and v[2] >= VERSION) or spoken(v[0]) == v[0]:  # version 1 sent the text as stored
+            MADE[i] = v[2] if len(v) > 2 else 1
+            was = SPELLING.get(MADE[i])
+            if MADE[i] >= VERSION or (was and was(v[0]) == spoken(v[0])):
                 FRESH.add(i)
 
 
@@ -230,11 +256,11 @@ def write_index(texts):
     if old.exists():  # keep lines no longer in the lessons; their files stay
         for i, v in json.loads(old.read_text(encoding="utf-8")).items():
             if files(i, False):
-                idx[i] = [v[0], 1 if files(i, True) else 0, VERSION if i in FRESH else 1]
+                idx[i] = [v[0], 1 if files(i, True) else 0, MADE.get(i, 1)]
     for t in texts:
         i = line_id(t)
         if files(i, False):
-            idx[i] = [t, 1 if files(i, True) else 0, VERSION if i in FRESH else 1]
+            idx[i] = [t, 1 if files(i, True) else 0, MADE.get(i, 1)]
     old.write_text(
         json.dumps(dict(sorted(idx.items())), ensure_ascii=False, separators=(",", ":"), indent=0) + "\n",
         encoding="utf-8",
@@ -295,6 +321,7 @@ def main():
                     notes.append(f"no sound at first; {name} came on try {asked}")
                 (OUT / name).write_bytes(data)
             FRESH.add(i)
+            MADE[i] = VERSION
             helped += bool(notes)
             print(f"[{n}/{len(todo)}] {i} {t}" + "".join(f" ({x})" for x in notes))
         except LookupError:

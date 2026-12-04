@@ -15,6 +15,56 @@ pages = load("data.json")
 nums = sorted(p["num"] for p in pages if p.get("num"))
 if nums != list(range(1, 25)):
     bad.append(f"data.json: expected lessons 1 to 24, found {nums}")
+
+# The hymns of the weeks after Week 24: pages tone-1 to tone-8, the Sunday resurrection apolytikion of each tone.
+import unicodedata
+import churchcal
+sys.stdout.reconfigure(encoding="utf-8")  # a message below may quote Greek: print it whatever the computer's own encoding
+
+def hymn_page(p):
+    """What every page of a hymn of the week needs, whatever the hymn."""
+    out, where = [], f"data.json {p['id']}"
+    if p.get("num"):
+        out.append(f"{where}: it must not have num, or it would count as one of lessons 1 to 24")
+    blocks = [b for b in p["blocks"] if b["t"] == "greek"]
+    if not blocks:
+        out.append(f"{where}: no Greek text")
+    for b in blocks:
+        card = f"{where}, card '{b.get('cap')}'"
+        if not (str(b.get("src") or "").startswith("https://dcs.goarch.org/") or b.get("bnote")):
+            out.append(f"{card}: src must be the link to the Digital Chant Stand page the text came from (or bnote, the parish book page)")
+        if ("tr" in b) != ("el" in b):  # where both are there, the check further down compares them
+            out.append(f"{card}: tr and el go together: the English, and the same English one line per row")
+        for r in b.get("rows", []):
+            g = r[0] if isinstance(r, list) and r and isinstance(r[0], str) else ""
+            if unicodedata.normalize("NFC", g) != g or "’" in g or "'" in g:
+                out.append(f"{card}: the Greek must use the same characters as the lessons (accents in NFC, the elision mark U+02BC): {g}")
+    return out
+
+def lines(p):
+    return [r[0] for b in p["blocks"] if b["t"] == "greek" for r in b.get("rows", []) if isinstance(r, list) and r]
+
+l23 = next((p for p in pages if p.get("num") == 23), {"blocks": []})
+openings = next((b["rows"] for b in l23["blocks"] if b["t"] == "table" and "Opening words" in b.get("head", [])), [])
+mode1 = next((b for b in l23["blocks"] if b["t"] == "greek" and openings and b["rows"] and b["rows"][0][0] == openings[0][1]), None)
+tone_pages = [p for p in pages if p["id"].startswith("tone-")]
+if tone_pages and (len(openings) != 8 or mode1 is None):
+    bad.append("data.json lesson-23: its table of the eight opening words and its Mode 1 apolytikion were not found, so the tone pages could not be compared with them")
+for p in tone_pages:
+    bad += hymn_page(p)
+    n = p["id"][5:]
+    if n not in list("12345678"):
+        bad.append(f"data.json {p['id']}: the tone pages are tone-1 to tone-8")
+        continue
+    if p.get("title") != churchcal.TONE_NAMES[int(n) - 1]:
+        bad.append(f"data.json {p['id']}: the title must be the tone's name as churchcal gives it, {churchcal.TONE_NAMES[int(n) - 1]}")
+    if len(openings) == 8 and not (lines(p) and lines(p)[0].rstrip(",.·") == openings[int(n) - 1][1]):
+        bad.append(f"data.json {p['id']}: the first line must be the opening words Lesson 23 gives for this tone, {openings[int(n) - 1][1]}")
+    if n == "1" and mode1 is not None:
+        b = next((b for b in p["blocks"] if b["t"] == "greek"), {})
+        if [b.get(k) for k in ("rows", "tr", "el")] != [mode1.get(k) for k in ("rows", "tr", "el")]:
+            bad.append("data.json tone-1: its lines and English must be the same as the Mode 1 apolytikion in Lesson 23")
+
 for p in pages:
     for b in p["blocks"]:
         if b["t"] == "greek":

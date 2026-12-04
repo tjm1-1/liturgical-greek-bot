@@ -2,12 +2,7 @@
  {
   "date": "2026-12-04",
   "time": "09:00",
-  "name": "St. Barbara the Great Martyr: Orthros"
- },
- {
-  "date": "2026-12-04",
-  "time": "10:00",
-  "name": "St. Barbara the Great Martyr: Divine Liturgy"
+  "name": "St. Barbara the Great Martyr: Orthros, then Divine Liturgy at 10:00"
  },
  {
   "date": "2026-12-09",
@@ -17,12 +12,7 @@
  {
   "date": "2026-12-12",
   "time": "09:00",
-  "name": "St. Spyridon the Wonderworker: Orthros"
- },
- {
-  "date": "2026-12-12",
-  "time": "10:00",
-  "name": "St. Spyridon the Wonderworker: Divine Liturgy"
+  "name": "St. Spyridon the Wonderworker: Orthros, then Divine Liturgy at 10:00"
  },
  {
   "date": "2026-12-16",
@@ -37,16 +27,77 @@
  {
   "date": "2026-12-25",
   "time": "09:00",
-  "name": "The Nativity of Our Lord, God, and Savior, Jesus Christ: Orthros"
- },
- {
-  "date": "2026-12-25",
-  "time": "10:00",
-  "name": "The Nativity of Our Lord, God, and Savior, Jesus Christ: Divine Liturgy"
+  "name": "The Nativity of Our Lord, God, and Savior, Jesus Christ: Orthros, then Divine Liturgy at 10:00"
  },
  {
   "date": "2026-12-30",
   "time": "10:00",
   "name": "Paraklesis"
+ },
+ {
+  "date": "2027-01-01",
+  "time": "09:00",
+  "name": "Circumcision of Christ; St. Basil the Great: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-01-06",
+  "time": "09:00",
+  "name": "Holy Theophany: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-02-02",
+  "time": "09:00",
+  "name": "Presentation of Christ in the Temple: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-03-25",
+  "time": "09:00",
+  "name": "Annunciation of the Theotokos: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-06-10",
+  "time": "09:00",
+  "name": "Holy Ascension: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-06-29",
+  "time": "09:00",
+  "name": "Holy Apostles Peter and Paul: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-08-06",
+  "time": "09:00",
+  "name": "Holy Transfiguration: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-09-01",
+  "time": "09:00",
+  "name": "Ecclesiastical New Year: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-09-08",
+  "time": "09:00",
+  "name": "Nativity of the Theotokos: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-09-14",
+  "time": "09:00",
+  "name": "Elevation of the Holy Cross: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
+ },
+ {
+  "date": "2027-12-25",
+  "time": "09:00",
+  "name": "Nativity of Christ: Orthros, then Divine Liturgy at 10:00",
+  "placeholder": true
  }
 ]

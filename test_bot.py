@@ -407,5 +407,35 @@ with contextlib.redirect_stdout(io.StringIO()):
     eq("server error: tried again", bot.api("sendMessage", chat_id="a", text="x"), {"message_id": 7})
 eq("server error: three tries", len(calls), 3)
 
+# The parish's settings come from parish.json. With the file as it is, every label and message is unchanged.
+import parish
+eq("settings file: nothing wrong with it", parish.read()[1], [])
+eq("button labels built from the settings", [label for _, label in bot.TOGGLES],
+   ["Daily lesson, 8:56 AM", "Sunday Orthros reminder, 8:45", "Sunday Liturgy reminder, 9:45", "Feast-day service reminders"])
+eq("the welcome names the lesson time", "every day at 8:56 AM Pacific, and" in bot.welcome({"s": MON.isoformat()}, MON), True)
+eq("the Sunday lesson names the service times and the book",
+   "No new cards. Orthros 9:00, Liturgy 10:00. Follow along in the red book, then" in bot.send_lesson.build(MON + dt.timedelta(days=6), MON)[0], True)
+eq("the built-in Sunday services", [(k, name, f"{start:%H:%M}") for _, k, name, start in bot.services_on(MON + dt.timedelta(days=6))],
+   [("o", "Sunday Orthros", "09:00"), ("d", "Sunday Divine Liturgy", "10:00")])
+
+# Another parish's file gives its own values. A value that cannot be read keeps the usual one and is reported.
+d = tempfile.mkdtemp()
+other = os.path.join(d, "parish.json")
+with open(other, "w", encoding="utf-8") as f:
+    json.dump({"timezone": "America/New_York", "timezone_name": "Eastern", "lesson_time": "07:30", "orthros": "08:15",
+               "liturgy": "9.30", "service_book": "the green book", "channel_start": "2027-01-04", "chanel": "x"}, f)
+got, slips = parish.read(other)
+eq("another parish: its own values", (got.timezone_name, parish.clock(got.lesson_time), parish.clock(got.orthros, ampm=False), got.service_book,
+                                      got.channel_start), ("Eastern", "7:30 AM", "8:15", "the green book", dt.date(2027, 1, 4)))
+eq("a time that cannot be read keeps the usual one", parish.clock(got.liturgy), "10:00 AM")
+eq("a key left out keeps the usual value", got.bot, parish.P.bot)
+eq("both slips are reported", [s.split(":")[0] for s in slips], ["parish.json, liturgy", "parish.json, chanel"])
+eq("no file at all: the usual values", parish.read(os.path.join(d, "none.json")), (parish.read()[0], []))
+with open(other, "w", encoding="utf-8") as f:
+    f.write("{not json")
+eq("a file that does not parse: the usual values, and it is reported", (parish.read(other)[0], len(parish.read(other)[1])), (parish.read()[0], 1))
+eq("clock times", [parish.clock(dt.time(h, m)) for h, m in ((0, 5), (12, 0), (18, 30))], ["12:05 AM", "12:00 PM", "6:30 PM"])
+eq("reminder time on a button", bot.reminder_clock(dt.time(18, 0)), "5:45")
+
 print(f"{bad} failed" if bad else "all bot checks passed")
 sys.exit(1 if bad else 0)

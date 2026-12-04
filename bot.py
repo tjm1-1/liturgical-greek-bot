@@ -25,12 +25,13 @@ from zoneinfo import ZoneInfo
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+import parish
 import send_lesson
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TZ = ZoneInfo("America/Los_Angeles")
+TZ = ZoneInfo(parish.P.timezone)        # the times, and the wording built from them, come from parish.json
 LIVE = os.environ.get("LIVE_URL", "")  # livestream link, from the LIVE_URL repository variable
-LESSON_AT = dt.time(8, 56)
+LESSON_AT = parish.P.lesson_time
 LEAD = dt.timedelta(minutes=15)       # reminder goes out this long before
 LATE = dt.timedelta(minutes=30)       # still send this long after start
 HORIZON = dt.timedelta(minutes=8)     # a run waits for events this close
@@ -40,14 +41,22 @@ STATE_FILE = "state.bin"
 META = 5  # bump to re-send the bot's description and command list
 
 # Built-in Sunday services: kind -> (name, start time)
-SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
-          "d": ("Sunday Divine Liturgy", dt.time(10, 0))}
+SUNDAY = {"o": ("Sunday Orthros", parish.P.orthros),
+          "d": ("Sunday Divine Liturgy", parish.P.liturgy)}
+
+
+def reminder_clock(start):
+    """When the reminder for a service at this time goes out, as a button shows it: 8:45 for 9:00."""
+    return parish.clock((dt.datetime.combine(dt.date(2000, 1, 1), start) - LEAD).time(), ampm=False)
+
+
+LESSON_CLOCK = f"{parish.clock(LESSON_AT)} {parish.P.timezone_name}"   # "8:56 AM Pacific", as messages say it
 # Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date,
 # pz=date the daily lesson was paused, by /pause or the Daily lesson button. While it is set, the next
 # lesson is the first one not sent by that date; /next and /resume move the start date to keep it so.
-TOGGLES = [("l", "Daily lesson, 8:56 AM"),
-           ("o", "Sunday Orthros reminder, 8:45"),
-           ("d", "Sunday Liturgy reminder, 9:45"),
+TOGGLES = [("l", f"Daily lesson, {parish.clock(LESSON_AT)}"),
+           ("o", f"Sunday Orthros reminder, {reminder_clock(SUNDAY['o'][1])}"),
+           ("d", f"Sunday Liturgy reminder, {reminder_clock(SUNDAY['d'][1])}"),
            ("f", "Feast-day service reminders")]
 DEFAULTS = {"l": True, "o": False, "d": True, "f": True}
 
@@ -295,7 +304,7 @@ def welcome(sub, today):
     s = dt.date.fromisoformat(sub["s"])
     when = "today" if s == today else f"Monday, {s:%B} {s.day}"
     return (f"<b>Liturgical Greek</b>\n\nYour Week 1 begins {when}. A short lesson comes "
-            f"every day at 8:56 AM Pacific, and a reminder before the livestreamed "
+            f"every day at {LESSON_CLOCK}, and a reminder before the livestreamed "
             f"services you choose below. Tap a line to turn it on or off.\n\n"
             f"Each lesson has an Open Week link to the course page and a Done button, "
             f"so your progress follows you to any device. "
@@ -439,7 +448,7 @@ def handle(state, u, today):
         if s > today:
             say(chat, f"Resumed. Your Week 1 begins {s:%A}, {s:%B} {s.day}. Send /next to begin now.")
         else:
-            say(chat, f"Resumed. You're on Week {max(1, wk)}. The next lesson comes at 8:56 AM Pacific, "
+            say(chat, f"Resumed. You're on Week {max(1, wk)}. The next lesson comes at {LESSON_CLOCK}, "
                       "or send /next for it now.")
     elif cmd == "/progress":
         say(chat, *progress(sub, today))

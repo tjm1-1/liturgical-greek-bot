@@ -4,14 +4,16 @@ Usage: send_lesson.py [YYYY-MM-DD] [--dry]
 Reads token and chat id from token.txt / chat_id.txt next to this file."""
 import json, sys, os, datetime, html, urllib.request, urllib.parse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-import churchcal
+import churchcal, parish
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-COURSE = "https://tjm1-1.github.io/liturgical-greek-bot/study/"
+COURSE = parish.P.course_page  # this, the channel's start, the bot's link and the Sunday wording come from parish.json
 DCS = "https://dcs.goarch.org"
-CHANNEL_START = datetime.date(2026, 11, 30)  # Week 1 of the public channel; the bot uses each person's own start
+CHANNEL_START = parish.P.channel_start  # Week 1 of the public channel; the bot uses each person's own start
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-BOT = "https://t.me/AnnunciationBot"  # the personal bot, named in the channel's closing post
+BOOK = html.escape(parish.P.service_book)  # as in "Follow along in the red book"
+SUNDAY_TIMES = f"Orthros {parish.clock(parish.P.orthros, ampm=False)}, Liturgy {parish.clock(parish.P.liturgy, ampm=False)}."
+BOT = parish.P.bot  # the personal bot, named in the channel's closing post
 # The feast add-ons in data.json, by the calendar's key for the day each one leads up to. An add-on goes
 # out once, ADDON_LEAD days before that day, to the channel and to everyone who gets the daily lesson.
 ADDONS = {"nativity": "addon-a", "theophany": "addon-b", "lent": "addon-c"}
@@ -162,9 +164,9 @@ def build(day, start=CHANNEL_START):
         about = (f", {e(about)}" if about else "") + (f", {c['toneName']}" if c["tone"] else "")
         msgs = [head + f"\nPreview Sunday {sun:%b} {sun.day}{about}: open that Liturgy on the Digital Chant Stand and read the apolytikion and the first lines of the Gospel.\n{DCS}"]
     elif day.weekday() == 6:
-        msgs = [head + "\nNo new cards. Orthros 9:00, Liturgy 10:00. Follow along in the red book, then note which fixed texts you followed without the English."]
+        msgs = [head + f"\nNo new cards. {SUNDAY_TIMES} Follow along in {BOOK}, then note which fixed texts you followed without the English."]
     else:  # the week's last lesson on a day that is not a Sunday: no service times
-        msgs = [head + "\nNo new cards. On Sunday, follow along in the red book, then note which fixed texts you followed without the English."]
+        msgs = [head + f"\nNo new cards. On Sunday, follow along in {BOOK}, then note which fixed texts you followed without the English."]
     msgs[-1] += foot
     # split anything over Telegram's 4096 limit on blank lines
     out = []
@@ -218,7 +220,7 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     try:
         day = (datetime.date.fromisoformat(args[0]) if args
-               else datetime.datetime.now(ZoneInfo("America/Los_Angeles")).date())
+               else datetime.datetime.now(ZoneInfo(parish.P.timezone)).date())
     except ZoneInfoNotFoundError:
         raise SystemExit("No time zone data found. Run: pip install tzdata (on Windows: py -m pip install tzdata)")
     msgs = build(day)

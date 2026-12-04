@@ -169,6 +169,29 @@ eq("reminder: name escaped", sent[0][1], "<b>Sts. Peter &amp; Paul</b> starts at
 bot.due(state, at(TUE, 8, 55))
 eq("reminder: not sent again", len(sent), 3)
 
+# A feast add-on goes out once, a week before its feast, ahead of that day's lesson.
+# The day after Week 24 the channel gets a closing post.
+sl = bot.send_lesson
+with_services("[]")
+want = {dt.date(2026, 12, 18): "<b>Add-on A", dt.date(2026, 12, 30): "<b>Add-on B", dt.date(2027, 3, 8): "<b>Add-on C"}
+year = [sl.CHANNEL_START + dt.timedelta(days=n) for n in range(366)]
+eq("add-ons: a week before Christmas, Theophany and Lent, and on no other day",
+   {d: sl.addon(d)[0].split(" · ")[0] for d in year if sl.addon(d)}, want)
+for d in want:
+    eq(f"add-on of {d}: one message that fits Telegram", [len(m) <= 4096 and "Course page" in m for m in sl.addon(d)], [True])
+state = subs("a", "b", start=MON)
+state["subs"]["b"]["l"] = False
+del sent[:]
+bot.due(state, at(dt.date(2026, 12, 18), 8, 56))
+eq("the bot sends the add-on, then the lesson, to those with the daily lesson on",
+   [(c, h.split(" · ")[0]) for c, h in sent], [("a", "<b>Add-on A"), ("a", "<b>Week 2")])
+del sent[:]
+bot.handle(state, {"message": {"chat": {"id": "a", "type": "private"}, "text": "/today"}}, dt.date(2026, 12, 18))
+eq("/today repeats the lesson without the add-on", [h.split(" · ")[0] for _, h in sent], ["<b>Week 2"])
+last = sl.CHANNEL_START + dt.timedelta(days=24 * 7)
+eq("the channel's closing post: the day after Week 24 only", [len(sl.closing(last + dt.timedelta(days=n))) for n in (-1, 0, 1)], [0, 1, 0])
+eq("the closing post links the bot and the course page", [x in sl.closing(last)[0] for x in (sl.BOT, sl.COURSE)], [True, True])
+
 # The clock time in a reminder.
 for hhmm, want in (("09:00", "9:00 AM"), ("10:00", "10:00 AM"), ("12:05", "12:05 PM"), ("18:00", "6:00 PM")):
     with_services(json.dumps([{"date": "2026-12-08", "time": hhmm, "name": "X"}]))

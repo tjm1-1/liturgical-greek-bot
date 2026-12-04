@@ -11,6 +11,11 @@ COURSE = "https://tjm1-1.github.io/liturgical-greek-bot/study/"
 DCS = "https://dcs.goarch.org"
 CHANNEL_START = datetime.date(2026, 11, 30)  # Week 1 of the public channel; the bot uses each person's own start
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+BOT = "https://t.me/AnnunciationBot"  # the personal bot, named in the channel's closing post
+# The feast add-ons in data.json, by the calendar's key for the day each one leads up to. An add-on goes
+# out once, ADDON_LEAD days before that day, to the channel and to everyone who gets the daily lesson.
+ADDONS = {"nativity": "addon-a", "theophany": "addon-b", "lent": "addon-c"}
+ADDON_LEAD = 7
 e = html.escape
 
 def items(lesson):
@@ -89,6 +94,40 @@ def build(day, start=CHANNEL_START):
         out.append(m)
     return out
 
+_addon = {}  # the day last asked about -> its messages, so a run works them out once
+
+def addon(day):
+    """The feast add-on that goes out on this day, as a list of messages: the Christmas apolytikion a
+    week before December 25, the Theophany apolytikion a week before January 6, and the Akathist
+    kontakion a week before Great Lent begins. An empty list on every other day."""
+    if day not in _addon:
+        _addon.clear()
+        _addon[day] = []
+        page_id = ADDONS.get(churchcal.day(day + datetime.timedelta(days=ADDON_LEAD)).get("feastKey"))
+        data = json.load(open(os.path.join(HERE, "data.json"), encoding="utf-8")) if page_id else []
+        for page in (x for x in data if x["id"] == page_id):
+            body, cap = [], None
+            for c, kind, r in items(page):
+                if c and c != cap:
+                    body.append(f"\n<u>{e(c)}</u>")
+                    cap = c
+                body.append(fmt_item(kind, r))
+            _addon[day] = [f"<b>{e(page.get('kicker') or 'Add-on')} · {e(page['title'])}</b>"
+                           + (f"\n{e(page['sub'])}" if page.get("sub") else "") + "\n" + "\n\n".join(body)
+                           + f'\n\n<a href="{COURSE}">Course page</a>']
+    return list(_addon[day])
+
+def closing(day, start=CHANNEL_START):
+    """The channel's last post, on the day after Week 24 ends. An empty list on every other day."""
+    if (day - start).days != 24 * 7:
+        return []
+    return ["<b>The 24 weeks are complete</b>\n"
+            "This channel has gone through the whole course, from the alphabet to the Sunday readings. "
+            "The lessons stay here to read again.\n\n"
+            f'To take the course at your own pace, open <a href="{BOT}">@{BOT.rsplit("/", 1)[-1]}</a> and tap Start. '
+            "It sends one lesson a day from Week 1, and reminders before the livestreamed services.\n\n"
+            f'Every lesson is also on the <a href="{COURSE}">course page</a>.']
+
 def send(text):
     tok = open(os.path.join(HERE, "token.txt")).read().strip()
     chat = open(os.path.join(HERE, "chat_id.txt")).read().strip()
@@ -107,6 +146,7 @@ if __name__ == "__main__":
     except ZoneInfoNotFoundError:
         raise SystemExit("No time zone data found. Run: pip install tzdata (on Windows: py -m pip install tzdata)")
     msgs = build(day)
+    msgs = addon(day) + msgs if msgs else closing(day)  # a feast add-on comes before the day's lesson
     stamp = os.path.join(HERE, "last_sent.txt")
     dry = "--dry" in sys.argv
     if dry:

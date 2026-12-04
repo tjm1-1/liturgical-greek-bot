@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- Feast-day reminders for the great feasts from January to December 2027 that don't fall on a Sunday, at 9:00 (Orthros) and 10:00 (Divine Liturgy). The parish hasn't published these times, so they are placeholders, marked `"placeholder": true` in `services.json`. Replace them when the parish posts its schedule.
 - General text tidy-up, and a check for it on every pull request (`tools/check_names.py`). The **Name guard** workflow applies the same tidy-up to new or edited issues, pull requests and comments.
 - **Recorded Greek, fixed:** the voice skipped letters with breathings, circumflexes and iota subscripts, so Ἀμήν played as "min" and φῶς as letter names. `tools/build_audio.py` now gives the voice the same words with breathings and iota subscripts left out and every accent written as the modern acute; the text on the page and the file names don't change. The next **Record Greek audio** run makes again every recording whose text has those marks (about 1,300 texts, 1,900 recordings).
 - **Recorded Greek audio, first run:** 2,183 recordings of 1,513 texts (#57). Seven texts that are only accent or breathing marks have no sound and use the device's voice; `tools/build_audio.py` now notes these instead of failing the run.

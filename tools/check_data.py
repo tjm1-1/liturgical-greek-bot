@@ -25,6 +25,16 @@ for p in pages:
             if el is not None and (len(el) != len(b["rows"]) or " ".join(x for x in el if x) != en):
                 bad.append(f"data.json {p['id']}, card '{b.get('cap')}': el needs one line per row, and its lines joined must give the English exactly")
 
+import parish
+bad += parish.read()[1]
+try:
+    from zoneinfo import ZoneInfo
+    ZoneInfo(parish.P.timezone)
+except Exception as ex:  # an unknown zone name; also a computer with no time zone data
+    bad.append(f"parish.json, timezone: {type(ex).__name__}: {ex}")
+if parish.P.channel_start.weekday() != 0:
+    bad.append(f"parish.json, channel_start: {parish.P.channel_start} is not a Monday")
+
 for i, s in enumerate(load("services.json"), 1):
     try:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s["date"]):

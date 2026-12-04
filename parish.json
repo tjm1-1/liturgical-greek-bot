@@ -1,0 +1,11 @@
+{
+  "timezone": "America/Los_Angeles",
+  "timezone_name": "Pacific",
+  "lesson_time": "08:56",
+  "orthros": "09:00",
+  "liturgy": "10:00",
+  "service_book": "the red book",
+  "course_page": "https://tjm1-1.github.io/liturgical-greek-bot/study/",
+  "bot": "https://t.me/AnnunciationBot",
+  "channel_start": "2026-11-30"
+}

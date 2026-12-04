@@ -21,6 +21,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Bot commands **/next** (send the next lesson now), **/pause** (stop the daily lesson) and **/resume** (pick up at the first lesson not yet sent).
 
 ### Changed
+- **Anki decks rebuilt** from the lessons with `tools/build_anki.py`: 48 cards carry the three restored notes about the book's own spellings, 43 cards have the book's transliteration, and the two cards whose Greek changed are replaced. Every other card keeps its id, so a re-downloaded deck updates in place and keeps its review history.
 - The "Daily lessons on Telegram" card in the study page's About section spans both columns, and the About section no longer repeats the weekday schedule (it stays on Daily practice). Study page mirrored to `docs/study/` (artifact version 1796342499-f039).
 - General text tidy-up across the docs and bot settings.
 - **Book transcription copies refreshed** after the 32-word correction and the Creed fix (#46): the study page's copy `docs/study/liturgy.json` and the tracing sheets in `docs/printables/tracing/` now match `docs/tracing/liturgy.json`. The study page's `docs/study/data.json` also picks up the lesson-note changes from #47.

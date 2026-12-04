@@ -5,7 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
-- General text tidy-up, and a check for it on every pull request (`tools/check_names.py`).
+- General text tidy-up, and a check for it on every pull request (`tools/check_names.py`). The **Name guard** workflow applies the same tidy-up to new or edited issues, pull requests and comments.
 - **Recorded Greek audio, first run:** 2,183 recordings of 1,513 texts (#57). Seven texts that are only accent or breathing marks have no sound and use the device's voice; `tools/build_audio.py` now notes these instead of failing the run.
 - **Recorded Greek on the study page:** every speaker button plays the recording made with the Azure Greek voice `el-GR-NestorasNeural` from `docs/study/audio/`, and falls back to the device's own Greek voice only where there is no recording yet. A **Slow** button sits next to the speaker on each lesson line, letter, letter pair, flashcard and the large Greek heading at the top of each page. Greek words inside notes, lists and tables get a small speaker of their own. Study page mirrored to `docs/study/` (artifact version 1796340745-5ce6) (#50).
 - **Recorded Greek audio:** `tools/build_audio.py` and the **Record Greek audio** workflow (run by hand) record the Greek on the study page with the Azure neural Greek voice `el-GR-NestorasNeural` into `docs/study/audio/`, from the text exactly as stored: every lesson line, letter, letter pair and Greek heading at normal speed and slow, and every Greek word or phrase in notes, tables and lists at normal speed. Only lines without recordings are recorded, and the files arrive as a pull request. The key lives in the `Speech` environment, limited to `main` (#50).

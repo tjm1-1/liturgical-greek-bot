@@ -39,7 +39,8 @@ META = 5  # bump to re-send the bot's description and command list
 SUNDAY = {"o": ("Sunday Orthros", dt.time(9, 0)),
           "d": ("Sunday Divine Liturgy", dt.time(10, 0))}
 # Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date,
-# pz=date paused with /pause (on /resume the start date moves so the next unsent lesson comes next)
+# pz=date the daily lesson was paused, by /pause or the Daily lesson button. While it is set, the next
+# lesson is the first one not sent by that date; /next and /resume move the start date to keep it so.
 TOGGLES = [("l", "Daily lesson, 8:56 AM"),
            ("o", "Sunday Orthros reminder, 8:45"),
            ("d", "Sunday Liturgy reminder, 9:45"),
@@ -261,6 +262,37 @@ def welcome(sub, today):
             f"{PRIVACY}\n\nCommands: /settings /today /next /pause /resume /progress /restart /stop")
 
 
+def paused_on(sub):
+    """The date the daily lesson was paused, or None. A date left over while lessons are on does not count."""
+    return None if sub.get("l") else sub.get("pz")
+
+
+def unsent(sub, pz):
+    """How many days into the course the first lesson not sent by the pause date pz is. 0 is Week 1, day 1."""
+    return (dt.date.fromisoformat(pz) - dt.date.fromisoformat(sub["s"])).days + (sub.get("ls") == pz)
+
+
+def pause(sub, today):
+    """Stop the daily lesson and note the day, so the place in the course is kept."""
+    if sub.get("l") or not sub.get("pz"):
+        sub["pz"] = today.isoformat()
+    sub["l"] = False
+
+
+def resume(sub, today):
+    """Turn the daily lesson on. The start date moves so that the first lesson not sent when the
+    pause began is the next one to go out: today's, or tomorrow's if one has gone out today."""
+    pz = paused_on(sub)
+    sub.pop("pz", None)
+    if pz and unsent(sub, pz) < 0:
+        # Week 1 had not begun. It keeps its Monday if that is still ahead, or takes the next one.
+        sub["s"] = max(dt.date.fromisoformat(sub["s"]), week1(today)).isoformat()
+    elif pz:
+        nxt = unsent(sub, pz) - (sub.get("ls") == today.isoformat())
+        sub["s"] = (today - dt.timedelta(days=nxt)).isoformat()
+    sub["l"] = True
+
+
 def handle(state, u, today):
     subs = state["subs"]
     if "my_chat_member" in u:
@@ -288,7 +320,10 @@ def handle(state, u, today):
             api("editMessageReplyMarkup", chat_id=chat, message_id=msg["message_id"], reply_markup=kb)
             note = f"Week {w} marked done" if w in weeks else f"Week {w} unmarked"
         elif data.startswith("t:") and data[2:] in DEFAULTS:
-            sub[data[2:]] = not sub.get(data[2:])
+            if data[2:] == "l":  # the Daily lesson button does what /pause and /resume do
+                (pause if sub.get("l") else resume)(sub, today)
+            else:
+                sub[data[2:]] = not sub.get(data[2:])
             api("editMessageReplyMarkup", chat_id=chat, message_id=msg["message_id"], reply_markup=keyboard(sub))
             note = "Saved"
         elif data == "stop":
@@ -332,37 +367,39 @@ def handle(state, u, today):
         for i, t in enumerate(msgs):
             say(chat, t, lesson_kb(sub, week_of(sub, today)) if i == len(msgs) - 1 and 1 <= week_of(sub, today) <= 24 else None)
     elif cmd == "/next":
-        start = dt.date.fromisoformat(sub["s"])
-        # Move the start date back a day so the next lesson becomes today's.
-        start = today if start > today else start - dt.timedelta(days=1)
-        sub["s"] = start.isoformat()
-        sub.pop("pz", None)
+        # Send the next lesson not yet sent. The start date moves only as far as it takes to make
+        # that lesson today's, so nothing is skipped.
+        start, pz = dt.date.fromisoformat(sub["s"]), paused_on(sub)
+        if pz:
+            start = today - dt.timedelta(days=max(unsent(sub, pz), 0))  # carry on from where the pause began
+        elif start > today:
+            start = today  # Week 1 has not begun: it begins now
+        elif sub.get("ls") == today.isoformat():
+            start -= dt.timedelta(days=1)  # today's lesson has gone out, so the one after it is next
+        # Otherwise today's lesson has not gone out yet and is the next one. The start date stays.
         msgs = send_lesson.build(today, start)
         if not msgs:
-            sub["s"] = (start + dt.timedelta(days=1)).isoformat()
             say(chat, "You've finished all 24 weeks. Send /restart to go through it again.")
         else:
+            sub["s"] = start.isoformat()
             sub["ls"] = today.isoformat()
+            if pz:
+                sub["pz"] = today.isoformat()  # still paused, and now one lesson further on
             wk = week_of(sub, today)
             for i, t in enumerate(msgs):
                 say(chat, t, lesson_kb(sub, wk) if i == len(msgs) - 1 else None)
     elif cmd == "/pause":
-        if not sub.get("pz"):
-            sub["pz"] = today.isoformat()
-        sub["l"] = False
+        pause(sub, today)
         say(chat, "Paused. No daily lessons until you send /resume. /next still sends the next lesson any time. "
                   "Service reminders stay as they are.")
     elif cmd == "/resume":
-        pz = sub.pop("pz", None)
-        if pz:
-            # Pick up at the first lesson not yet sent when you paused.
-            nxt = (dt.date.fromisoformat(pz) - dt.date.fromisoformat(sub["s"])).days + (sub.get("ls") == pz)
-            nxt -= sub.get("ls") == today.isoformat()
-            sub["s"] = (today - dt.timedelta(days=nxt)).isoformat()
-        sub["l"] = True
-        wk = week_of(sub, today)
-        say(chat, f"Resumed. You're on Week {max(1, min(wk, 24))}. The next lesson comes at 8:56 AM Pacific, "
-                  "or send /next for it now.")
+        resume(sub, today)
+        wk, s = week_of(sub, today), dt.date.fromisoformat(sub["s"])
+        if s > today:
+            say(chat, f"Resumed. Your Week 1 begins {s:%A}, {s:%B} {s.day}. Send /next to begin now.")
+        else:
+            say(chat, f"Resumed. You're on Week {max(1, min(wk, 24))}. The next lesson comes at 8:56 AM Pacific, "
+                      "or send /next for it now.")
     elif cmd == "/progress":
         say(chat, *progress(sub, today))
     elif cmd == "/privacy":

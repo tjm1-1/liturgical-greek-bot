@@ -1,11 +1,11 @@
 """Keeps the owner's real name out of the repo, issues and pull requests.
 
-The owner is called Momo everywhere. Words that must never appear are stored
+The owner is called tjm1-1 (the GitHub username) everywhere. Words that must never appear are stored
 only as salted SHA-256 hashes, so this file does not contain them.
 
   python3 tools/check_names.py            check every tracked file (names and contents)
   python3 tools/check_names.py --stdin    check text piped in, such as a PR title and body
-  python3 tools/check_names.py --event    in a workflow: replace the word with Momo in the
+  python3 tools/check_names.py --event    in a workflow: replace the word with tjm1-1 in the
                                           issue, pull request or comment that triggered it
 """
 import hashlib, json, os, re, subprocess, sys, urllib.request
@@ -14,7 +14,7 @@ SALT = "liturgical-greek-names:"
 BLOCKED = {
     "793e7134b26c86c12f8e5f0a370fb61aaa791cd0d4dcc516d87ca3609a8e8212",
 }
-REPLACEMENT = "Momo"
+REPLACEMENT = "tjm1-1"
 WORD = re.compile(r"[^\W\d_]+")
 _seen = {}
 
@@ -82,10 +82,10 @@ if __name__ == "__main__":
         fix_event()
     elif "--stdin" in sys.argv:
         if find(sys.stdin.read()):
-            sys.exit("A blocked name is in this text. Call the owner Momo.")
+            sys.exit("A blocked name is in this text. Call the owner tjm1-1.")
         print("No blocked words.")
     else:
         bad = check_files()
         if bad:
-            sys.exit("A blocked name is in these places. Call the owner Momo.\n" + "\n".join(bad))
+            sys.exit("A blocked name is in these places. Call the owner tjm1-1.\n" + "\n".join(bad))
         print("No blocked words in tracked files.")

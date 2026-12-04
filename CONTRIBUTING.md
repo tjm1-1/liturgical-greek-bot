@@ -1,5 +1,7 @@
 # Working on Liturgical Greek
 
+> **Start here.** The current work is making the course go on after Week 24. Read the spec, [issue #82](https://github.com/tjm1-1/liturgical-greek-bot/issues/82), and take its child issues in order, one pull request each.
+
 Read this before changing anything in this repo. It applies to everyone: people, Claude, Fable, Codex, Copilot and any other assistant. `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md` hold the same text; change all three together. The same rules, with how-to steps, are on [Work on Liturgical Greek](https://tjm1-1.github.io/liturgical-greek-bot/contribute.html).
 
 The course teaches liturgical Greek well enough to follow services in a GOARCH parish. Everything in it is assembled from the source material below, following the rules below.
@@ -61,3 +63,4 @@ Match the book's style, not the curriculum's "Sounds like" scheme. When the word
 - Keep it lean: free to run, GitHub Actions only, no AI API in the bot.
 - Add a line to `CHANGELOG.md` under **[Unreleased]**. In the pull request, name the book page or source link for every text added or changed.
 - Write plainly. No first person, process notes or verification remarks in anything learners see.
+- No tool or AI branding anywhere: no "Generated with/by" footers, no AI `Co-Authored-By` lines, no AI session or thread links, in issues, pull requests, comments, commits or files.

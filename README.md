@@ -32,6 +32,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | --- | --- |
 | `data.json` | All 24 lessons plus the introduction pages |
 | `send_lesson.py` | Builds the day's Telegram message from `data.json` and sends it |
+| `parish.json`, `parish.py` | The parish's own settings: time zone, daily lesson time, Sunday Orthros and Liturgy times, the service book's name, the links to the course page and the bot, and the channel's first Monday. `send_lesson.py` and `bot.py` build their button labels and messages from them |
 | `churchcal.js`, `churchcal.py` | Church calendar for any date: Pascha, fixed and movable feasts, named Sundays, fasting level and tone of the week. Same results in the browser and in the bot |
 | `test_churchcal.js`, `test_churchcal.py`, `churchcal_checks.json` | Checks the calendar against published values and that both versions agree |
 | `.github/workflows/daily.yml` | Runs the send every day at 8:56 AM Pacific |

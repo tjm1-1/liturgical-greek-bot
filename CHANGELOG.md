@@ -20,6 +20,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Bot commands **/next** (send the next lesson now), **/pause** (stop the daily lesson) and **/resume** (pick up at the first lesson not yet sent).
 
 ### Changed
+- The "Daily lessons on Telegram" card in the study page's About section spans both columns, and the About section no longer repeats the weekday schedule (it stays on Daily practice). Study page mirrored to `docs/study/` (artifact version 1796342499-f039).
 - General text tidy-up across the docs and bot settings.
 - **Book transcription copies refreshed** after the 32-word correction and the Creed fix (#46): the study page's copy `docs/study/liturgy.json` and the tracing sheets in `docs/printables/tracing/` now match `docs/tracing/liturgy.json`. The study page's `docs/study/data.json` also picks up the lesson-note changes from #47.
 - The rules and the contributor page say where a correction goes: the book transcription is corrected in `docs/tracing/liturgy.json`, and the study page's copy in `docs/study/` follows when the page is next published. A change to the study page itself is proposed in an issue, because the page's original is not in the repo.

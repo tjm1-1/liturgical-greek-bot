@@ -28,10 +28,14 @@ for p in pages:
 import parish
 bad += parish.read()[1]
 try:
-    from zoneinfo import ZoneInfo
-    ZoneInfo(parish.P.timezone)
-except Exception as ex:  # an unknown zone name; also a computer with no time zone data
-    bad.append(f"parish.json, timezone: {type(ex).__name__}: {ex}")
+    import zoneinfo
+    zoneinfo.ZoneInfo(parish.P.timezone)
+except Exception as ex:
+    if zoneinfo.available_timezones():  # this computer knows time zones, so the name is wrong
+        bad.append(f"parish.json, timezone: {type(ex).__name__}: {ex}")
+    else:  # Windows without the tzdata package: nothing to check the name against
+        print("No time zone data on this computer, so the time zone in parish.json was not checked. "
+              "To check it: pip install tzdata (on Windows: py -m pip install tzdata)")
 if parish.P.channel_start.weekday() != 0:
     bad.append(f"parish.json, channel_start: {parish.P.channel_start} is not a Monday")
 

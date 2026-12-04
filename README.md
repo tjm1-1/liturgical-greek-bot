@@ -55,7 +55,7 @@ The full guide, with forking, Pages, the bot, editing lessons, the text rules an
 
 1. Fork this repo.
 2. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and add it as an admin of your channel.
-3. In your fork, go to **Settings → Secrets and variables → Actions → New repository secret**. Name it `TG_TOKEN` and paste the bot token.
+3. In your fork, go to **Settings → Secrets and variables → Actions → New repository secret**. Name it `TG_TOKEN` and paste the bot token. Add a second secret, `STATE_KEY`: a long random line of your own. It encrypts the bot's subscriber list, so the token can be changed later without losing the list. Keep a copy and never change it.
 4. In `.github/workflows/daily.yml`, replace the chat id with your channel's id.
 5. To send a day by hand, open **Actions → Daily Greek lesson → Run workflow** and enter a date (`YYYY-MM-DD`), or leave it blank for today.
 

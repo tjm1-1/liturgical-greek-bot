@@ -178,6 +178,45 @@ for hhmm, want in (("09:00", "9:00 AM"), ("10:00", "10:00 AM"), ("12:05", "12:05
     bot.due(state, at(TUE, h, m) - bot.LEAD)
     eq("clock time " + hhmm, sent and sent[0][1], f"<b>X</b> starts at {want}.")
 
+# The subscriber list is saved with STATE_KEY, so the bot token can be changed. A list saved with the
+# token's key is opened once more with that key and saved again with the new one.
+import base64, types
+
+def stored(state, key):
+    """The list as it sits on the bot-state branch, encrypted with this key."""
+    nonce = b"0" * 12
+    return base64.b64encode(nonce + bot.AESGCM(key).encrypt(nonce, json.dumps(state).encode(), b"state"))
+
+class Branch:
+    """Stands in for git and the bot-state branch: gives load() the saved list and keeps what save() pushes."""
+    def __init__(self, blob):
+        self.blob, self.pushed = blob, None
+    def __call__(self, *args, inp=None):
+        out = b"abc123"
+        if args[0] == "show":
+            out = self.blob
+        elif args[0] == "hash-object":
+            self.pushed = inp.strip()
+        return types.SimpleNamespace(returncode=0, stdout=out, stderr=b"")
+
+real_git, people = bot.git, {"subs": {"a": {"s": MON.isoformat(), "l": True}}, "rem": []}
+bot.TOKEN, bot.STATE_KEY = "the first token", ""
+bot.git = Branch(stored(people, bot.keys()[0]))
+eq("no STATE_KEY: the token's key opens the list", (bot.load()[0], bot.rekey), (people, False))
+bot.STATE_KEY = "a long line that only the owner knows"
+eq("STATE_KEY just set: the list still opens, to be saved again", (bot.load()[0], bot.rekey), (people, True))
+bot.save(people, "abc123")
+bot.git = Branch(bot.git.pushed)
+bot.TOKEN = "a new token after /revoke"
+eq("the token changed: STATE_KEY opens the list", (bot.load()[0], bot.rekey), (people, False))
+bot.STATE_KEY = "some other line"
+try:
+    bot.load()
+    eq("neither key fits: the run stops", "went on", "stopped")
+except SystemExit as ex:
+    eq("neither key fits: the run stops and says why", "cannot be opened" in str(ex), True)
+bot.git, bot.TOKEN, bot.STATE_KEY, bot.rekey = real_git, "", "", False
+
 # Someone who blocked the bot is removed.
 state = subs("blocked", start=MON)
 eq("blocked: something to save", bot.due(state, at(MON, 8, 56)), True)

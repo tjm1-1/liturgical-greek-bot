@@ -9,16 +9,20 @@ Runs on a schedule (see .github/workflows/bot.yml). Each run:
 Privacy: for each person it keeps only the Telegram chat number, the date
 their Week 1 began and their on/off choices. No names, usernames, phone
 numbers or message text are ever stored or logged. The list is encrypted
-(AES-256-GCM, key derived from the bot token) and kept as a single commit
-on the `bot-state` branch, replaced on every save so old copies don't pile
-up in history. /stop deletes the person's entry.
+(AES-256-GCM) and kept as a single commit on the `bot-state` branch,
+replaced on every save so old copies don't pile up in history. The key is
+made from the STATE_KEY secret, so the bot token can be changed without
+losing the list. With no STATE_KEY the key is made from the token itself.
+/stop deletes the person's entry.
 
-Env: TG_TOKEN (required). --dry prints instead of sending (no state saved).
+Env: TG_TOKEN (required), STATE_KEY (recommended). --dry prints instead of
+sending (no state saved).
 """
 import base64, datetime as dt, hashlib, html, json, os, subprocess, sys, time
 import urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
+from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 import send_lesson
@@ -49,6 +53,7 @@ DEFAULTS = {"l": True, "o": False, "d": True, "f": True}
 
 DRY = "--dry" in sys.argv
 TOKEN = os.environ.get("TG_TOKEN", "").strip()
+STATE_KEY = os.environ.get("STATE_KEY", "").strip()  # encrypts the subscriber list; set once and never changed
 
 
 # ---------- Telegram ----------
@@ -101,8 +106,24 @@ def say(chat, text, kb=None):
 
 # ---------- encrypted state on the bot-state branch ----------
 
-def key():
-    return hashlib.sha256(b"liturgical-greek-bot state v1|" + TOKEN.encode()).digest()
+def keys():
+    """The keys that may open the subscriber list, the one to save with first.
+
+    With a STATE_KEY the list is encrypted with a key made from it, and the bot token can change
+    freely. The key made from the token comes second: it opens a list saved before STATE_KEY was
+    set. With no STATE_KEY it is the only key, as it always was."""
+    from_token = hashlib.sha256(b"liturgical-greek-bot state v1|" + TOKEN.encode()).digest()
+    if not STATE_KEY:
+        return [from_token]
+    return [hashlib.sha256(b"liturgical-greek-bot state v2|" + STATE_KEY.encode()).digest(), from_token]
+
+
+CANNOT_OPEN = """The subscriber list on the bot-state branch cannot be opened with STATE_KEY or with the bot token.
+Nothing was changed and nothing was sent.
+- If STATE_KEY was changed, put back the value it had. The list was saved with that one.
+- If the bot token was changed before the bot had run with a STATE_KEY, the list was saved with the old token and only that token opens it.
+- If this is a fork that copied another repository's bot-state branch, that list belongs to the other bot. Delete the branch here and run again."""
+rekey = False  # set by load() when the list was opened with the token's key although there is a STATE_KEY
 
 
 def git(*args, inp=None):
@@ -118,15 +139,22 @@ def load():
     head = git("rev-parse", f"refs/remotes/origin/{BRANCH}").stdout.decode().strip()
     blob = git("show", f"{head}:{STATE_FILE}").stdout
     raw = base64.b64decode(blob)
-    plain = AESGCM(key()).decrypt(raw[:12], raw[12:], b"state")
-    return json.loads(plain), head
+    global rekey
+    for i, k in enumerate(keys()):
+        try:
+            plain = AESGCM(k).decrypt(raw[:12], raw[12:], b"state")
+        except InvalidTag:
+            continue
+        rekey = i > 0
+        return json.loads(plain), head
+    raise SystemExit(CANNOT_OPEN)
 
 
 def save(state, head):
     if DRY:
         return head
     nonce = os.urandom(12)
-    ct = nonce + AESGCM(key()).encrypt(nonce, json.dumps(state, separators=(",", ":")).encode(), b"state")
+    ct = nonce + AESGCM(keys()[0]).encrypt(nonce, json.dumps(state, separators=(",", ":")).encode(), b"state")
     blob = git("hash-object", "-w", "--stdin", inp=base64.b64encode(ct) + b"\n").stdout.decode().strip()
     tree = git("mktree", inp=f"100644 blob {blob}\t{STATE_FILE}\n".encode()).stdout.decode().strip()
     env_id = ["-c", "user.name=bot", "-c", "user.email=bot@users.noreply.github.com"]
@@ -516,6 +544,9 @@ def main():
         raise SystemExit("TG_TOKEN not set")
     state, head = load()
     state.setdefault("subs", {}); state.setdefault("rem", [])
+    if rekey and not DRY:
+        head = save(state, head)
+        print("The subscriber list is now saved with STATE_KEY. The bot token can be changed without losing it.")
     if state.get("meta") != META:
         api("setMyCommands", commands=[
             {"command": "start", "description": "Begin the course and choose reminders"},

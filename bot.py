@@ -230,6 +230,12 @@ def services_on(day):
 
 # ---------- progress ----------
 
+def lesson_for(day, start):
+    """The day's lesson for someone whose Week 1 began on start. The personal course ends with the last
+    week of lessons. The weeks after them, which the channel gets, are not sent here yet."""
+    return send_lesson.build(day, start) if (day - start).days < 7 * send_lesson.WEEKS else []
+
+
 def week_of(sub, day):
     return (day - dt.date.fromisoformat(sub["s"])).days // 7 + 1
 
@@ -388,7 +394,7 @@ def handle(state, u, today):
         sub["l"] = True
         say(chat, welcome(sub, today), keyboard(sub))
     elif cmd == "/today":
-        msgs = send_lesson.build(today, dt.date.fromisoformat(sub["s"]))
+        msgs = lesson_for(today, dt.date.fromisoformat(sub["s"]))
         if not msgs:
             s = dt.date.fromisoformat(sub["s"])
             msgs = [f"Your Week 1 begins Monday, {s:%B} {s.day}." if s > today else "You've finished all 24 weeks."]
@@ -405,7 +411,7 @@ def handle(state, u, today):
         elif sub.get("ls") == today.isoformat():
             start -= dt.timedelta(days=1)  # today's lesson has gone out, so the one after it is next
         # Otherwise today's lesson has not gone out yet and is the next one. The start date stays.
-        msgs = send_lesson.build(today, start)
+        msgs = lesson_for(today, start)
         if not msgs:
             say(chat, "You've finished all 24 weeks. Send /restart to go through it again.")
         else:
@@ -467,7 +473,7 @@ def due(state, t):
             start = dt.date.fromisoformat(sub["s"])
             if start > today:
                 continue
-            msgs = send_lesson.build(today, start)
+            msgs = lesson_for(today, start)
             kb = lesson_kb(sub, week_of(sub, today)) if msgs else None
             finished = not msgs
             if finished:

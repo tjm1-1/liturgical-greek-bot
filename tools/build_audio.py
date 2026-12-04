@@ -121,9 +121,7 @@ def synth(key, region, text, rate):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read()
-            if not data:
-                raise RuntimeError("empty audio")
-            return data
+            return data  # empty for marks with no sound (a lone breathing or accent)
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503, 504) and attempt < 5:
                 wait = int(e.headers.get("Retry-After") or 0) or 15 * (attempt + 1)
@@ -192,22 +190,28 @@ def main():
         sys.exit("AZURE_SPEECH_KEY and AZURE_SPEECH_REGION must be set.")
     OUT.mkdir(parents=True, exist_ok=True)
 
-    failed = 0
+    failed, silent = 0, 0
     for n, (t, slow) in enumerate(todo, 1):
         i = line_id(t)
         try:
             for name, rate in ((f"{i}.mp3", None), (f"{i}-slow.mp3", SLOW))[: 2 if slow else 1]:
                 if not (OUT / name).exists():
-                    (OUT / name).write_bytes(synth(key, region, t, rate))
+                    data = synth(key, region, t, rate)
                     time.sleep(GAP)
+                    if not data:
+                        raise LookupError
+                    (OUT / name).write_bytes(data)
             print(f"[{n}/{len(todo)}] {i} {t}")
+        except LookupError:
+            silent += 1
+            print(f"[{n}/{len(todo)}] {i} no sound for this text; the page uses the device voice: {t}")
         except RuntimeError as e:
             failed += 1
             print(f"[{n}/{len(todo)}] {i} FAILED ({e}): {t}")
         if n % 50 == 0:
             write_index(ids.values())
     idx = write_index(ids.values())
-    print(f"{len(idx)} texts have audio. {failed} failed.")
+    print(f"{len(idx)} texts have audio. {silent} have no sound. {failed} failed.")
     if failed:
         sys.exit(1)
 

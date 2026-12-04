@@ -44,7 +44,10 @@ def build(day, start=CHANNEL_START):
     if week > 24:
         return []
     L = lessons[week]
-    head = f"<b>Week {week} · {DAYS[wd]}</b> · {e(L['title'])}"
+    # Someone going at their own pace can be off the calendar week. Their lessons are then headed
+    # by number, and the two weekend lessons below still go by the real weekend.
+    name = DAYS[wd] if wd == day.weekday() else f"Day {wd + 1}"
+    head = f"<b>Week {week} · {name}</b> · {e(L['title'])}"
     foot = f'\n\n<a href="{COURSE}">Course page</a>'
     if wd <= 3:
         part = chunk(items(L), 4, wd)
@@ -66,13 +69,15 @@ def build(day, start=CHANNEL_START):
             body.append(e(r[0]) + (f"\n<i>{e(r[1])}</i>" if r[1] else ""))
         msgs = [head + "\nRead the whole lesson aloud, transliteration covered. Record and compare with the livestream.\n" + "\n".join(body)]
     elif wd == 5:
-        sun = day + datetime.timedelta(days=1)
+        sun = day + datetime.timedelta(days=(6 - day.weekday()) % 7 or 7)  # the next real Sunday
         c = churchcal.day(sun)
         about = "; ".join(x for x in (c["sunday"], c["feast"]) if x)
         about = (f", {e(about)}" if about else "") + (f", {c['toneName']}" if c["tone"] else "")
         msgs = [head + f"\nPreview Sunday {sun:%b} {sun.day}{about}: open that Liturgy on the Digital Chant Stand and read the apolytikion and the first lines of the Gospel.\n{DCS}"]
-    else:
+    elif day.weekday() == 6:
         msgs = [head + "\nNo new cards. Orthros 9:00, Liturgy 10:00. Follow along in the red book, then note which fixed texts you followed without the English."]
+    else:  # the week's last lesson on a day that is not a Sunday: no service times
+        msgs = [head + "\nNo new cards. On Sunday, follow along in the red book, then note which fixed texts you followed without the English."]
     msgs[-1] += foot
     # split anything over Telegram's 4096 limit on blank lines
     out = []

@@ -245,6 +245,19 @@ state = subs("blocked", start=MON)
 eq("blocked: something to save", bot.due(state, at(MON, 8, 56)), True)
 eq("blocked: removed", state["subs"], {})
 
+# data.json is read once, however many lessons a run builds.
+import builtins
+reads, real_open = [], builtins.open
+def counting_open(path, *args, **kwargs):
+    if str(path).endswith("data.json"):
+        reads.append(path)
+    return real_open(path, *args, **kwargs)
+builtins.open = counting_open
+for n in range(14):
+    bot.send_lesson.build(MON + dt.timedelta(days=n), MON)
+builtins.open = real_open
+eq("data.json: read at most once for fourteen lessons", len(reads) <= 1, True)
+
 # A bad entry in services.json is skipped with a warning. The other entries and the lessons still go out.
 with_services('[{"date": "2026-12-08", "time": "10am", "name": "A"},'
               ' {"date": "12/08/2026", "time": "10:00", "name": "B"},'

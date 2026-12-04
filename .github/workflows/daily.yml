@@ -17,14 +17,30 @@ jobs:
     environment: Telegram   # TG_TOKEN lives in this environment, limited to main
     steps:
       - uses: actions/checkout@v4
-      - name: Skip the run for the other half of the year
+      - name: Decide whether to send
         id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Each of the two schedules sends for half of the year only.
           off=$(TZ=America/Los_Angeles date +%z)
           s="${{ github.event.schedule }}"
           go=yes
           if [ "$s" = "56 15 * * *" ] && [ "$off" != "-0700" ]; then go=no; fi
           if [ "$s" = "56 16 * * *" ] && [ "$off" != "-0800" ]; then go=no; fi
+          # A re-run does not post again when an earlier attempt of this run already sent the lesson.
+          # If that cannot be read, the lesson is sent: a second copy is better than none.
+          a=1
+          while [ "$a" -lt "${{ github.run_attempt }}" ]; do
+            jobs="repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/$a/jobs"
+            sent=$(gh api "$jobs" --jq '[.jobs[].steps[]? | select(.name == "Send" and .conclusion == "success")] | length') || sent=0
+            case "$sent" in ''|*[!0-9]*) sent=0 ;; esac
+            if [ "$sent" != "0" ]; then
+              go=no
+              echo "::notice::Attempt $a of this run already sent the lesson, so this re-run does not send it again. To send it again on purpose, use Run workflow."
+            fi
+            a=$((a + 1))
+          done
           echo "go=$go" >> "$GITHUB_OUTPUT"
       - name: Send
         if: steps.gate.outputs.go == 'yes'

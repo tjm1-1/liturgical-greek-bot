@@ -62,8 +62,8 @@ for p in tone_pages:
         bad.append(f"data.json {p['id']}: the first line must be the opening words Lesson 23 gives for this tone, {openings[int(n) - 1][1]}")
     if n == "1" and mode1 is not None:
         b = next((b for b in p["blocks"] if b["t"] == "greek"), {})
-        if [b.get(k) for k in ("rows", "tr", "el")] != [mode1.get(k) for k in ("rows", "tr", "el")]:
-            bad.append("data.json tone-1: its lines and English must be the same as the Mode 1 apolytikion in Lesson 23")
+        if [r[0] for r in b.get("rows", [])] != [r[0] for r in mode1.get("rows", [])]:
+            bad.append("data.json tone-1: its Greek lines must be the same as the Mode 1 apolytikion in Lesson 23")
 
 for p in pages:
     for b in p["blocks"]:

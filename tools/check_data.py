@@ -50,5 +50,9 @@ for n in range(24 * 7):
     except Exception as ex:
         bad.append(f"lesson day {n + 1} ({day}): {type(ex).__name__}: {ex}")
 
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import check_names
+bad += [f"{x}: a blocked name. Call the owner Momo." for x in check_names.check_files()]
+
 print("\n".join(bad) if bad else "data checks passed")
 sys.exit(1 if bad else 0)

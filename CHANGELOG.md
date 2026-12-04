@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Start here** note at the top of `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`, pointing to the plan for the course going on after Week 24 (#82). A rule against tool or AI branding in issues, pull requests, comments, commits and files.
 - General text tidy-up, and a check for it on every pull request (`tools/check_names.py`). The **Name guard** workflow applies the same tidy-up to new or edited issues, pull requests and comments.
 - **Recorded Greek, fixed:** the voice skipped letters with breathings, circumflexes and iota subscripts, so Ἀμήν played as "min" and φῶς as letter names. `tools/build_audio.py` now gives the voice the same words with breathings and iota subscripts left out and every accent written as the modern acute; the text on the page and the file names don't change. The next **Record Greek audio** run makes again every recording whose text has those marks (about 1,300 texts, 1,900 recordings).
 - **Recorded Greek audio, first run:** 2,183 recordings of 1,513 texts (#57). Seven texts that are only accent or breathing marks have no sound and use the device's voice; `tools/build_audio.py` now notes these instead of failing the run.

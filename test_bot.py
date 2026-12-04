@@ -62,6 +62,96 @@ next_run()
 bot.due(state, at(MON, 9, 35))
 eq("closing message delivered: lessons off", state["subs"]["a"]["l"], False)
 
+# /next sends the next lesson not yet sent and skips none. Each check names the day of the course that went out:
+# 0 is Week 1, day 1.
+def cmd(state, text, day, chat="a"):
+    bot.handle(state, {"message": {"chat": {"id": chat, "type": "private"}, "text": text}}, day)
+
+def tap(state, data, day, chat="a"):
+    bot.handle(state, {"callback_query": {"id": "q", "data": data,
+                                          "message": {"message_id": 1, "chat": {"id": chat, "type": "private"}}}}, day)
+
+def course_day(state, day, chat="a"):
+    """The day of the course that went out on this date, or None if no lesson did."""
+    sub = state["subs"][chat]
+    return (day - dt.date.fromisoformat(sub["s"])).days if sub.get("ls") == day.isoformat() else None
+
+WED, FRI, SAT = (MON + dt.timedelta(days=n) for n in (2, 4, 5))
+real_api, bot.api = bot.api, lambda method, **params: {}
+
+state = subs("a", start=MON)   # before the morning lesson
+bot.due(state, at(MON, 8, 56))
+cmd(state, "/next", TUE)
+eq("/next before the morning lesson: Tuesday's own lesson", (course_day(state, TUE), state["subs"]["a"]["s"]), (1, MON.isoformat()))
+del sent[:]
+eq("the morning lesson does not go out twice", (bot.due(state, at(TUE, 8, 56)), sent), (False, []))
+bot.due(state, at(WED, 8, 56))
+eq("Wednesday follows", course_day(state, WED), 2)
+
+state = subs("a", start=MON)   # after the morning lesson
+for day in (MON, TUE):
+    bot.due(state, at(day, 8, 56))
+cmd(state, "/next", TUE)
+eq("/next after the morning lesson: the one after it", course_day(state, TUE), 2)
+cmd(state, "/next", TUE)
+eq("/next again: the one after that", course_day(state, TUE), 3)
+bot.due(state, at(WED, 8, 56))
+eq("the morning lesson carries on from there", course_day(state, WED), 4)
+
+for off, on in (("/pause", "/resume"), ("t:l", "t:l")):   # paused by command, or with the Daily lesson button
+    state = subs("a", start=MON)
+    for day in (MON, TUE):
+        bot.due(state, at(day, 8, 56))
+    (tap if off == "t:l" else cmd)(state, off, TUE)
+    eq(off + ": lessons off", (state["subs"]["a"]["l"], bot.due(state, at(WED, 8, 56))), (False, False))
+    cmd(state, "/next", FRI)
+    eq(off + ", then /next three days later: Wednesday's lesson", course_day(state, FRI), 2)
+    cmd(state, "/next", FRI)
+    eq(off + ", /next again: Thursday's lesson", course_day(state, FRI), 3)
+    eq(off + ": still paused", (state["subs"]["a"]["l"], bot.due(state, at(SAT, 8, 56))), (False, False))
+    (tap if on == "t:l" else cmd)(state, on, SAT)
+    bot.due(state, at(SAT, 8, 56))
+    eq(on + ": picks up at Friday's lesson", (state["subs"]["a"]["l"], course_day(state, SAT)), (True, 4))
+
+state = subs("a", start=MON)   # paused before that day's lesson, resumed the same day after /next
+bot.due(state, at(MON, 8, 56))
+cmd(state, "/pause", TUE)
+cmd(state, "/next", TUE)
+eq("paused before the lesson, /next: Tuesday's lesson", course_day(state, TUE), 1)
+cmd(state, "/resume", TUE)
+eq("resumed the same day: nothing more today", bot.due(state, at(TUE, 8, 56)), False)
+bot.due(state, at(WED, 8, 56))
+eq("and Wednesday's lesson the day after", course_day(state, WED), 2)
+
+state = subs("a", start=LATER)   # Week 1 has not begun
+tap(state, "t:l", MON)
+tap(state, "t:l", WED)
+eq("button off and on before Week 1: the start date stays", state["subs"]["a"]["s"], LATER.isoformat())
+cmd(state, "/pause", MON)
+cmd(state, "/next", TUE)
+eq("/next before Week 1, paused: Week 1 begins now", (course_day(state, TUE), state["subs"]["a"]["l"]), (0, False))
+cmd(state, "/next", TUE)
+eq("and goes on to day 2", course_day(state, TUE), 1)
+state = subs("a", start=MON)
+cmd(state, "/pause", MON - dt.timedelta(days=3))
+cmd(state, "/resume", TUE)
+eq("paused before Week 1, resumed after its Monday: the next Monday", state["subs"]["a"]["s"], (MON + dt.timedelta(days=7)).isoformat())
+
+state = subs("a", start=MON - dt.timedelta(days=24 * 7 - 1))   # the last day of the course
+bot.due(state, at(MON, 8, 56))
+before = dict(state["subs"]["a"])
+del sent[:]
+cmd(state, "/next", MON)
+eq("/next after the last lesson: says so, changes nothing", (sent[0][1][:28], state["subs"]["a"]), ("You've finished all 24 weeks", before))
+
+state = subs("a", start=MON)   # a pause date left over while lessons are on does not count
+state["subs"]["a"]["pz"] = MON.isoformat()
+for day in (MON, TUE, WED):
+    bot.due(state, at(day, 8, 56))
+cmd(state, "/next", WED)
+eq("lessons on with an old pause date: /next sends the one after today's", course_day(state, WED), 3)
+bot.api = real_api
+
 # A reminder goes again only to the people it failed for.
 with_services(json.dumps([{"date": "2026-12-08", "time": "09:00", "name": "Sts. Peter & Paul"}]))
 state = subs("a", "b", "c", start=LATER)

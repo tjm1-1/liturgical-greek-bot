@@ -200,8 +200,8 @@ a.card:hover{border-color:var(--accent)}
   .shell{grid-template-columns:minmax(0,1fr)}
   .menu-btn{display:grid}
   nav.toc{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(86vw,320px);z-index:40;background:var(--surface);transform:translateX(-102%);transition:transform .22s ease;
-    padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px);box-shadow:0 0 40px rgba(0,0,0,.2)}
-  body.open nav.toc{transform:none}
+    padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+  body.open nav.toc{transform:none;box-shadow:0 0 40px rgba(0,0,0,.2)}
   body.open .scrim{display:block;position:fixed;inset:0;background:rgba(20,14,12,.45);z-index:35}
   main{padding-block:20px 60px}
 }
@@ -453,6 +453,25 @@ td .say svg{width:14px;height:14px}
 .fc-done .nums b{display:block;font-size:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums}
 .fc-done .btn{margin:4px}
 @media (prefers-reduced-motion:reduce){.fc-card,.fc-wrap,.fc-set .meter i,.fc-prog .meter i{transition:none}.fc-wrap.in{animation:none}.fc-done .ring .fg,.fc-done .ring path{animation:none;stroke-dashoffset:0}}
+/* phones: finger-sized tap areas, and a top bar that fits */
+@media (pointer:coarse){
+  .say{position:relative;width:44px;height:44px}
+  .say svg{width:18px;height:18px}
+  .say.slow{height:36px;min-width:52px;padding:0 10px;font-size:.74rem}
+  .say.slow::after{content:'';position:absolute;inset:-4px 0}
+  .row{padding-right:70px}
+  .row>.says{gap:8px}
+  td .says .say:not(.slow){width:44px;height:44px}
+  .say.sm,td .say.sm{width:22px;height:22px;margin:0 4px}
+  .say.sm::after{content:'';position:absolute;inset:-8px -10px}
+  .cnav{width:44px;height:44px;font-size:1.15rem}
+}
+@media (max-width:430px){
+  .bar{gap:8px}
+  .brand{gap:8px}
+  .wk{padding:6px 10px}
+}
+@media (max-width:400px){.brand span{display:none}}
 </style>
 
 <header class="bar">

@@ -139,7 +139,7 @@ def spelled_at(t, v):
     return t if v == 1 else ba.spoken_v2(t) if v == 2 else ba.spoken(t)
 want = [t for t in texts if ba.line_id(t) not in made or spelled_at(t, made[ba.line_id(t)][2]) != ba.spoken(t)]
 eq("to record after this change: new texts, and the texts whose spelling changed", sorted(todo), sorted(want))
-eq("the numbered texts that have a recording are made again", [t for t in numbered if ba.line_id(t) in made and t not in todo], [])
+eq("the numbered texts recorded before version 3 are made again", [t for t in numbered if ba.line_id(t) in made and made[ba.line_id(t)][2] < 3 and t not in todo], [])
 
 # The request carries the spelling exactly, with the three XML signs written safely.
 eq("request holds the spelling", ba.ssml("a & b < c") .count("a &amp; b &lt; c"), 1)

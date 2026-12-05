@@ -6,6 +6,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 
 ### Added
 - **Thomas Sunday** (the Sunday after Pascha) teaches its own apolytikion, "The tomb being sealed", instead of the First Tone resurrection apolytikion, as the Chant Stand prints for that Sunday. New page `sunday-thomas` in `data.json`, from the [Chant Stand, Divine Liturgy of April 19, 2026](https://dcs.goarch.org/goa_2026/dcs/h/s/2026/04/19/li/gr-en/index.html). Anki decks 8 and All sets rebuilt.
+- The bot reads the livestream link from the `LIVE_URL` secret instead of a repository variable, so the link stays out of the public run logs.
 - The tracing page checks the jsPDF file it loads from the CDN against a fixed checksum (`integrity`), so a changed file is not run (#36, from t2operator's #73).
 - **Transliteration and English under each line** of every lesson card on the study page: the book's transliteration and the English for that line sit directly under the Greek, blurred until the line is tapped; a second tap blurs them again. The **Transliteration** and **English** switches show them clearly on every line. The study translation and the parish book note stay at the foot of the card. Study page mirrored to `docs/study/` (artifact version 1796415056-5312).
 - **Start here** note at the top of `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`, pointing to the plan for the course going on after Week 24 (#82). A rule against tool or AI branding in issues, pull requests, comments, commits and files.
@@ -91,6 +92,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - `test_bot.py` checks the bot's scheduled sends with a stand-in for Telegram: `python3 test_bot.py`.
 - The book transcription in `docs/tracing/liturgy.json` matches the printed parish book in 32 more words: 29 Greek words on pages 5 to 33 that had the usual accent, breathing, iota subscript or punctuation where the book prints something else, and the name Jesus in the transliteration on pages 19, 25 and 28, which the book spells with two i's. Articles 3 to 12 of the Creed now carry page 18. The lessons already had the printed forms. The copy in `docs/study/` changes when the study page is next published.
 - The whole book transcription has now been read against the printed parish book, pages 3 to 34. 62 more words in `docs/tracing/liturgy.json` match the print: 46 accents, 11 breathings, 5 iota subscripts and one letter, on pages 5 to 33. Elided words use the same apostrophe character as the lessons (U+02BC in place of U+1FBF, 26 times). The copy in `docs/study/` changes when the study page is next published.
+- **A text the voice answers with no sound is asked for again** (#79). `tools/build_audio.py` asks for the usual spelling twice, then gives the voice the same words with one-syllable words unaccented, the way modern Greek writes them, and then each of the two closed with a full stop. The run's log names the spelling a recording came from. The stored text and the file names do not change. `python3 test_build_audio.py` checks this with a stand-in for the voice, and runs on every pull request.
 
 ## [0.8.0] - 2026-12-02
 

@@ -56,7 +56,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 </style></head><body><main>
 <div class="deco"><p class="dg" lang="grc">Εἰρήνη πᾶσι!</p><p class="dt">Eerini pasi! · Peace be to all!</p></div>
 <h1>Work on Liturgical Greek</h1>
-<p class="sub">For anyone who wants to fix a lesson, add to the course, or run a copy for their own parish. Everything here can be done in a web browser on GitHub. No coding is needed to edit lessons.</p>
+<p class="sub">For anyone who wants to fix a lesson, add to the course, or run a copy for their own parish. Everything here can be done in a web browser on GitHub. No coding is needed to edit lessons. What is being worked on now is on the <a href="plan.html">work plan</a>.</p>
 
 <ol class="steps">
 <li><h2>What's in the repo</h2>
@@ -70,7 +70,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <dt>parish.json</dt><dd>The parish's own settings: the time zone, the time of the daily lesson, the Sunday service times, what the service book is called, the links to the course page and the bot, and the channel's first Monday. The bot's button labels and messages are built from them. <code>parish.py</code> reads the file.</dd>
 <dt>churchcal.js, churchcal.py</dt><dd>The church calendar: Pascha, feasts, named Sundays, fasting and the tone of the week. One copy for the browser, one for the bot.</dd>
 <dt>test_churchcal.*, churchcal_checks.json</dt><dd>Checks the calendar against published dates and that both copies agree.</dd>
-<dt>.github/workflows/</dt><dd><code>daily.yml</code> posts the channel lesson at 8:56 AM Pacific. <code>bot.yml</code> runs the personal bot: each run listens for 5.5 hours, then starts the next one, and starts <code>daily.yml</code> at the lesson time. GitHub's own timer is a backup that restarts the chain if it stops. Cancelling a run stops the chain until that timer or <b>Run workflow</b> starts it again.</dd>
+<dt>.github/workflows/</dt><dd><code>daily.yml</code> posts the channel lesson at 9:00 AM Pacific. <code>bot.yml</code> runs the personal bot: each run listens for 5.5 hours, then starts the next one, and starts <code>daily.yml</code> at the lesson time. GitHub's own timer is a backup that restarts the chain if it stops. Cancelling a run stops the chain until that timer or <b>Run workflow</b> starts it again.</dd>
 <dt>docs/</dt><dd>The public website: the printables page, the how-to, the Anki how-to and decks, this page, the tracing builder, and a copy of the study page in <code>docs/study/</code>.</dd>
 <dt>CHANGELOG.md</dt><dd>Every change, newest first.</dd>
 </dl>
@@ -95,8 +95,8 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <h3>Personal bot and reminders</h3>
 <ul class="sub-list">
 <li>It runs by itself once <code>TG_TOKEN</code> is set and Actions are on. The first run creates the <code>bot-state</code> branch, where the subscriber list is saved encrypted.</li>
-<li>For another parish, edit <code>parish.json</code>. It holds the time zone and what to call it (<code>timezone</code>, <code>timezone_name</code>), the time of the daily lesson (<code>lesson_time</code>), the Sunday times (<code>orthros</code>, <code>liturgy</code>), what the service book is called (<code>service_book</code>), the links to your study page and your bot (<code>course_page</code>, such as <code>https://YOUR-NAME.github.io/liturgical-greek-bot/study/</code>, and <code>bot</code>), and the Monday your channel began (<code>channel_start</code>). Times are written like <code>08:56</code>. The button labels and messages follow from these.</li>
-<li>Three things are not in that file. The livestream link goes in the <code>LIVE_URL</code> secret, in the <code>Telegram</code> environment, so it stays out of the public run logs. Feast-day services go in <code>services.json</code>. The time the channel's lesson is posted is set in the daily lesson's workflow, as two <code>cron</code> lines in UTC, and should match <code>lesson_time</code>.</li>
+<li>For another parish, edit <code>parish.json</code>. It holds the time zone and what to call it (<code>timezone</code>, <code>timezone_name</code>), the time of the bot's daily lesson (<code>lesson_time</code>) and of the channel's post (<code>channel_time</code>), the Sunday times (<code>orthros</code>, <code>liturgy</code>), what the service book is called (<code>service_book</code>), the links to your study page and your bot (<code>course_page</code>, such as <code>https://YOUR-NAME.github.io/liturgical-greek-bot/study/</code>, and <code>bot</code>), and the Monday your channel began (<code>channel_start</code>). Times are written like <code>08:56</code>. The button labels and messages follow from these.</li>
+<li>Three things are not in that file. The livestream link goes in the <code>LIVE_URL</code> secret, in the <code>Telegram</code> environment, so it stays out of the public run logs. Feast-day services go in <code>services.json</code>. The daily lesson's workflow has two <code>cron</code> lines in UTC, two minutes before <code>channel_time</code>; the bot also starts that workflow then.</li>
 </ul>
 <p class="warn">Never paste the token into a file, a commit, an issue or a pull request. It goes only in the <code>TG_TOKEN</code> secret, and the same holds for <code>STATE_KEY</code>. If the token ever leaks, send <code>/revoke</code> to @BotFather and save the new token as the secret. The subscriber list is kept, as long as <code>STATE_KEY</code> was set and the bot has run at least once since: the list is then encrypted with <code>STATE_KEY</code>, not with the token. Without a <code>STATE_KEY</code> the list is encrypted with the token itself, and a new token cannot open it.</p></li>
 
@@ -162,5 +162,5 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <p class="k">Keep each pull request to one change, so it is easy to check against the book. Each pull request is checked automatically: the calendar tests, the data files and every lesson day. Questions or problems without a fix go in <a href="https://github.com/tjm1-1/liturgical-greek-bot/issues">Issues</a>. So does a change to the study page itself (its layout, flashcards, calendar or buttons): describe it in an issue, because the page's original is not in the repo.</p></li>
 </ol>
 
-<footer><a href="./">Printables</a> · <a href="how-to.html">How to use</a> · <a href="https://github.com/tjm1-1/liturgical-greek-bot">Source on GitHub</a> · Code MIT · Lessons CC BY-SA 4.0 <span class="noprint">· <button class="btn" onclick="print()">Print this page</button></span></footer>
+<footer><a href="./">Printables</a> · <a href="plan.html">Work plan</a> · <a href="how-to.html">How to use</a> · <a href="https://github.com/tjm1-1/liturgical-greek-bot">Source on GitHub</a> · Code MIT · Lessons CC BY-SA 4.0 <span class="noprint">· <button class="btn" onclick="print()">Print this page</button></span></footer>
 </main></body></html>

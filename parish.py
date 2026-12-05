@@ -36,6 +36,7 @@ KEYS = {
     "timezone": (_text, "America/Los_Angeles"),        # for the lesson time and the service times
     "timezone_name": (_text, "Pacific"),               # how messages name it: "8:56 AM Pacific"
     "lesson_time": (_time, "08:56"),                   # the bot's daily lesson
+    "channel_time": (_time, "09:00"),                  # the channel's daily post
     "orthros": (_time, "09:00"),                       # Sunday Orthros
     "liturgy": (_time, "10:00"),                       # Sunday Divine Liturgy
     "service_book": (_text, "the red book"),           # "Follow along in the red book"

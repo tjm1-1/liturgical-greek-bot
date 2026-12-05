@@ -439,6 +439,7 @@ eq("server error: three tries", len(calls), 3)
 # The parish's settings come from parish.json. With the file as it is, every label and message is unchanged.
 import parish
 eq("settings file: nothing wrong with it", parish.read()[1], [])
+eq("the channel posts at 9:00, the bot's lesson at 8:56", (parish.clock(parish.P.channel_time), parish.clock(parish.P.lesson_time)), ("9:00 AM", "8:56 AM"))
 eq("button labels built from the settings", [label for _, label in bot.TOGGLES],
    ["Daily lesson, 8:56 AM", "Sunday Orthros reminder, 8:45", "Sunday Liturgy reminder, 9:45", "Feast-day service reminders"])
 eq("the welcome names the lesson time", "every day at 8:56 AM Pacific, and" in bot.welcome({"s": MON.isoformat()}, MON), True)

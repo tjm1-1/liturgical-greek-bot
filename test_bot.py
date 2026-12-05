@@ -335,9 +335,33 @@ eq("a great feast in the week: its apolytikion", hymn(dormition), ["feast-dormit
 eq("the week before it is a plain week", hymn(dormition - dt.timedelta(days=7)), [f"tone-{cal.day(dormition - dt.timedelta(days=7))['tone']}"])
 both = sunday_of(dt.date(2029, 1, 1))                                     # January 1 and January 6, 2029 fall in one week
 addon_b = [b["cap"] for b in real["addon-b"]["blocks"] if b["t"] == "greek"]
-eq("two feasts in one week, the earlier without a page: the later one's", hymn(both), addon_b)
+eq("two feasts in one week: the nearer one's, still in its afterfeast", hymn(both), addon_b)
 with_pages("feast-circumcision", *TONES)
-eq("two feasts in one week: the earlier one's", hymn(both), ["feast-circumcision"])
+eq("the Circumcision has no afterfeast: not sung on the Sunday after it", hymn(both), addon_b)
+eq("the Circumcision on a Sunday: its apolytikion", hymn(dt.date(2034, 1, 1)), ["feast-circumcision"])
+with_pages("feast-newyear", "feast-dormition", "feast-beheading", "feast-cross", *TONES)
+newyear = sunday_of(dt.date(2027, 9, 1))
+eq("a feast earlier in the week with no afterfeast: the tone's hymn", hymn(newyear), [f"tone-{cal.day(newyear)['tone']}"])
+eq("the Sunday after Dormition is in its afterfeast", hymn(dt.date(2027, 8, 22)), ["feast-dormition"])
+eq("the Sunday after the leave-taking of Dormition is not", hymn(dt.date(2027, 8, 29)), ["feast-beheading"])
+eq("the Sunday of the Holy Cross in Great Lent sings the Cross's apolytikion",
+   hymn(dt.date.fromisoformat(cal.day(dt.date(2027, 6, 1))["pascha"]) - dt.timedelta(days=28)), ["feast-cross"])
+sl._pages.clear()
+sl._pages.update(real)
+dcs_2026 = {"2026-01-11": "addon-b", "2026-02-08": "feast-presentation", "2026-03-15": "feast-cross",
+            "2026-04-05": "feast-palm", "2026-04-12": "lesson-7", "2026-04-19": "sunday-thomas",
+            "2026-05-24": "feast-ascension", "2026-05-31": "feast-pentecost", "2026-08-09": "feast-transfiguration",
+            "2026-08-16": "feast-dormition", "2026-08-23": "feast-dormition", "2026-08-30": "feast-beheading",
+            "2026-09-20": "feast-cross", "2026-11-22": "feast-entry", "2026-12-27": "addon-a"}
+caps = {b["cap"]: p for p in real for b in real[p]["blocks"] if b.get("t") == "greek"}
+got = {}
+for k in range(52):
+    s26 = dt.date(2026, 1, 4) + dt.timedelta(weeks=k)
+    page = caps[sl.hymn_of_week(s26)[0]["cap"]]
+    if not page.startswith("tone-"):
+        got[s26.isoformat()] = page
+eq("the Sundays of 2026 sing what the Chant Stand prints for them", got, dcs_2026)
+with_pages("feast-circumcision", *TONES)
 eq("Christmas week: the add-on's apolytikion, not a copy of it",
    hymn(sunday_of(dt.date(2027, 12, 25))), [b["cap"] for b in real["addon-a"]["blocks"] if b["t"] == "greek"])
 

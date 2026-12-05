@@ -1,6 +1,6 @@
 # Liturgical Greek
 
-A 24-week course for learning liturgical Greek well enough to follow the Divine Liturgy of St. John Chrysostom. It includes a study page, printable tracing sheets, a printable workbook, and a daily Telegram lesson with spaced-repetition flashcards. Each lesson goes from the alphabet to full service texts, with Greek, transliteration, a word-for-word gloss and grammar notes. After Week 24 the course goes on with no end: each week follows the coming Sunday and brings its hymn, the resurrection apolytikion of the Sunday's tone or the apolytikion of a great feast that week, with two rows from the lessons to go over each day.
+A 24-week course for learning liturgical Greek well enough to follow the Divine Liturgy of St. John Chrysostom. It includes a study page, printable tracing sheets, a printable workbook, and a daily Telegram lesson with spaced-repetition flashcards. Each lesson goes from the alphabet to full service texts, with Greek, transliteration, a word-for-word gloss and grammar notes. After Week 24 the course goes on with no end: each week follows the coming Sunday and brings its hymn, the apolytikion sung that Sunday: a great feast's while its afterfeast lasts, a Sunday's own (Thomas Sunday, the Sunday of the Holy Cross), or else the resurrection apolytikion of the Sunday's tone, with two rows from the lessons to go over each day.
 
 ## Use it
 

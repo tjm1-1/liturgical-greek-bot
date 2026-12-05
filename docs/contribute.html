@@ -116,9 +116,11 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <dt>cap</dt><dd>The card's title.</dd>
 <dt>sp</dt><dd>Who says it.</dd>
 <dt>rows</dt><dd>One row per line: Greek, transliteration, word-for-word gloss. Hyphens join English words that render one Greek word.</dd>
-<dt>tr</dt><dd>The study translation.</dd>
+<dt>tr</dt><dd>The study translation. For a Chant Stand text (no <code>bnote</code>), the Chant Stand's English exactly as printed.</dd>
 <dt>book</dt><dd>The parish book's English, exactly as printed.</dd>
 <dt>bnote</dt><dd>The parish book page, and any real wording difference.</dd>
+<dt>src</dt><dd>For a Chant Stand text: the link to the Chant Stand page it is copied from.</dd>
+<dt>note</dt><dd>Optional: the Bible reference or other short note, shown at the foot of the card. Never inside the English.</dd>
 <dt>el</dt><dd>The English (<code>book</code>, or <code>tr</code> where there is no <code>book</code>) split into one line per Greek row, for the study page. Only the breaks are chosen: joined with single spaces, the lines must give the English exactly. Use <code>""</code> for a row whose English sits on another line.</dd>
 </dl>
 <p class="k">Keep quotes inside text as <code>\"</code>. Before you commit, check the file still reads: paste it into any JSON checker, or on a computer run <code>python3 -m json.tool data.json</code> (on Windows, <code>py -m json.tool data.json</code>). To preview a day's Telegram message without sending it: <code>python3 send_lesson.py 2026-12-07 --dry</code> (on Windows, <code>py send_lesson.py 2026-12-07 --dry</code>).</p>
@@ -130,7 +132,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <p>Use these in this order. A higher source wins over a lower one.</p>
 <ol class="sub-list">
 <li><b>The parish book</b>, the red hardcover <i>The Divine Liturgy of St. John Chrysostom / Η Θεία Λειτουργία Ιωάννου του Χρυσοστόμου</i>: the standard for Greek, transliteration and English. Pages 3 to 34 are transcribed in <code>docs/tracing/liturgy.json</code> (Greek <code>g</code>, transliteration <code>tr</code>, English <code>e</code>, page); the study page has a copy of it in <code>docs/study/</code>. In <code>data.json</code>, every <code>greek</code> block with a <code>bnote</code> comes from the book. The book, its photos and its PDF are not in the repo. For other pages, ask the maintainer for a photo of the page.</li>
-<li><b>The <a href="https://dcs.goarch.org">GOARCH Digital Chant Stand</a></b> and goarch.org, for texts the book doesn't print (Vespers, Orthros, hymns, readings). In <code>data.json</code> these are the <code>greek</code> blocks without a <code>bnote</code>.</li>
+<li><b>The <a href="https://dcs.goarch.org">GOARCH Digital Chant Stand</a></b> and goarch.org, for texts the book doesn't print (Vespers, Orthros, hymns, readings). In <code>data.json</code> these are the <code>greek</code> blocks without a <code>bnote</code>: <code>src</code> links the Chant Stand page, and <code>tr</code> is the Chant Stand's English exactly as printed there.</li>
 <li><b>The <a href="https://www.goarch.org/chapel/calendar">GOARCH calendar</a></b> for feasts, Sunday names and fasting: fixed feasts on the Revised Julian calendar, movable feasts from the Orthodox Paschalion. In the repo: <code>churchcal.py</code>, <code>churchcal.js</code> and <code>churchcal_checks.json</code>. Parish service times go in <code>services.json</code>.</li>
 <li><b>The 24-week Liturgical Greek curriculum</b> for lesson order, grammar notes and practice, which is <code>data.json</code>. Where its text differs from the book, use the book's and note the difference in <code>bnote</code>.</li>
 </ol>
@@ -149,7 +151,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 </ul></div>
 <h3>How a lesson is put together</h3>
 <ul class="sub-list">
-<li>Each text: the book's Greek, the book's transliteration, a word-for-word gloss, the book's English, then the grammar point.</li>
+<li>Each text: the book's Greek, the book's transliteration, a word-for-word gloss, the book's English, then the grammar point. The lesson cards on the study page show the Greek, the transliteration and the English; the gloss stays in <code>data.json</code> for flashcards, the Anki decks and the workbook.</li>
 <li>Order: alphabet and sounds, the people's responses, the Divine Liturgy in service order, Vespers and Orthros, then the texts that change week to week. Lessons for Nativity, Theophany, Great Lent and Pascha are pulled forward to land before each feast.</li>
 <li>Practice: 15 to 30 minutes a day, six days a week, one-row flashcards on a six-box spaced-repetition schedule. Everything has to work on an Android phone.</li>
 <li>Never type liturgical Greek from memory. Copy it from the book transcription or the Chant Stand, and flag anything you could not check.</li>

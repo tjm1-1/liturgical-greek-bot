@@ -359,6 +359,22 @@ h1 .gi .ge{font-size:.5em}
 .row{position:relative;padding-right:60px}
 .says{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .row>.says{position:absolute;right:12px;top:10px;flex-direction:column;gap:5px}
+.row>.say{position:absolute;right:12px;top:10px}
+.row>.say::after{content:'';position:absolute;inset:-7px;border-radius:50%}
+.text.slow .row>.say{border-style:dashed}
+.row.now{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.cardsay{display:inline-flex;gap:8px;align-items:center;margin-left:auto}
+.playall,.slowsw{font-family:var(--ui);font-size:.78rem;font-weight:600;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.playall::after,.slowsw::after{content:'';position:absolute;inset:-6px -4px}
+.playall svg{width:15px;height:15px;color:var(--accent)}
+.playall.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.playall.on svg{color:var(--on-accent)}
+.slowsw i{width:26px;height:16px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.slowsw i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.slowsw[aria-checked=true]{border-color:var(--accent);color:var(--accent)}
+.slowsw[aria-checked=true] i{background:var(--accent)}
+.slowsw[aria-checked=true] i::after{transform:translateX(10px)}
+@media (prefers-reduced-motion:reduce){.slowsw i,.slowsw i::after{transition:none}}
 .say.slow{width:auto;height:24px;min-width:42px;border-radius:999px;padding:0 8px;font-family:var(--ui);font-size:.68rem;font-weight:600;letter-spacing:.04em}
 td .says{margin-left:8px}
 td .says .say:not(.slow){width:30px;height:30px}
@@ -701,13 +717,13 @@ $('pt-print').addEventListener('click',async()=>{
     } else {
       st.innerHTML='Downloads are blocked in this view. Use the <a href="https://tjm1-1.github.io/liturgical-greek-bot/tracing/" target="_blank" rel="noopener">same builder on the printables site</a>.';
     }
-  }catch(e){st.textContent='Something went wrong building the PDF. Reload the page and try again.';}
+  }catch(e){st.textContent='Something went wrong building the PDF. Reload the page to try again.';}
   btn.disabled=false;
 });
 
 if(DATA){buildList(); bindOpts(); render(); return;}
   fetch('liturgy.json').then(r=>r.json()).then(d=>{DATA=d; S.sel=S.sel.filter(i=>i<DATA.length); buildList(); bindOpts(); render();})
-  .catch(()=>{$('pt-pages').innerHTML='<div class="pt-empty">The Liturgy text did not load. Reload the page.</div>';});
+  .catch(()=>{$('pt-pages').innerHTML='<div class="pt-empty">The Liturgy text did not load. Reload the page to try again.</div>';});
 
 }
 window.addEventListener('resize',()=>{if(document.getElementById('pt-pages')){clearTimeout(tmr); tmr=setTimeout(render,250);}});
@@ -752,7 +768,7 @@ const SAY=(function(){
   const ok=typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
   const ICON='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 7a4 4 0 0 1 0 6M15.2 4.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const BASE=/github\.io$/.test(location.hostname)?'audio/':'https://tjm1-1.github.io/liturgical-greek-bot/study/audio/';
-  let idxP=null, voice=null, loaded=false, cur=null, aud=null;
+  let idxP=null, voice=null, loaded=false, cur=null, aud=null, fin=null, seq=0, seqSec=null;
   const ids=new Map();
   function loadIdx(){ if(!idxP) idxP=fetch(BASE+'index.json').then(r=>r.ok?r.json():null).catch(()=>null); return idxP; }
   async function idOf(t){ if(ids.has(t)) return ids.get(t);
@@ -761,11 +777,16 @@ const SAY=(function(){
   function pick(){ if(!ok) return; const v=speechSynthesis.getVoices(); if(v.length) loaded=true;
     voice=v.find(x=>/^el([-_]|$)/i.test(x.lang)&&x.localService)||v.find(x=>/^el([-_]|$)/i.test(x.lang))||null; }
   if(ok){ pick(); if(speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',pick); }
-  function note(html){ let n=document.getElementById('sayNote'); if(!n){ n=document.createElement('div'); n.id='sayNote'; n.className='say-note'; n.setAttribute('role','status'); document.body.appendChild(n); }
+  function note(html){ endSeq(); let n=document.getElementById('sayNote'); if(!n){ n=document.createElement('div'); n.id='sayNote'; n.className='say-note'; n.setAttribute('role','status'); document.body.appendChild(n); }
     n.innerHTML=html+'<button type="button" aria-label="Close">×</button>'; n.querySelector('button').onclick=()=>n.remove(); }
-  function done(btn){ if(btn) btn.classList.remove('on'); if(cur===btn) cur=null; }
+  function settle(){ const f=fin; fin=null; if(f) f(); }
+  function done(btn){ if(btn) btn.classList.remove('on'); if(cur===btn){ cur=null; settle(); } }
+  // Play all: the card's lines in order, the line being spoken marked.
+  function endSeq(){ seq++; if(!seqSec) return; const s=seqSec; seqSec=null;
+    s.querySelectorAll('.row.now').forEach(r=>r.classList.remove('now'));
+    const p=s.querySelector('.playall'); if(p){ p.classList.remove('on'); p.setAttribute('aria-pressed','false'); p.querySelector('span').textContent='Play all'; } }
   function stop(){ if(aud){ aud.onended=aud.onerror=null; aud.pause(); aud=null; } if(ok) speechSynthesis.cancel();
-    document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on')); cur=null; }
+    document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on')); cur=null; settle(); }
   function tts(text,btn,slow){
     if(!ok){ done(btn); note('This has no recording yet, and this browser can’t read aloud. Open the page in Chrome on Android or Edge on Windows.'); return; }
     pick();
@@ -774,24 +795,48 @@ const SAY=(function(){
     u.onend=u.onerror=()=>done(btn);
     speechSynthesis.speak(u);
   }
-  async function speak(text,btn,slow){
+  async function speak(text,btn,slow,keep){
+    if(!keep) endSeq();
     if(btn&&cur===btn){ stop(); return; }
     stop(); cur=btn; if(btn) btn.classList.add('on');
+    const end=new Promise(r=>{fin=r;});
     let id=null; try{ id=await idOf(text); }catch(e){}
     const d=await loadIdx(); if(cur!==btn) return;
-    if(!id||!d||!d[id]||(slow&&!d[id][1])){ tts(text,btn,slow); return; }
+    if(!id||!d||!d[id]||(slow&&!d[id][1])){ tts(text,btn,slow); return end; }
     const a=new Audio(BASE+id+(slow?'-slow':'')+'.mp3'); aud=a;
     a.onended=()=>{ if(aud===a) aud=null; done(btn); };
     a.onerror=()=>{ if(aud!==a) return; aud=null; tts(text,btn,slow); };
     a.play().catch(()=>{ if(aud!==a) return; aud=null; tts(text,btn,slow); });
+    return end;
   }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function playAll(sec){
+    if(seqSec===sec){ endSeq(); stop(); return; }
+    endSeq(); stop(); const my=++seq; seqSec=sec;
+    const p=sec.querySelector('.playall'); p.classList.add('on'); p.setAttribute('aria-pressed','true'); p.querySelector('span').textContent='Stop';
+    const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    for(const r of sec.querySelectorAll('.row')){ const b=r.querySelector('.say'); if(!b) continue;
+      if(seq!==my) return;
+      sec.querySelectorAll('.row.now').forEach(x=>x.classList.remove('now')); r.classList.add('now');
+      const rc=r.getBoundingClientRect(); if(rc.top<70||rc.bottom>innerHeight-10) r.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});
+      await speak(b.getAttribute('data-say'),b,sec.classList.contains('slow'),true);
+      if(seq!==my) return; await wait(450); }
+    if(seq===my) endSeq();
+  }
+  // A lesson card's sound controls: Play all, and a Slow switch that sets the speed of every line button on the card.
+  function cardCtl(){ return '<span class="cardsay"><button type="button" class="playall" aria-pressed="false">'+ICON+'<span>Play all</span></button>'
+    +'<button type="button" class="slowsw" role="switch" aria-checked="false"><i aria-hidden="true"></i>Slow</button></span>'; }
   function btn(text,label,cls){ return '<button type="button" class="say'+(cls?' '+cls:'')+'" data-say="'+esc(text)+'" aria-label="'+esc(label||'Hear it read aloud')+'">'+ICON+'</button>'; }
   function slowBtn(text){ return '<button type="button" class="say slow" data-say="'+esc(text)+'" data-slow="1" aria-label="Hear it slowly">Slow</button>'; }
   function pair(text,label){ return '<span class="says">'+btn(text,label)+slowBtn(text)+'</span>'; }
-  document.addEventListener('click',e=>{ const b=e.target.closest('.say'); if(!b) return;
-    e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b,b.hasAttribute('data-slow')); },true);
+  document.addEventListener('click',e=>{
+    const sw=e.target.closest('.slowsw'); if(sw){ e.preventDefault(); e.stopImmediatePropagation();
+      const on=sw.closest('.text').classList.toggle('slow'); sw.setAttribute('aria-checked',on?'true':'false'); return; }
+    const pa=e.target.closest('.playall'); if(pa){ e.preventDefault(); e.stopImmediatePropagation(); playAll(pa.closest('.text')); return; }
+    const b=e.target.closest('.say'); if(!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b,b.hasAttribute('data-slow')||!!b.closest('.text.slow .row')); },true);
   setTimeout(loadIdx,1500);
-  return {btn,slowBtn,pair,speak};
+  return {btn,slowBtn,pair,speak,cardCtl};
 })();
 const isGreek = s => /[Ͱ-Ͽἀ-῿]/.test(s) && !/[A-Za-z]/.test(s);
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -933,15 +978,17 @@ function blockHTML(b){
     case 'greek': {
       let h='<section class="text"><header><h3>'+trT(b.cap||'Text',1)+'</h3>';
       if(b.sp) h+='<span class="sp">'+trSp(b.sp)+'</span>';
+      if(b.rows.some(r=>r[0])) h+=SAY.cardCtl();
       h+='</header><div class="rows">';
       const en=b.book||b.tr||'', el=(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en)?b.el:b.rows.map((_,i)=>i===b.rows.length-1?en:'');
-      b.rows.forEach((r,i)=>{ h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.pair(r[0]):'')
-        +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')+'<div class="w">'+esc(r[2])+'</div>'
+      b.rows.forEach((r,i)=>{ h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
+        +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')
         +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':'')+'</div>'; });
       h+='</div>';
-      if(b.book||b.bnote){ h+='<div class="tr">';
+      if(b.book||b.bnote||b.note){ h+='<div class="tr'+(b.book?'':' tl')+'">';
         if(b.book) h+='<span class="k">Study translation</span><span>'+esc(b.tr)+'</span>';
         if(b.bnote) h+='<div class="alt bn">'+esc(b.bnote)+'</div>';
+        if(b.note) h+='<div class="alt bn">'+esc(b.note)+'</div>';
         h+='</div>'; }
       return h+'</section>';
     }
@@ -965,7 +1012,7 @@ function blockHTML(b){
 
 function toolbar(){
   const t=(k,l)=>'<button class="tg" data-p="'+k+'" aria-pressed="'+(prefs[k]?'true':'false')+'"><span class="dot"></span>'+l+'</button>';
-  return '<div class="tools"><span class="lbl">Show</span>'+t('t','Transliteration')+t('w','Word for word')+t('e','English')+'</div>';
+  return '<div class="tools"><span class="lbl">Show</span>'+t('t','Transliteration')+t('e','English')+'</div>';
 }
 function applyPrefs(){
   const v=document.getElementById('view');
@@ -1034,7 +1081,7 @@ function home(){
     h=afterHome(dateForm,fmtL);
   } else {
   h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Week '+cw+' of 24 · '+esc(L.phase)+'</p><h1>'+trT(L.title,1)+'</h1><p class="sub">'+rich(L.sub||'')+'</p>'+
-    '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily routine</a>'+
+    '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily practice</a>'+
     '<div class="dlbox"><a class="btn dl" href="#printables">Printables: workbook and tracing sheets</a></div>'+
     (pace.on?'<div class="dlbox">'+(cw<=24?'<button class="btn" data-act="pace-next">Next week →</button> ':'')+(cw>1?'<button class="btn ghost" data-act="pace-prev">← Previous week</button>':'')+'</div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
   }
@@ -1114,7 +1161,7 @@ function render(){
     const p=BY[id]; let h='';
     if(tgWeek && p.num===tgWeek) h+='<div class="tgsync" role="status"><span>Telegram has you on week '+tgWeek+'. This device says week '+cw+'.</span><button class="sbtn" data-act="match-tg" data-w="'+tgWeek+'">Match Telegram (week '+tgWeek+')</button></div>';
     h+=decoHTML(id);
-    h+='<p class="kicker">'+esc(p.num?(p.phase+' · Week '+p.num):(p.kicker||p.group))+'</p>';
+    h+='<p class="kicker">'+esc(p.num?('Week '+p.num+' of 24 · '+p.phase):(p.kicker||p.group))+'</p>';
     h+='<h1>'+(p.num?'Lesson '+p.num+': ':'')+trT(p.title,1)+'</h1>';
     if(p.sub) h+='<p class="sub">'+rich(p.sub,1)+'</p>';
     if(p.phaseIntro) h+='<p class="phase-intro">'+rich(p.phaseIntro,1)+'</p>';
@@ -1123,8 +1170,8 @@ function render(){
     h+=p.blocks.filter(b=>id!=='plan'||b.t!=='weeks'||true).map(blockHTML).join('');
     if(id==='milestones'&&beyond()) h+='<p class="note-tl">Since Week 24: '+followedCount()+' of '+sundaysSince().length+' Sundays followed in Greek. Tick each one on This week.</p>';
     const i=ORDER.indexOf(id), pv=i<0?BY.hymns:PAGES[i-1], nx=i<0?null:PAGES[i+1];
-    h+='<div class="pager">'+(pv?'<a href="#'+pv.id+'"><small>← Previous</small><span>'+(pv.num?pv.num+'. ':'')+trT(pv.title,1)+'</span></a>':'')+
-       (nx?'<a class="nx" href="#'+nx.id+'"><small>Next →</small><span>'+(nx.num?nx.num+'. ':'')+trT(nx.title,1)+'</span></a>':'')+'</div>';
+    h+='<div class="pager">'+(pv?'<a href="#'+pv.id+'"><small>← Previous</small><span>'+(pv.num?'Lesson '+pv.num+': ':'')+trT(pv.title,1)+'</span></a>':'')+
+       (nx?'<a class="nx" href="#'+nx.id+'"><small>Next →</small><span>'+(nx.num?'Lesson '+nx.num+': ':'')+trT(nx.title,1)+'</span></a>':'')+'</div>';
     v.innerHTML=h;
   }
   applyPrefs();
@@ -1187,13 +1234,13 @@ window.addEventListener('hashchange',render);
 // Cards are built only from the lesson data (data.json), exactly as printed there.
 const FC=(function(){
   const SETS=[
-    {id:'alpha',name:'Alphabet and sounds',wk:'Weeks 1–3',from:1,to:3},
-    {id:'resp',name:'People’s responses',wk:'Weeks 4–7',from:4,to:7},
-    {id:'dl1',name:'Divine Liturgy, Part 1',wk:'Weeks 8–10 · Opening blessing to the Gospel',from:8,to:10},
-    {id:'dl2',name:'Divine Liturgy, Part 2',wk:'Weeks 11–14 · Cherubic Hymn to the Creed',from:11,to:14},
-    {id:'dl3',name:'Divine Liturgy, Part 3',wk:'Weeks 15–17 · Anaphora to the dismissal',from:15,to:17},
-    {id:'vo',name:'Vespers and Orthros',wk:'Weeks 18–21',from:18,to:21},
-    {id:'var',name:'What changes',wk:'Weeks 22–24 and the feast add-ons',from:22,to:24,addons:true},
+    {id:'alpha',name:'Alphabet and sounds',wk:'Weeks 1 to 3',from:1,to:3},
+    {id:'resp',name:'People’s responses',wk:'Weeks 4 to 7',from:4,to:7},
+    {id:'dl1',name:'Divine Liturgy, Part 1',wk:'Weeks 8 to 10 · Opening blessing to the Gospel',from:8,to:10},
+    {id:'dl2',name:'Divine Liturgy, Part 2',wk:'Weeks 11 to 14 · Cherubic Hymn to the Creed',from:11,to:14},
+    {id:'dl3',name:'Divine Liturgy, Part 3',wk:'Weeks 15 to 17 · Anaphora to the dismissal',from:15,to:17},
+    {id:'vo',name:'Vespers and Orthros',wk:'Weeks 18 to 21',from:18,to:21},
+    {id:'var',name:'What changes',wk:'Weeks 22 to 24 and the feast add-ons',from:22,to:24,addons:true},
     {id:'hymns',name:'Sunday and feast hymns',wk:'After Week 24',from:1,to:0,hymns:true}
   ];
   const DAYS=[0,1,2,4,7,14,30], NEW_PER_DAY=8, MINUTES=15;
@@ -1216,7 +1263,7 @@ const FC=(function(){
         }
         if(b.t==='greek'){
           for(const r of b.rows){ if(!r[0]) continue; const id='g:'+r[0];
-            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:b.sp||'',en:b.book||b.tr||'',enk:b.book?'The book’s English':'Translation',bn:b.bnote||'',n:b.rows.length};
+            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:b.sp||'',en:b.book||b.tr||'',enk:b.book?'English · parish book':'English · Digital Chant Stand',bn:b.bnote||'',n:b.rows.length};
             ids.push(id); }
         }
       }
@@ -1234,8 +1281,8 @@ const FC=(function(){
   }
   function mine(){
     if(beyond()){ const came=[...new Set(sundaysSince().map(d=>{const h=hymnOfWeek(d); return h&&h.page;}).filter(x=>x&&!/^lesson-/.test(x)))];
-      return {id:'mine',name:'My weeks so far',wk:'Weeks 1–24 and the Sunday hymns so far',from:1,to:24,came}; }
-    return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1–'+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
+      return {id:'mine',name:'My weeks so far',wk:'Weeks 1 to 24 and the Sunday hymns so far',from:1,to:24,came}; }
+    return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1 to '+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
   function setById(id){ return id==='mine'?mine():SETS.find(s=>s.id===id); }
   function newLeft(){ if(today0().getDay()===0) return 0; return st.n.d===todayIso()?Math.max(0,NEW_PER_DAY-st.n.k):NEW_PER_DAY; }
   function stats(ids){

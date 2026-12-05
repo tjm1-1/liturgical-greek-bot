@@ -115,8 +115,7 @@
   const RELAX_FISH = new Set([202, 806, 908, 1121]);
   const RELAX_WINE = new Set([702, 901, 1001, 1006, 1112]);
 
-  const TONE_NAMES = ['First Tone', 'Second Tone', 'Third Tone', 'Fourth Tone',
-    'Plagal of the First Tone', 'Plagal of the Second Tone', 'Grave Tone', 'Plagal of the Fourth Tone'];
+  const TONE_NAMES = ['Mode 1', 'Mode 2', 'Mode 3', 'Mode 4', 'Mode pl. 1', 'Mode pl. 2', 'Grave Mode', 'Mode pl. 4'];  // as the Digital Chant Stand prints them
   // Bright Week: each day takes its own tone (Grave is skipped).
   const BRIGHT_TONES = [1, 2, 3, 4, 5, 6, 8];
 

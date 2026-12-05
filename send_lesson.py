@@ -27,7 +27,7 @@ FEAST_PAGES = {"nativity": ("addon-a", None), "theophany": ("addon-b", None),
 NOT_FEASTS = {"lent"}
 # Sundays of the movable cycle with an apolytikion of their own in place of the resurrection apolytikion of
 # the tone, by days from Pascha: the page of data.json that holds it. Thomas Sunday sings its own apolytikion
-# (Chant Stand, Divine Liturgy of April 19, 2026), not the First Tone's resurrection apolytikion.
+# (Chant Stand, Divine Liturgy of April 19, 2026), not the Mode 1 resurrection apolytikion.
 SUNDAY_PAGES = {7: "sunday-thomas", -28: "feast-cross"}  # -28: the Sunday of the Holy Cross in Great Lent
 # How many days after a great feast its apolytikion is still sung at a Sunday Liturgy: up to the leave-taking
 # of the feast, as the Chant Stand prints the Sundays of 2026 (for example the Sunday after Transfiguration

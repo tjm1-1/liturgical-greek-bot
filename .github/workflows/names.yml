@@ -1,12 +1,14 @@
 name: Name guard
 # Replaces the owner's real name with tjm1-1 in new or edited issues, pull requests and comments.
 # Runs tools/check_names.py from the default branch only; never runs code from a pull request.
+# Uses pull_request, not pull_request_target, which GitHub blocks in public repositories by default.
+# A pull request from a fork gets a read-only token: the run then fails and says where the word is.
 on:
   issues:
     types: [opened, edited]
   issue_comment:
     types: [created, edited]
-  pull_request_target:
+  pull_request:
     types: [opened, edited]
   pull_request_review:
     types: [submitted, edited]

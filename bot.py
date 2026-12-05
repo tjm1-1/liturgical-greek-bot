@@ -239,6 +239,17 @@ def services_on(day):
 
 # ---------- progress ----------
 
+def lesson_for(day, start):
+    """The day's lesson for someone whose Week 1 began on start. After the weeks of lessons the course goes
+    on with no end, each week following its Sunday, so this is empty only before Week 1."""
+    return send_lesson.build(day, start)
+
+
+def week_url(week):
+    """The course page at a week of lessons. A week after them opens the course page itself."""
+    return f"{send_lesson.COURSE}#week-{week}" if week <= send_lesson.WEEKS else send_lesson.COURSE
+
+
 def week_of(sub, day):
     return (day - dt.date.fromisoformat(sub["s"])).days // 7 + 1
 
@@ -249,25 +260,29 @@ def done_btn(sub, week):
 
 
 def lesson_kb(sub, week):
-    return {"inline_keyboard": [[{"text": f"Open Week {week}", "url": f"{send_lesson.COURSE}#week-{week}"},
-                                 done_btn(sub, week)]]}
+    return {"inline_keyboard": [[{"text": f"Open Week {week}", "url": week_url(week)}, done_btn(sub, week)]]}
 
 
 def progress(sub, today):
-    """Text and buttons: weeks done so far, with catch-up links for unmarked ones."""
-    cur = max(0, min(week_of(sub, today), 24))
+    """Text and buttons: weeks done so far, with catch-up links for unmarked weeks of lessons. After the
+    weeks of lessons, the weeks that follow the Sundays are counted on a line of their own."""
+    cur, last = max(0, week_of(sub, today)), send_lesson.WEEKS
     if cur == 0:
         return "Your Week 1 hasn't started yet.", None
-    done = [w for w in sub.get("w", []) if w <= cur]
-    missed = [w for w in range(1, cur) if w not in done]
-    text = f"<b>Progress:</b> done {len(done)} of {cur} week{'s' if cur > 1 else ''}."
+    done = [w for w in sub.get("w", []) if w <= min(cur, last)]
+    missed = [w for w in range(1, min(cur, last + 1)) if w not in done]
+    if cur <= last:
+        text = f"<b>Progress:</b> done {len(done)} of {cur} week{'s' if cur > 1 else ''}."
+    else:
+        after = [w for w in sub.get("w", []) if last < w <= cur]
+        text = (f"<b>Progress:</b> done {len(done)} of the {last} weeks of lessons, "
+                f"and {len(after)} of the {cur - last} Sunday week{'s' if cur - last > 1 else ''} since.")
     if missed:
         text += " Not marked done yet: Week " + ", ".join(map(str, missed)) + \
                 ". Catch up on the course page, then tap Done."
-    rows = [[{"text": f"Catch up: Week {w}", "url": f"{send_lesson.COURSE}#week-{w}"}, done_btn(sub, w)]
-            for w in missed[:5]]
-    if cur not in done:
-        rows.append([{"text": f"Open Week {cur}", "url": f"{send_lesson.COURSE}#week-{cur}"}, done_btn(sub, cur)])
+    rows = [[{"text": f"Catch up: Week {w}", "url": week_url(w)}, done_btn(sub, w)] for w in missed[:5]]
+    if cur not in sub.get("w", []):
+        rows.append([{"text": f"Open Week {cur}", "url": week_url(cur)}, done_btn(sub, cur)])
     return text, ({"inline_keyboard": rows} if rows else None)
 
 
@@ -346,7 +361,7 @@ def handle(state, u, today):
             return
         if sub is None and data != "cancel":
             note = "You're not signed up. Send /start to begin."
-        elif data.startswith("w:") and data[2:].isdigit() and 1 <= int(data[2:]) <= 24:
+        elif data.startswith("w:") and data[2:].isdigit() and 1 <= int(data[2:]) <= week_of(sub, today):
             w = int(data[2:])
             weeks = set(sub.get("w", []))
             weeks ^= {w}
@@ -397,12 +412,12 @@ def handle(state, u, today):
         sub["l"] = True
         say(chat, welcome(sub, today), keyboard(sub))
     elif cmd == "/today":
-        msgs = send_lesson.build(today, dt.date.fromisoformat(sub["s"]))
+        msgs = lesson_for(today, dt.date.fromisoformat(sub["s"]))
         if not msgs:
             s = dt.date.fromisoformat(sub["s"])
-            msgs = [f"Your Week 1 begins Monday, {s:%B} {s.day}." if s > today else "You've finished all 24 weeks."]
+            msgs = [f"Your Week 1 begins Monday, {s:%B} {s.day}."]
         for i, t in enumerate(msgs):
-            say(chat, t, lesson_kb(sub, week_of(sub, today)) if i == len(msgs) - 1 and 1 <= week_of(sub, today) <= 24 else None)
+            say(chat, t, lesson_kb(sub, week_of(sub, today)) if i == len(msgs) - 1 and week_of(sub, today) >= 1 else None)
     elif cmd == "/next":
         # Send the next lesson not yet sent. The start date moves only as far as it takes to make
         # that lesson today's, so nothing is skipped.
@@ -414,10 +429,8 @@ def handle(state, u, today):
         elif sub.get("ls") == today.isoformat():
             start -= dt.timedelta(days=1)  # today's lesson has gone out, so the one after it is next
         # Otherwise today's lesson has not gone out yet and is the next one. The start date stays.
-        msgs = send_lesson.build(today, start)
-        if not msgs:
-            say(chat, "You've finished all 24 weeks. Send /restart to go through it again.")
-        else:
+        msgs = lesson_for(today, start)
+        if msgs:
             sub["s"] = start.isoformat()
             sub["ls"] = today.isoformat()
             if pz:
@@ -435,7 +448,7 @@ def handle(state, u, today):
         if s > today:
             say(chat, f"Resumed. Your Week 1 begins {s:%A}, {s:%B} {s.day}. Send /next to begin now.")
         else:
-            say(chat, f"Resumed. You're on Week {max(1, min(wk, 24))}. The next lesson comes at {LESSON_CLOCK}, "
+            say(chat, f"Resumed. You're on Week {max(1, wk)}. The next lesson comes at {LESSON_CLOCK}, "
                       "or send /next for it now.")
     elif cmd == "/progress":
         say(chat, *progress(sub, today))
@@ -476,19 +489,12 @@ def due(state, t):
             start = dt.date.fromisoformat(sub["s"])
             if start > today:
                 continue
-            msgs = send_lesson.build(today, start)
-            kb = lesson_kb(sub, week_of(sub, today)) if msgs else None
-            finished = not msgs
-            if finished:
-                msgs = ["You've finished all 24 weeks of the course. Daily lessons are now off; "
-                        "service reminders stay as they are. Send /restart to go through it again."]
-            else:
-                msgs = send_lesson.addon(today) + msgs  # a feast add-on, on its day, comes before the lesson
+            msgs = lesson_for(today, start)
+            kb = lesson_kb(sub, week_of(sub, today))
+            msgs = send_lesson.addon(today) + msgs  # a feast add-on, on its day, comes before the lesson
             if send_to(state, chat, msgs, kb):
                 sub["ls"] = today.isoformat()
-                if finished:
-                    sub["l"] = False
-                elif today.weekday() == 6:
+                if today.weekday() == 6:
                     text, pkb = progress(sub, today)
                     send_to(state, chat, [text], pkb)
                 changed = True

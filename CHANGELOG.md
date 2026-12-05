@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to the Liturgical Greek course, newest first.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-05
+
+The repository starts afresh with the course as it stands: the 24-week course and the weeks after it in `data.json`, the study page in `docs/study/` with its recordings, the workbook, tracing sheets and Anki decks, the church calendar, the daily Telegram channel lesson and the personal bot. Earlier history is not carried over.
+
+- The parish's time zone, service times and extra services are read from the `PARISH` secret. `bot/parish.json` holds example values and `bot/services.json` is empty.
+- The daily channel lesson's workflow runs every hour and posts once a day, at the channel time in the parish settings.
+- `tools/check_names.py` also blocks a few more private words and personal email addresses, stored only as salted hashes.

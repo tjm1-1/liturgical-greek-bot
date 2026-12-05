@@ -1,0 +1,29 @@
+# Telegram credentials and local state
+token.txt
+chat_id.txt
+last_sent.txt
+.env
+*.env
+
+# Parish book scans and PDFs (publisher's copyright)
+book/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.heic
+
+# Generated files
+*.docx
+__pycache__/
+*.pyc
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Printables served by the GitHub Pages site
+!docs/printables/**/*.pdf
+!docs/printables/*.pdf
+!docs/printables/*.docx

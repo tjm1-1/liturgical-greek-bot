@@ -1,0 +1,91 @@
+name: Daily Greek lesson
+on:
+  schedule:
+    - cron: "58 * * * *"   # every hour; the gate below sends only once the parish's channel_time is near, and once a day
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Lesson date to send (YYYY-MM-DD); blank = today's lesson, if it has not gone out yet"
+        required: false
+permissions:
+  actions: write
+  contents: read
+concurrency:   # one run at a time, so each run sees what the one before it sent
+  group: daily-lesson
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    environment: Telegram   # TG_TOKEN lives in this environment, limited to main
+    env:
+      CHANNEL: "@LiturgicalGreek"   # the channel the lesson is posted to
+      PARISH: ${{ secrets.PARISH }}   # the parish's time zone and times, kept out of the public files (see bot/parish.py)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decide whether to send
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          LESSON_DATE: ${{ inputs.date }}
+        run: |
+          # The channel gets one lesson a day, at channel_time in the parish settings or later, whatever started this run: GitHub's
+          # timer (it can be hours late, and has two lines), an outside timer, Run workflow or a re-run.
+          zone=$(PYTHONPATH=bot python3 -c "import parish; print(parish.P.timezone)")
+          at=$(PYTHONPATH=bot python3 -c "import datetime as dt, parish; print((dt.datetime.combine(dt.date.today(), parish.P.channel_time) - dt.timedelta(minutes=5)).strftime('%H:%M'))")   # a timed run earlier than this sends nothing
+          today=$(TZ=$zone date +%F)
+          now=$(TZ=$zone date +%H:%M)
+          go=today
+          if [ -n "$LESSON_DATE" ] && [ "$LESSON_DATE" != "$today" ]; then
+            go=date   # another day's lesson, typed by hand: sent as asked
+          elif [ -n "$LESSON_DATE" ]; then
+            echo "Today's date was typed by hand, so the lesson is sent whether or not it has already gone out."
+          elif [ "$EVENT" = schedule ] && [[ "$now" < "$at" ]]; then
+            go=no
+            echo "::notice::Too early in the day for today's lesson, so this timed run sends nothing."
+          else
+            midnight=$(date -u -d "@$(TZ=$zone date -d "$today 00:00" +%s)" +%Y-%m-%dT%H:%M:%SZ)
+            file=${GITHUB_WORKFLOW_REF%%@*}
+            ids=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/${file##*/}/runs" -f "created=>=$midnight" -F per_page=100 --jq '.workflow_runs[].id') || {
+              ids=""
+              echo "::warning::Today's runs could not be read, so this run cannot tell whether the lesson has already gone out. It sends."
+            }
+            sent=0
+            for id in $ids "$GITHUB_RUN_ID"; do   # this run too: an earlier attempt of it may have sent
+              n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?filter=all&per_page=100" --jq '[.jobs[].steps[]? | select(.name == "Send" and .conclusion == "success")] | length') || n=0
+              case "$n" in ''|*[!0-9]*) n=0 ;; esac
+              sent=$((sent + n))
+            done
+            if [ "$sent" != 0 ]; then
+              go=no
+              echo "::notice::Today's lesson has already gone out, so this run does not send it again. To send it again on purpose, use Run workflow and type today's date, $today."
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - name: Send   # the step above looks for this name in today's earlier runs; keep the two the same
+        if: steps.gate.outputs.go == 'today'
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+        run: |
+          printf '%s' "$TG_TOKEN" > token.txt
+          echo "$CHANNEL" > chat_id.txt
+          PYTHONPATH=bot python3 -c '
+          import datetime as dt, time, parish
+          from zoneinfo import ZoneInfo
+          z = ZoneInfo(parish.P.timezone); now = dt.datetime.now(z)
+          wait = (dt.datetime.combine(now.date(), parish.P.channel_time, z) - now).total_seconds()
+          if 0 < wait <= 900: time.sleep(wait)   # started a little early: post on the minute'
+          python3 bot/send_lesson.py --force
+      - name: Send the lesson for the date typed
+        if: steps.gate.outputs.go == 'date'
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          LESSON_DATE: ${{ inputs.date }}
+        run: |
+          printf '%s' "$TG_TOKEN" > token.txt
+          echo "$CHANNEL" > chat_id.txt
+          python3 bot/send_lesson.py "$LESSON_DATE" --force
+      - name: Keep the schedule from being auto-disabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily.yml/enable" || true

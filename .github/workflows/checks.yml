@@ -1,0 +1,33 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Calendar tests
+        run: |
+          node tests/test_churchcal.js
+          python tests/test_churchcal.py
+      - name: Lesson data, services and every lesson day
+        run: python tools/check_data.py
+      - name: Bot tests
+        if: hashFiles('tests/test_bot.py') != ''
+        run: |
+          pip install --quiet cryptography
+          python tests/test_bot.py
+      - name: Audio builder tests
+        run: python tests/test_build_audio.py
+      - name: No AI authors or credit lines in the pull request's commits
+        if: github.event_name == 'pull_request'
+        run: python tools/check_credits.py ${{ github.event.pull_request.base.sha }} ${{ github.event.pull_request.head.sha }}

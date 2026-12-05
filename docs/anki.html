@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashcards with Anki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf7;--surface:#f3efe8;--ink:#1d1b1a;--muted:#625c57;--line:#e3ddd5;--accent:#a3201b;
+--greek:"GFS Didot","Noto Serif",Georgia,serif;--serif:"Noto Serif",Georgia,serif;--ui:"Inter",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#211e1c;--ink:#ece7e1;--muted:#a69e96;--line:#33302c;--accent:#e0675c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+a{color:var(--accent);overflow-wrap:anywhere}
+.dg{font-family:var(--greek);font-size:clamp(2rem,6.5vw,3rem);line-height:1.12;margin:0}
+.dt{font-family:var(--ui);color:var(--muted);font-size:.92rem;margin:6px 0 0}
+.deco{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font-weight:600;font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 8px}
+.sub{font-family:var(--ui);color:var(--muted);margin:0 0 20px}
+ol{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+ol>li{counter-increment:s;background:var(--surface);border-radius:6px;padding:14px 16px 14px 54px;position:relative}
+ol>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--ui);font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+h2{font-family:var(--ui);font-size:1rem;font-weight:600;margin:2px 0 4px}
+li p{margin:0 0 6px}
+li p:last-child{margin-bottom:0}
+.k{font-family:var(--ui);font-size:.9rem;color:var(--muted)}
+.go{font-family:var(--ui);font-weight:600;text-decoration:none}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--ui);font-size:.85rem;color:var(--muted)}
+.btn{font-family:var(--ui);display:inline-block;text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer}
+@media print{
+  @page{size:letter;margin:.45in .55in}
+  :root{--bg:#fff;--surface:#f3efe8;--ink:#1d1b1a;--muted:#555;--accent:#a3201b;color-scheme:light}
+  body{font-size:9.6pt;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .deco{padding-bottom:6px;margin-bottom:8px}
+  .dg{font-size:22pt}.dt{font-size:8.5pt;margin-top:2px}
+  h1{font-size:16pt;margin:0 0 2px}
+  .sub{margin:0 0 8px;font-size:9pt}
+  ol{gap:5px}
+  ol>li{padding:7px 10px 7px 38px;break-inside:avoid}
+  ol>li::before{left:10px;top:8px;width:19px;height:19px;font-size:8pt}
+  h2{font-size:10.5pt;margin:0 0 1px}
+  li p{margin:0 0 2px}
+  .k{font-size:8.6pt}
+  a{text-decoration:none;color:var(--ink)}
+  .go{color:var(--accent)}
+  footer{margin-top:8px;padding-top:5px;font-size:8pt}
+  .noprint{display:none}
+}
+ul.dl{list-style:none;padding:0;margin:0;background:var(--surface);border-radius:6px;font-family:var(--ui)}
+ul.dl li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+ul.dl li:first-child{border-top:0}
+ul.dl a{text-decoration:none;font-weight:600}
+ul.dl span{color:var(--muted);font-size:.8rem}
+@media print{ul.dl li{padding:4px 10px}}
+</style></head><body><main>
+<div class="deco"><p class="dg" lang="grc">Ἄνω σχῶμεν τὰς καρδίας.</p><p class="dt">Ano skomen tas kardias. Let us lift up our hearts.</p></div>
+<h1>Flashcards with Anki</h1>
+<p class="sub">Optional. The study page already has flashcards that need no app and no account: open <b>Flashcards</b> in its menu. Anki is a free flashcard app for anyone who prefers it. The decks hold the same cards in the same sets.</p>
+
+<ol>
+<li><h2>Install Anki</h2>
+<p>On Android, install <b>AnkiDroid</b> from the Play Store. It is free. On Windows, install <b>Anki</b> from <a class="go" href="https://apps.ankiweb.net">apps.ankiweb.net</a>.</p>
+<p class="k">No account is needed. Open the app once so it can set itself up.</p></li>
+
+<li><h2>Download a deck</h2>
+<p>Pick a set from the list below. Each one matches a phase of the course. <b>All sets</b> holds every card in one file.</p>
+<p class="k">Each card has the Greek as printed in the parish book on the front. The back has the book's transliteration, the word-for-word gloss and the English.</p></li>
+
+<li><h2>Open it in Anki</h2>
+<p>On Android, tap the downloaded file and choose <b>AnkiDroid</b>. If that doesn't work, open AnkiDroid, tap <b>⋮</b> at the top right, then <b>Import</b>, and pick the file from Downloads. On Windows, double-click the file, or use <b>File → Import</b> in Anki.</p>
+<p class="k">The cards appear under <b>Liturgical Greek</b> in the deck list.</p></li>
+
+<li><h2>Study a few minutes a day</h2>
+<p>Tap the deck, read the Greek aloud, then show the answer. Tap <b>Again</b> if you missed it and <b>Good</b> if you knew it. Anki decides which cards come back and when.</p>
+<p class="k">Anki uses its own schedule, not the course's six boxes. Both work. Use one or the other for a set, not both.</p></li>
+
+<li><h2>When a deck changes, download it again</h2>
+<p>Import the new file the same way. Cards you already have are updated in place and keep their progress.</p></li>
+
+<li><h2>Optional: sync your phone and computer</h2>
+<p>A free AnkiWeb account at <a href="https://ankiweb.net">ankiweb.net</a> keeps AnkiDroid and Anki on Windows in step. Sign in from each app's sync button. Skip this if you study on one device.</p></li>
+</ol>
+
+<h2 style="margin-top:22px">Decks</h2>
+<ul class="dl">
+<li><a href="anki/Liturgical-Greek-1-Alphabet-and-sounds.apkg" download>Alphabet and sounds</a><span>Weeks 1–3 · 57 cards · 76 KB</span></li>
+<li><a href="anki/Liturgical-Greek-2-Peoples-responses.apkg" download>People’s responses</a><span>Weeks 4–7 · 76 cards · 96 KB</span></li>
+<li><a href="anki/Liturgical-Greek-3-Divine-Liturgy-Part-1.apkg" download>Divine Liturgy, Part 1</a><span>Weeks 8–10 · 77 cards · 108 KB</span></li>
+<li><a href="anki/Liturgical-Greek-4-Divine-Liturgy-Part-2.apkg" download>Divine Liturgy, Part 2</a><span>Weeks 11–14 · 101 cards · 160 KB</span></li>
+<li><a href="anki/Liturgical-Greek-5-Divine-Liturgy-Part-3.apkg" download>Divine Liturgy, Part 3</a><span>Weeks 15–17 · 108 cards · 128 KB</span></li>
+<li><a href="anki/Liturgical-Greek-6-Vespers-and-Orthros.apkg" download>Vespers and Orthros</a><span>Weeks 18–21 · 146 cards · 168 KB</span></li>
+<li><a href="anki/Liturgical-Greek-7-What-changes.apkg" download>What changes</a><span>Weeks 22–24 and feasts · 93 cards · 112 KB</span></li>
+<li><a href="anki/Liturgical-Greek-8-Sunday-and-feast-hymns.apkg" download>Sunday and feast hymns</a><span>After Week 24 · 183 cards · 176 KB</span></li>
+<li><a href="anki/Liturgical-Greek-All-sets.apkg" download>All sets</a><span>Every card · 805 cards · 684 KB</span></li>
+</ul>
+
+<footer><a href="how-to.html">How to use</a> · <a href="index.html">Printables</a> · <a href="study/#flashcards">Flashcards on the study page</a> <span class="noprint">· <button class="btn" onclick="print()">Print this page</button></span></footer>
+</main></body></html>

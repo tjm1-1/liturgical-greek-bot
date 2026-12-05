@@ -19,8 +19,8 @@ eq("the page plays some Greek", len(texts) > 1000, True)
 # The marks spoken() takes off or rewrites: breathings, koronis, iota subscript, and the three accents.
 MARKS = "̓̔̓ͅ᾽᾿῝́́͂"
 def letters(s):
-    """A text with those marks left out: what must never change, whatever the voice is given."""
-    return unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", s) if c not in MARKS))
+    """A text with those marks, and the book's footnote asterisk, left out: what must never change, whatever the voice is given."""
+    return unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", s.replace("*", "")) if c not in MARKS))
 def accents(s):
     return unicodedata.normalize("NFD", s).count("́")
 def syllables(word):

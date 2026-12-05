@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Recording check</title>
+<style>
+:root{--bg:#fbfaf7;--surface:#f3efe8;--ink:#1d1b1a;--muted:#625c57;--line:#e3ddd5;--accent:#a3201b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#211e1c;--ink:#ece7e1;--muted:#a69e96;--line:#33302c;--accent:#e0675c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.4}
+main{max-width:760px;margin:0 auto;padding:20px 12px 120px}
+h1{font-size:1.5rem;margin:0 0 6px}
+h2{font-size:1rem;margin:22px 0 8px;color:var(--muted)}
+p{margin:0 0 10px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--surface);border-radius:8px;padding:10px 12px;margin:0 0 8px}
+.n{font-weight:600;min-width:2ch;color:var(--accent)}
+.g{font-family:"GFS Didot","Noto Serif",Georgia,serif;font-size:1.35rem;flex:1 1 200px}
+.b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;min-height:48px;min-width:96px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button.on{background:var(--accent);color:var(--bg)}
+.none{display:inline-block;min-width:96px;text-align:center;color:var(--muted);font-size:.85rem}
+label{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 8px;font-weight:600;cursor:pointer}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
+#out{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px}
+#out div{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#list{flex:1 1 200px;font-weight:600}
+</style></head><body><main>
+<h1>Recording check</h1>
+<p>Play each clip. Tick Bad if a syllable is missing, a word is spelled out letter by letter (except lists of letters), or the stress is in the wrong place. Numbers like "2." and "(3)" are meant to be silent.</p>
+<h2>Letters with breathings, accents and iota subscripts</h2>
+<div class="row"><span class="n">1</span><span class="g" lang="el">Ἀμήν</span><span class="b"><button type="button" data-src="study/audio/560236cb2af8d8d5.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="1"> Bad</label></span></div>
+<div class="row"><span class="n">2</span><span class="g" lang="el">Ἀμήν.</span><span class="b"><button type="button" data-src="study/audio/847cbc944e3b0d7d.mp3">▶ Normal</button><button type="button" data-src="study/audio/847cbc944e3b0d7d-slow.mp3">▶ Slow</button><label><input type="checkbox" value="2"> Bad</label></span></div>
+<div class="row"><span class="n">3</span><span class="g" lang="el">φῶς</span><span class="b"><button type="button" data-src="study/audio/853efe9ef940fabc.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="3"> Bad</label></span></div>
+<div class="row"><span class="n">4</span><span class="g" lang="el">Φῶς ἱλαρόν</span><span class="b"><button type="button" data-src="study/audio/4a70c1493200a502.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="4"> Bad</label></span></div>
+<div class="row"><span class="n">5</span><span class="g" lang="el">ἐλέησον</span><span class="b"><button type="button" data-src="study/audio/4eadb40c4287cf45.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="5"> Bad</label></span></div>
+<div class="row"><span class="n">6</span><span class="g" lang="el">Κύριε, ἐλέησον.</span><span class="b"><button type="button" data-src="study/audio/1ca4fdbb49f8ab9d.mp3">▶ Normal</button><button type="button" data-src="study/audio/1ca4fdbb49f8ab9d-slow.mp3">▶ Slow</button><label><input type="checkbox" value="6"> Bad</label></span></div>
+<div class="row"><span class="n">7</span><span class="g" lang="el">Ὁ</span><span class="b"><button type="button" data-src="study/audio/fb8ef7000fa2f6c2.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="7"> Bad</label></span></div>
+<div class="row"><span class="n">8</span><span class="g" lang="el">οἱ</span><span class="b"><button type="button" data-src="study/audio/ee32a7f7fe6515f1.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="8"> Bad</label></span></div>
+<div class="row"><span class="n">9</span><span class="g" lang="el">ἵνα ἐν ὁμονοίᾳ ὁμολογήσωμεν.</span><span class="b"><button type="button" data-src="study/audio/b5d860dcdad2f67d.mp3">▶ Normal</button><button type="button" data-src="study/audio/b5d860dcdad2f67d-slow.mp3">▶ Slow</button><label><input type="checkbox" value="9"> Bad</label></span></div>
+<div class="row"><span class="n">10</span><span class="g" lang="el">Ἐὐῶᾷἁ</span><span class="b"><button type="button" data-src="study/audio/b48499882075d4f9.mp3">▶ Normal</button><button type="button" data-src="study/audio/b48499882075d4f9-slow.mp3">▶ Slow</button><label><input type="checkbox" value="10"> Bad</label></span></div>
+<h2>Numbers and one-syllable words</h2>
+<div class="row"><span class="n">11</span><span class="g" lang="el">2. Καὶ εἰς ἕνα Κύριον</span><span class="b"><button type="button" data-src="study/audio/4c7d29d4eb685374.mp3">▶ Normal</button><button type="button" data-src="study/audio/4c7d29d4eb685374-slow.mp3">▶ Slow</button><label><input type="checkbox" value="11"> Bad</label></span></div>
+<div class="row"><span class="n">12</span><span class="g" lang="el">Ἀλληλούϊα. (3)</span><span class="b"><button type="button" data-src="study/audio/f820eb31844576cd.mp3">▶ Normal</button><button type="button" data-src="study/audio/f820eb31844576cd-slow.mp3">▶ Slow</button><label><input type="checkbox" value="12"> Bad</label></span></div>
+<div class="row"><span class="n">13</span><span class="g" lang="el">ὅ</span><span class="b"><button type="button" data-src="study/audio/73635aa6480e0621.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="13"> Bad</label></span></div>
+<div class="row"><span class="n">14</span><span class="g" lang="el">εἶ</span><span class="b"><button type="button" data-src="study/audio/4d1c43afdd08ca54.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="14"> Bad</label></span></div>
+<div class="row"><span class="n">15</span><span class="g" lang="el">ἡ</span><span class="b"><button type="button" data-src="study/audio/cba1b3455dda7c16.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="15"> Bad</label></span></div>
+<div class="row"><span class="n">16</span><span class="g" lang="el">ὑπʼ</span><span class="b"><button type="button" data-src="study/audio/b0a1c043c8222db8.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="16"> Bad</label></span></div>
+<div class="row"><span class="n">17</span><span class="g" lang="el">διʼ</span><span class="b"><button type="button" data-src="study/audio/433a4900164bc923.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="17"> Bad</label></span></div>
+<div class="row"><span class="n">18</span><span class="g" lang="el">διʼ οὗ</span><span class="b"><button type="button" data-src="study/audio/b654333e6d603461.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="18"> Bad</label></span></div>
+<h2>Once silent</h2>
+<div class="row"><span class="n">19</span><span class="g" lang="el">Ἐπὶ σοὶ χαίρει</span><span class="b"><button type="button" data-src="study/audio/5d55a254b01656d4.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="19"> Bad</label></span></div>
+<div class="row"><span class="n">20</span><span class="g" lang="el">Ἐπὶ σοὶ χαίρει, Κεχαριτωμένη,</span><span class="b"><button type="button" data-src="study/audio/4d595e505976ac98.mp3">▶ Normal</button><button type="button" data-src="study/audio/4d595e505976ac98-slow.mp3">▶ Slow</button><label><input type="checkbox" value="20"> Bad</label></span></div>
+<h2>Longer than expected</h2>
+<div class="row"><span class="n">21</span><span class="g" lang="el">ἀεί</span><span class="b"><button type="button" data-src="study/audio/5a280ad049ef9240.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="21"> Bad</label></span></div>
+<div class="row"><span class="n">22</span><span class="g" lang="el">νῦν καὶ ἀεί,</span><span class="b"><button type="button" data-src="study/audio/e6284817d03fc266.mp3">▶ Normal</button><button type="button" data-src="study/audio/e6284817d03fc266-slow.mp3">▶ Slow</button><label><input type="checkbox" value="22"> Bad</label></span></div>
+<div class="row"><span class="n">23</span><span class="g" lang="el">ἡ προστατεύουσα ἀεί, Θεοτόκε,</span><span class="b"><button type="button" data-src="study/audio/55a86375cae8825c.mp3">▶ Normal</button><button type="button" data-src="study/audio/55a86375cae8825c-slow.mp3">▶ Slow</button><label><input type="checkbox" value="23"> Bad</label></span></div>
+<div class="row"><span class="n">24</span><span class="g" lang="el">εἴη</span><span class="b"><button type="button" data-src="study/audio/dddbae23d088fb56.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="24"> Bad</label></span></div>
+<div class="row"><span class="n">25</span><span class="g" lang="el">εἴη, μνησθείη</span><span class="b"><button type="button" data-src="study/audio/1e87dfc2bc6ac290.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="25"> Bad</label></span></div>
+<div class="row"><span class="n">26</span><span class="g" lang="el">Θεός. Ἰσχυρός</span><span class="b"><button type="button" data-src="study/audio/2e90dc4ee6c0d705.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="26"> Bad</label></span></div>
+<div class="row"><span class="n">27</span><span class="g" lang="el">Ἅγιος, Ἅγιος, Ἅγιος</span><span class="b"><button type="button" data-src="study/audio/55ca98a2e93e9a2e.mp3">▶ Normal</button><button type="button" data-src="study/audio/55ca98a2e93e9a2e-slow.mp3">▶ Slow</button><label><input type="checkbox" value="27"> Bad</label></span></div>
+<div class="row"><span class="n">28</span><span class="g" lang="el">αυ</span><span class="b"><button type="button" data-src="study/audio/8c2cafe5d4e12494.mp3">▶ Normal</button><button type="button" data-src="study/audio/8c2cafe5d4e12494-slow.mp3">▶ Slow</button><label><input type="checkbox" value="28"> Bad</label></span></div>
+<div class="row"><span class="n">29</span><span class="g" lang="el">Ε ε</span><span class="b"><button type="button" data-src="study/audio/4edb5c0f3750015d.mp3">▶ Normal</button><button type="button" data-src="study/audio/4edb5c0f3750015d-slow.mp3">▶ Slow</button><label><input type="checkbox" value="29"> Bad</label></span></div>
+<div class="row"><span class="n">30</span><span class="g" lang="el">ϊ ϋ</span><span class="b"><button type="button" data-src="study/audio/8309803a0d41f519.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="30"> Bad</label></span></div>
+<h2>Shorter than expected</h2>
+<div class="row"><span class="n">31</span><span class="g" lang="el">Κύριε</span><span class="b"><button type="button" data-src="study/audio/d4eaaa41869dc67f.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="31"> Bad</label></span></div>
+<div class="row"><span class="n">32</span><span class="g" lang="el">Κύριε,</span><span class="b"><button type="button" data-src="study/audio/2461aeaa6164b078.mp3">▶ Normal</button><button type="button" data-src="study/audio/2461aeaa6164b078-slow.mp3">▶ Slow</button><label><input type="checkbox" value="32"> Bad</label></span></div>
+<div class="row"><span class="n">33</span><span class="g" lang="el">τὰ ἅγια</span><span class="b"><button type="button" data-src="study/audio/13cc006629c3726b.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="33"> Bad</label></span></div>
+<div class="row"><span class="n">34</span><span class="g" lang="el">τὰ οὐράνια</span><span class="b"><button type="button" data-src="study/audio/0768e7324673fa9f.mp3">▶ Normal</button><span class="none">no slow</span><label><input type="checkbox" value="34"> Bad</label></span></div>
+<h2>Capital letters</h2>
+<div class="row"><span class="n">35</span><span class="g" lang="el">ΛΑΟΣ</span><span class="b"><button type="button" data-src="study/audio/f632cf11d3dd6911.mp3">▶ Normal</button><button type="button" data-src="study/audio/f632cf11d3dd6911-slow.mp3">▶ Slow</button><label><input type="checkbox" value="35"> Bad</label></span></div>
+<div class="row"><span class="n">36</span><span class="g" lang="el">ΟΛΟΙ</span><span class="b"><button type="button" data-src="study/audio/0964a13a0a91343e.mp3">▶ Normal</button><button type="button" data-src="study/audio/0964a13a0a91343e-slow.mp3">▶ Slow</button><label><input type="checkbox" value="36"> Bad</label></span></div>
+<div class="row"><span class="n">37</span><span class="g" lang="el">Η ΑΓΙΑ ΑΝΑΦΟΡΑ</span><span class="b"><button type="button" data-src="study/audio/4c612ffd0b606156.mp3">▶ Normal</button><button type="button" data-src="study/audio/4c612ffd0b606156-slow.mp3">▶ Slow</button><label><input type="checkbox" value="37"> Bad</label></span></div>
+<div class="row"><span class="n">38</span><span class="g" lang="el">ΤΟ ΣΥΜΒΟΛΟΝ ΤΗΣ ΠΙΣΤΕΩΣ</span><span class="b"><button type="button" data-src="study/audio/3d77d6ee1ad7bcae.mp3">▶ Normal</button><button type="button" data-src="study/audio/3d77d6ee1ad7bcae-slow.mp3">▶ Slow</button><label><input type="checkbox" value="38"> Bad</label></span></div>
+<h2>Headings with English words</h2>
+<div class="row"><span class="n">39</span><span class="g" lang="el">double letters</span><span class="b"><button type="button" data-src="study/audio/43a50f4a3371b282.mp3">▶ Normal</button><button type="button" data-src="study/audio/43a50f4a3371b282-slow.mp3">▶ Slow</button><label><input type="checkbox" value="39"> Bad</label></span></div>
+<div class="row"><span class="n">40</span><span class="g" lang="el">σ before β γ δ μ ν ρ</span><span class="b"><button type="button" data-src="study/audio/fc08d8d8f0a20262.mp3">▶ Normal</button><button type="button" data-src="study/audio/fc08d8d8f0a20262-slow.mp3">▶ Slow</button><label><input type="checkbox" value="40"> Bad</label></span></div>
+</main>
+<div id="out"><div><span id="list">Bad rows: none</span><button type="button" id="copy">Copy</button></div></div>
+<script>
+var a=new Audio(),cur=null;
+a.addEventListener('ended',function(){if(cur)cur.classList.remove('on');cur=null});
+document.querySelectorAll('button[data-src]').forEach(function(b){b.addEventListener('click',function(){
+ if(cur)cur.classList.remove('on');a.pause();a.src=b.dataset.src;a.currentTime=0;a.play();cur=b;b.classList.add('on');});});
+function bad(){return Array.prototype.map.call(document.querySelectorAll('input:checked'),function(c){return c.value}).join(', ')}
+document.querySelectorAll('input[type=checkbox]').forEach(function(c){c.addEventListener('change',function(){var s=bad();document.getElementById('list').textContent='Bad rows: '+(s||'none')})});
+document.getElementById('copy').addEventListener('click',function(){var s='Bad rows: '+(bad()||'none');
+ if(navigator.clipboard)navigator.clipboard.writeText(s).then(function(){document.getElementById('copy').textContent='Copied'});});
+</script>
+</body></html>

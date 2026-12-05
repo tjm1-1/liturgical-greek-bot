@@ -1,7 +1,7 @@
 name: Bot (personal lessons and reminders)
 on:
   schedule:
-    - cron: "2-59/5 * * * *"   # every 5 minutes, off the top of the hour; each run also waits for sends due in the next 8
+    - cron: "2-59/5 * * * *"   # GitHub's timer; it often starts late or not at all, so each run also starts the next (last step)
   workflow_dispatch:
 permissions:
   actions: write
@@ -13,7 +13,7 @@ jobs:
   run:
     runs-on: ubuntu-latest
     environment: Telegram   # TG_TOKEN lives in this environment, limited to main
-    timeout-minutes: 30
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,13 +22,36 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet cryptography
+      - name: Start the channel's daily lesson at its time, if it falls in this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The daily lesson's own workflow decides whether to post, and posts once a day at most.
+          read late wait < <(python3 -c '
+          import datetime as dt, parish
+          from zoneinfo import ZoneInfo
+          z = ZoneInfo(parish.P.timezone); now = dt.datetime.now(z)
+          at = dt.datetime.combine(now.date(), parish.P.lesson_time, z)
+          late = now >= at
+          if late: at += dt.timedelta(days=1)
+          print(int(late), int((at - now).total_seconds()))')
+          kick() { gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/dispatches" -f ref=main || true; }
+          if [ "$late" = 1 ]; then kick; fi   # catches up a lesson missed earlier today; sends nothing if it went out
+          if [ "$wait" -lt 19800 ]; then (sleep "$wait"; kick) > /dev/null 2>&1 & fi
       - name: Read taps, send lessons and reminders
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           STATE_KEY: ${{ secrets.STATE_KEY }}   # encrypts the subscriber list, so the token can be changed
-          LIVE_URL: ${{ secrets.LIVE_URL }}   # a secret, so the link stays out of the public run logs
+          LIVE_URL: ${{ secrets.LIVE_URL }}     # a secret, so the link stays out of the public run logs
+          RUN_MINUTES: "330"                    # listen for taps for 5.5 hours, then hand over to the next run
         run: python bot.py
+      - name: Start the next run
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}   # cancel a run to stop the chain; GitHub's timer starts it again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/bot.yml/dispatches" -f ref=main
       - name: Keep the schedule from being auto-disabled
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/bot.yml/enable" || true

@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Each week after Week 24 follows what is sung that Sunday**, as the Chant Stand prints the Sunday Liturgies of 2026: a great feast's apolytikion while its afterfeast lasts (the Sundays after Theophany, Presentation, Transfiguration, Dormition, the Cross, the Entry and Nativity), not for a feast earlier in the week that is over by Sunday (the New Year, Nativity of the Theotokos, the Circumcision, Annunciation, Holy Apostles). The Sunday of the Holy Cross in Great Lent sings the Cross's apolytikion. A test checks every Sunday of 2026 against the Chant Stand.
 - **Thomas Sunday** (the Sunday after Pascha) teaches its own apolytikion, "The tomb being sealed", instead of the First Tone resurrection apolytikion, as the Chant Stand prints for that Sunday. New page `sunday-thomas` in `data.json`, from the [Chant Stand, Divine Liturgy of April 19, 2026](https://dcs.goarch.org/goa_2026/dcs/h/s/2026/04/19/li/gr-en/index.html). Anki decks 8 and All sets rebuilt.
 - The bot reads the livestream link from the `LIVE_URL` secret instead of a repository variable, so the link stays out of the public run logs.
 - The tracing page checks the jsPDF file it loads from the CDN against a fixed checksum (`integrity`), so a changed file is not run (#36, from t2operator's #73).

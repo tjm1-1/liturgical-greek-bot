@@ -28,7 +28,14 @@ NOT_FEASTS = {"lent"}
 # Sundays of the movable cycle with an apolytikion of their own in place of the resurrection apolytikion of
 # the tone, by days from Pascha: the page of data.json that holds it. Thomas Sunday sings its own apolytikion
 # (Chant Stand, Divine Liturgy of April 19, 2026), not the First Tone's resurrection apolytikion.
-SUNDAY_PAGES = {7: "sunday-thomas"}
+SUNDAY_PAGES = {7: "sunday-thomas", -28: "feast-cross"}  # -28: the Sunday of the Holy Cross in Great Lent
+# How many days after a great feast its apolytikion is still sung at a Sunday Liturgy: up to the leave-taking
+# of the feast, as the Chant Stand prints the Sundays of 2026 (for example the Sunday after Transfiguration
+# and the two after Dormition sing the feast's apolytikion; the Sunday after the New Year does not). A feast
+# that is not listed is sung only on a Sunday that falls on its day.
+AFTERFEAST = {"nativity": 6, "theophany": 8, "presentation": 7, "annunciation": 1, "transfiguration": 7,
+              "dormition": 8, "beheading": 1, "nativity-theotokos": 4, "cross": 7, "entry": 4,
+              "ascension": 8, "pentecost": 6}
 # One day's services on the Digital Chant Stand, with the date as YYYYMMDD. December 6, 2026 is
 # https://dcs.goarch.org/goa/dcs/indexes/20261206.html. The address opened on December 4, 2026 for
 # December 6, 13 and 25, 2026 and for January 3, May 2 and June 20, 2027. The Chant Stand keeps a day from
@@ -89,15 +96,18 @@ def hymn_of_week(sunday):
     """The text of the week that ends on this Sunday, for the weeks after the lessons: a list of Greek
     texts from data.json, empty if the week has no new text.
 
-    A Sunday with an apolytikion of its own (SUNDAY_PAGES) comes first. Then a great feast from the Monday to the Sunday: its apolytikion, and the earlier feast if
-    there are two. Otherwise it is the resurrection apolytikion of the Sunday's tone, page tone-<n>. A
-    feast or tone whose page data.json does not have is passed over, and so is a Sunday without a tone."""
+    This follows what the Chant Stand prints for the Sunday's Divine Liturgy. A Sunday with an apolytikion of
+    its own (SUNDAY_PAGES) comes first. Then a great feast on the Sunday, or on a day before it whose
+    afterfeast still covers the Sunday (AFTERFEAST): its apolytikion, the nearest feast if there are two.
+    Otherwise it is the resurrection apolytikion of the Sunday's tone, page tone-<n>. A feast or tone whose
+    page data.json does not have is passed over, and so is a Sunday without a tone."""
     own = hymn(SUNDAY_PAGES.get(churchcal.day(sunday)["paschaOffset"], ""))
     if own:
         return own
-    for back in range(6, -1, -1):
+    for back in range(max(AFTERFEAST.values()) + 1):
         key = churchcal.day(sunday - datetime.timedelta(days=back))["feastKey"]
-        found = key and key not in NOT_FEASTS and hymn(*FEAST_PAGES.get(key, (f"feast-{key}", None)))
+        found = (key and key not in NOT_FEASTS and back <= AFTERFEAST.get(key, 0)
+                 and hymn(*FEAST_PAGES.get(key, (f"feast-{key}", None))))
         if found:
             return found
     tone = churchcal.day(sunday)["tone"]

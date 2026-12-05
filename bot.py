@@ -30,7 +30,7 @@ import send_lesson
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TZ = ZoneInfo(parish.P.timezone)        # the times, and the wording built from them, come from parish.json
-LIVE = os.environ.get("LIVE_URL", "")  # livestream link, from the LIVE_URL repository variable
+LIVE = os.environ.get("LIVE_URL", "")  # livestream link, from the LIVE_URL secret
 LESSON_AT = parish.P.lesson_time
 LEAD = dt.timedelta(minutes=15)       # reminder goes out this long before
 LATE = dt.timedelta(minutes=30)       # still send this long after start

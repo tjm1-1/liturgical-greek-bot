@@ -26,7 +26,7 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           STATE_KEY: ${{ secrets.STATE_KEY }}   # encrypts the subscriber list, so the token can be changed
-          LIVE_URL: ${{ vars.LIVE_URL }}
+          LIVE_URL: ${{ secrets.LIVE_URL }}   # a secret, so the link stays out of the public run logs
         run: python bot.py
       - name: Keep the schedule from being auto-disabled
         env:

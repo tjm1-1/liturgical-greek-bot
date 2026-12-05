@@ -24,3 +24,5 @@ jobs:
         run: |
           pip install --quiet cryptography
           python test_bot.py
+      - name: Audio builder tests
+        run: python test_build_audio.py

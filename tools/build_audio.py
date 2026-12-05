@@ -6,7 +6,8 @@ Greek words and phrases inside notes, tables and lists get <id>.mp3 only.
 (UTF-8), so the study page finds a file from the text alone. index.json lists
 id -> [text, 1 if slow].
 
-Only texts without files are recorded. The text is sent exactly as stored.
+Only texts without files are recorded. The voice is given the text in modern
+spelling (see spoken()); the stored text and the file names never change.
 
   python tools/build_audio.py --list      # count what's missing; no key needed
   AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=westus2 python tools/build_audio.py
@@ -110,8 +111,61 @@ def spoken(text):
     return unicodedata.normalize("NFC", d)
 
 
-def ssml(text, rate=None):
-    body = escape(spoken(text))
+WORD = re.compile(f"[{G}]+")
+VOWEL_GROUP = re.compile("\u03b1\u03b9|\u03b5\u03b9|\u03bf\u03b9|\u03c5\u03b9|\u03bf\u03c5|\u03b1\u03c5|\u03b5\u03c5|\u03b7\u03c5|[\u03b1\u03b5\u03b7\u03b9\u03bf\u03c5\u03c9]")
+# Words of one syllable that modern Greek still writes with an accent: "or", and the question words "where" and "how".
+KEEPS_ACCENT = {unicodedata.normalize("NFC", w) for w in ("\u03ae", "\u03c0\u03bf\u03cd", "\u03c0\u03ce\u03c2")}
+TRIES = 2  # how often the usual spelling is asked for before another one is tried
+
+
+def modern(say):
+    """A spelling from spoken() with the accent taken off words of one syllable, the way modern Greek
+    writes them and the way the voice has learnt them. Words of two or more syllables are not touched."""
+
+    def letters(s):  # the letters of a word, without the punctuation that can sit inside the Greek block
+        return "".join(c for c in s.lower() if unicodedata.category(c)[0] == "L")
+
+    def word(m):
+        w = m.group()
+        d = unicodedata.normalize("NFD", w)
+        if "\u0301" not in d or "\u0308" in d:  # no accent to take off; a diaeresis means two syllables
+            return w
+        if letters(unicodedata.normalize("NFC", w)) in KEEPS_ACCENT or len(VOWEL_GROUP.findall(letters(d))) != 1:
+            return w
+        return unicodedata.normalize("NFC", d.replace("\u0301", ""))
+
+    return WORD.sub(word, say)
+
+
+def spellings(text):
+    """What the voice is given for a text, in the order tried. The first is spoken(text), and nearly every
+    text is recorded from it. The others are only for a text the voice answers with no sound: the same with
+    one-syllable words unaccented, then each of the two closed with a full stop."""
+    first = spoken(text)
+    forms = [first, modern(first)]
+    forms += [f + "." for f in forms if f[-1:].isalpha()]
+    return list(dict.fromkeys(forms))
+
+
+def record(text, rate, ask):
+    """(audio, the spelling that gave it, how many times the voice was asked) for one recording.
+
+    The voice now and then answers a text it can read with no audio at all (#79). So the usual spelling is
+    asked for TRIES times, and then the other spellings once each. With no sound from any of them the audio
+    is empty and the spelling is None. ask(spelling, rate) calls the voice."""
+    asked = 0
+    for n, say in enumerate(spellings(text)):
+        for _ in range(TRIES if n == 0 else 1):
+            asked += 1
+            data = ask(say, rate)
+            if data:
+                return data, say, asked
+    return b"", None, asked
+
+
+def ssml(say, rate=None):
+    """The request for one spelling, exactly as spellings() gives it."""
+    body = escape(say)
     if rate:
         body = f"<prosody rate='{rate}'>{body}</prosody>"
     return (
@@ -120,10 +174,10 @@ def ssml(text, rate=None):
     )
 
 
-def synth(key, region, text, rate):
+def synth(key, region, say, rate):
     req = urllib.request.Request(
         f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
-        data=ssml(text, rate).encode("utf-8"),
+        data=ssml(say, rate).encode("utf-8"),
         method="POST",
         headers={
             "Ocp-Apim-Subscription-Key": key,
@@ -136,7 +190,7 @@ def synth(key, region, text, rate):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read()
-            return data  # empty for marks with no sound (a lone breathing or accent)
+            return data  # empty when the voice has no sound for this spelling; record() then tries again
         except urllib.error.HTTPError as e:
             if e.code in (429, 500, 502, 503, 504) and attempt < 5:
                 wait = int(e.headers.get("Retry-After") or 0) or 15 * (attempt + 1)
@@ -221,28 +275,40 @@ def main():
         sys.exit("AZURE_SPEECH_KEY and AZURE_SPEECH_REGION must be set.")
     OUT.mkdir(parents=True, exist_ok=True)
 
-    failed, silent = 0, 0
+    def ask(say, rate):
+        data = synth(key, region, say, rate)
+        time.sleep(GAP)
+        return data
+
+    failed, silent, helped = 0, 0, 0
     for n, (t, slow) in enumerate(todo, 1):
         i = line_id(t)
+        notes = []
         try:
             for name, rate in ((f"{i}.mp3", None), (f"{i}-slow.mp3", SLOW))[: 2 if slow else 1]:
-                data = synth(key, region, t, rate)
-                time.sleep(GAP)
+                data, say, asked = record(t, rate, ask)
                 if not data:
                     raise LookupError
+                if say != spoken(t):
+                    notes.append(f"no sound as usually spelled; {name} is recorded from: {say}")
+                elif asked > 1:
+                    notes.append(f"no sound at first; {name} came on try {asked}")
                 (OUT / name).write_bytes(data)
             FRESH.add(i)
-            print(f"[{n}/{len(todo)}] {i} {t}")
+            helped += bool(notes)
+            print(f"[{n}/{len(todo)}] {i} {t}" + "".join(f" ({x})" for x in notes))
         except LookupError:
             silent += 1
-            print(f"[{n}/{len(todo)}] {i} no sound for this text; the page uses the device voice: {t}")
+            plays = "the page keeps playing the recording it already has" if files(i, False) else "the page uses the device voice"
+            print(f"[{n}/{len(todo)}] {i} no sound for this text in any spelling tried ({' | '.join(spellings(t))}); {plays}: {t}")
         except RuntimeError as e:
             failed += 1
             print(f"[{n}/{len(todo)}] {i} FAILED ({e}): {t}")
         if n % 50 == 0:
             write_index(ids.values())
     idx = write_index(ids.values())
-    print(f"{len(idx)} texts have audio. {silent} have no sound. {failed} failed.")
+    print(f"{len(idx)} texts have audio. {silent} have no sound. {failed} failed."
+          + (f" {helped} needed a second try or another spelling." if helped else ""))
     if failed:
         sys.exit(1)
 

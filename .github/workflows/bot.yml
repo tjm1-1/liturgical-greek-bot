@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet cryptography
-      - name: Start the channel's daily lesson at its time, if it falls in this run
+      - name: Start the channel's daily lesson just before its time, if that falls in this run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -31,7 +31,7 @@ jobs:
           import datetime as dt, parish
           from zoneinfo import ZoneInfo
           z = ZoneInfo(parish.P.timezone); now = dt.datetime.now(z)
-          at = dt.datetime.combine(now.date(), parish.P.lesson_time, z)
+          at = dt.datetime.combine(now.date(), parish.P.channel_time, z) - dt.timedelta(minutes=2)   # the daily run waits for the minute itself
           late = now >= at
           if late: at += dt.timedelta(days=1)
           print(int(late), int((at - now).total_seconds()))')

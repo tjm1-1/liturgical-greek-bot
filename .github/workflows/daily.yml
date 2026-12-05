@@ -1,8 +1,8 @@
 name: Daily Greek lesson
 on:
   schedule:
-    - cron: "56 15 * * *"   # 8:56 AM Pacific during daylight time (PDT, UTC-7)
-    - cron: "56 16 * * *"   # 8:56 AM Pacific during standard time (PST, UTC-8)
+    - cron: "58 15 * * *"   # 8:58 AM Pacific during daylight time (PDT, UTC-7); the post waits for 9:00
+    - cron: "58 16 * * *"   # 8:58 AM Pacific during standard time (PST, UTC-8)
   workflow_dispatch:
     inputs:
       date:
@@ -29,10 +29,10 @@ jobs:
           EVENT: ${{ github.event_name }}
           LESSON_DATE: ${{ inputs.date }}
         run: |
-          # The channel gets one lesson a day, at 8:56 AM or later, whatever started this run: GitHub's
+          # The channel gets one lesson a day, at 9:00 AM (channel_time in parish.json) or later, whatever started this run: GitHub's
           # timer (it can be hours late, and has two lines), an outside timer, Run workflow or a re-run.
-          zone=America/Los_Angeles
-          at=08:56   # the time the two cron lines above stand for
+          zone=$(python3 -c "import parish; print(parish.P.timezone)")
+          at=$(python3 -c "import datetime as dt, parish; print((dt.datetime.combine(dt.date.today(), parish.P.channel_time) - dt.timedelta(minutes=5)).strftime('%H:%M'))")   # a timed run earlier than this sends nothing
           today=$(TZ=$zone date +%F)
           now=$(TZ=$zone date +%H:%M)
           go=today
@@ -42,7 +42,7 @@ jobs:
             echo "Today's date was typed by hand, so the lesson is sent whether or not it has already gone out."
           elif [ "$EVENT" = schedule ] && [[ "$now" < "$at" ]]; then
             go=no
-            echo "::notice::It is $(TZ=$zone date +'%-I:%M %p') in the parish and the lesson goes out at $(date -d "$at" +'%-I:%M %p'), so this timed run sends nothing."
+            echo "::notice::It is $(TZ=$zone date +'%-I:%M %p') in the parish, too early for today's lesson, so this timed run sends nothing."
           else
             midnight=$(date -u -d "@$(TZ=$zone date -d "$today 00:00" +%s)" +%Y-%m-%dT%H:%M:%SZ)
             file=${GITHUB_WORKFLOW_REF%%@*}
@@ -69,6 +69,12 @@ jobs:
         run: |
           printf '%s' "$TG_TOKEN" > token.txt
           echo "$CHANNEL" > chat_id.txt
+          python3 -c '
+          import datetime as dt, time, parish
+          from zoneinfo import ZoneInfo
+          z = ZoneInfo(parish.P.timezone); now = dt.datetime.now(z)
+          wait = (dt.datetime.combine(now.date(), parish.P.channel_time, z) - now).total_seconds()
+          if 0 < wait <= 900: time.sleep(wait)   # started a little early: post on the minute'
           python3 send_lesson.py --force
       - name: Send the lesson for the date typed
         if: steps.gate.outputs.go == 'date'

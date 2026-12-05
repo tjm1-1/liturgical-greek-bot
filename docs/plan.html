@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work plan · Liturgical Greek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf7;--surface:#f3efe8;--ink:#1d1b1a;--muted:#625c57;--line:#e3ddd5;--accent:#a3201b;
+--greek:"GFS Didot","Noto Serif",Georgia,serif;--serif:"Noto Serif",Georgia,serif;--ui:"Inter",system-ui,sans-serif;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#211e1c;--ink:#ece7e1;--muted:#a69e96;--line:#33302c;--accent:#e0675c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+a{color:var(--accent);overflow-wrap:anywhere}
+.dg{font-family:var(--greek);font-size:clamp(2rem,6.5vw,3rem);line-height:1.12;margin:0}
+.dt{font-family:var(--ui);color:var(--muted);font-size:.92rem;margin:6px 0 0}
+.deco{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+h1{font-weight:600;font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 8px}
+.sub{font-family:var(--ui);color:var(--muted);margin:0 0 20px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+ol.steps>li{counter-increment:s;background:var(--surface);border-radius:6px;padding:14px 16px 14px 54px;position:relative;min-width:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--ui);font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+h2{font-family:var(--ui);font-size:1rem;font-weight:600;margin:2px 0 6px}
+h3{font-family:var(--ui);font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:14px 0 6px}
+li p{margin:0 0 8px}
+li p:last-child{margin-bottom:0}
+.k{font-family:var(--ui);font-size:.9rem;color:var(--muted)}
+.go{font-family:var(--ui);font-weight:600;text-decoration:none}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:.84rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 8px;overflow-x:auto;line-height:1.45}
+pre code{border:0;padding:0;background:none}
+.sub-list{margin:0 0 8px;padding-left:20px}
+.sub-list li{margin:0 0 4px}
+dl{margin:0 0 8px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:6px 14px}
+dt{font-family:var(--mono);font-size:.84rem;padding-top:2px;overflow-wrap:anywhere}
+dd{margin:0}
+@media (max-width:560px){dl{grid-template-columns:1fr;gap:0}dd{margin:0 0 8px}}
+.rule{background:var(--bg);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:10px 14px;margin:0 0 8px}
+.rule p,.rule ul{margin:0 0 6px}
+.rule ul{padding-left:20px}
+.rule>*:last-child{margin-bottom:0}
+.warn{font-family:var(--ui);font-size:.9rem;border:1px solid var(--accent);border-radius:6px;padding:8px 12px;margin:0 0 8px}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-family:var(--ui);font-size:.85rem;color:var(--muted)}
+.btn{font-family:var(--ui);display:inline-block;text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer}
+@media print{
+  @page{size:letter;margin:.5in .6in}
+  :root{--bg:#fff;--surface:#f3efe8;--ink:#1d1b1a;--muted:#555;--accent:#a3201b;color-scheme:light}
+  body{font-size:9.8pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{max-width:none;padding:0}
+  .dg{font-size:22pt}
+  ol.steps>li{padding:8px 10px 8px 38px;break-inside:avoid}
+  ol.steps>li::before{left:10px;top:9px;width:19px;height:19px;font-size:8pt}
+  pre{white-space:pre-wrap}
+  a{text-decoration:none;color:var(--ink)}
+  .noprint{display:none}
+}
+</style><body><main>
+<h1>Work plan</h1>
+<p class="sub">Done: the 24-week course, the study page, the workbook, flashcards, recordings and the Telegram lessons.</p>
+<ol class="steps">
+<li><h2>Goal</h2><ul class="sub-list">
+<li>Follow the Sunday Liturgy in Greek.</li>
+<li>Use every text exactly as printed in its source.</li>
+</ul></li>
+<li><h2>Working on now</h2><ul class="sub-list">
+<li>The course after Week 24, Sunday by Sunday (<a href="https://github.com/tjm1-1/liturgical-greek-bot/issues/82">#82</a>).</li>
+<li>Checking the remaining texts once more book pages are photographed (<a href="https://github.com/tjm1-1/liturgical-greek-bot/issues/95">#95</a>).</li>
+<li>A final refresh of the flashcards, workbook and last recordings.</li>
+</ul></li>
+<li><h2>Later</h2><ul class="sub-list">
+<li>A new lesson card design (<a href="https://github.com/tjm1-1/liturgical-greek-bot/issues/65">#65</a>).</li>
+<li>Tidying up the project files (<a href="https://github.com/tjm1-1/liturgical-greek-bot/issues/43">#43</a>).</li>
+<li>More hymns after the first year.</li>
+</ul></li>
+<li><h2>How you can help</h2><ul class="sub-list">
+<li>Listen to the recordings and flag any that sound wrong (<a href="https://github.com/tjm1-1/liturgical-greek-bot/issues/64">#64</a>).</li>
+<li>Try the study page and Telegram lessons on your phone.</li>
+<li>Check the word-by-word meanings and the spelling in English letters.</li>
+<li>Report any text that differs from its source in <a href="https://github.com/tjm1-1/liturgical-greek-bot/issues">Issues</a>.</li>
+</ul></li>
+</ol>
+<footer><a href="contribute.html">Work on Liturgical Greek</a> · <a href="how-to.html">How to use</a> · <a href="https://github.com/tjm1-1/liturgical-greek-bot">Source on GitHub</a></footer>
+</main></body></html>

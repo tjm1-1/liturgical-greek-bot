@@ -359,6 +359,22 @@ h1 .gi .ge{font-size:.5em}
 .row{position:relative;padding-right:60px}
 .says{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .row>.says{position:absolute;right:12px;top:10px;flex-direction:column;gap:5px}
+.row>.say{position:absolute;right:12px;top:10px}
+.row>.say::after{content:'';position:absolute;inset:-7px;border-radius:50%}
+.text.slow .row>.say{border-style:dashed}
+.row.now{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.cardsay{display:inline-flex;gap:8px;align-items:center;margin-left:auto}
+.playall,.slowsw{font-family:var(--ui);font-size:.78rem;font-weight:600;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.playall::after,.slowsw::after{content:'';position:absolute;inset:-6px -4px}
+.playall svg{width:15px;height:15px;color:var(--accent)}
+.playall.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.playall.on svg{color:var(--on-accent)}
+.slowsw i{width:26px;height:16px;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.slowsw i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.slowsw[aria-checked=true]{border-color:var(--accent);color:var(--accent)}
+.slowsw[aria-checked=true] i{background:var(--accent)}
+.slowsw[aria-checked=true] i::after{transform:translateX(10px)}
+@media (prefers-reduced-motion:reduce){.slowsw i,.slowsw i::after{transition:none}}
 .say.slow{width:auto;height:24px;min-width:42px;border-radius:999px;padding:0 8px;font-family:var(--ui);font-size:.68rem;font-weight:600;letter-spacing:.04em}
 td .says{margin-left:8px}
 td .says .say:not(.slow){width:30px;height:30px}
@@ -752,7 +768,7 @@ const SAY=(function(){
   const ok=typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
   const ICON='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 7a4 4 0 0 1 0 6M15.2 4.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const BASE=/github\.io$/.test(location.hostname)?'audio/':'https://tjm1-1.github.io/liturgical-greek-bot/study/audio/';
-  let idxP=null, voice=null, loaded=false, cur=null, aud=null;
+  let idxP=null, voice=null, loaded=false, cur=null, aud=null, fin=null, seq=0, seqSec=null;
   const ids=new Map();
   function loadIdx(){ if(!idxP) idxP=fetch(BASE+'index.json').then(r=>r.ok?r.json():null).catch(()=>null); return idxP; }
   async function idOf(t){ if(ids.has(t)) return ids.get(t);
@@ -761,11 +777,16 @@ const SAY=(function(){
   function pick(){ if(!ok) return; const v=speechSynthesis.getVoices(); if(v.length) loaded=true;
     voice=v.find(x=>/^el([-_]|$)/i.test(x.lang)&&x.localService)||v.find(x=>/^el([-_]|$)/i.test(x.lang))||null; }
   if(ok){ pick(); if(speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged',pick); }
-  function note(html){ let n=document.getElementById('sayNote'); if(!n){ n=document.createElement('div'); n.id='sayNote'; n.className='say-note'; n.setAttribute('role','status'); document.body.appendChild(n); }
+  function note(html){ endSeq(); let n=document.getElementById('sayNote'); if(!n){ n=document.createElement('div'); n.id='sayNote'; n.className='say-note'; n.setAttribute('role','status'); document.body.appendChild(n); }
     n.innerHTML=html+'<button type="button" aria-label="Close">×</button>'; n.querySelector('button').onclick=()=>n.remove(); }
-  function done(btn){ if(btn) btn.classList.remove('on'); if(cur===btn) cur=null; }
+  function settle(){ const f=fin; fin=null; if(f) f(); }
+  function done(btn){ if(btn) btn.classList.remove('on'); if(cur===btn){ cur=null; settle(); } }
+  // Play all: the card's lines in order, the line being spoken marked.
+  function endSeq(){ seq++; if(!seqSec) return; const s=seqSec; seqSec=null;
+    s.querySelectorAll('.row.now').forEach(r=>r.classList.remove('now'));
+    const p=s.querySelector('.playall'); if(p){ p.classList.remove('on'); p.setAttribute('aria-pressed','false'); p.querySelector('span').textContent='Play all'; } }
   function stop(){ if(aud){ aud.onended=aud.onerror=null; aud.pause(); aud=null; } if(ok) speechSynthesis.cancel();
-    document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on')); cur=null; }
+    document.querySelectorAll('.say.on').forEach(b=>b.classList.remove('on')); cur=null; settle(); }
   function tts(text,btn,slow){
     if(!ok){ done(btn); note('This has no recording yet, and this browser can’t read aloud. Open the page in Chrome on Android or Edge on Windows.'); return; }
     pick();
@@ -774,24 +795,48 @@ const SAY=(function(){
     u.onend=u.onerror=()=>done(btn);
     speechSynthesis.speak(u);
   }
-  async function speak(text,btn,slow){
+  async function speak(text,btn,slow,keep){
+    if(!keep) endSeq();
     if(btn&&cur===btn){ stop(); return; }
     stop(); cur=btn; if(btn) btn.classList.add('on');
+    const end=new Promise(r=>{fin=r;});
     let id=null; try{ id=await idOf(text); }catch(e){}
     const d=await loadIdx(); if(cur!==btn) return;
-    if(!id||!d||!d[id]||(slow&&!d[id][1])){ tts(text,btn,slow); return; }
+    if(!id||!d||!d[id]||(slow&&!d[id][1])){ tts(text,btn,slow); return end; }
     const a=new Audio(BASE+id+(slow?'-slow':'')+'.mp3'); aud=a;
     a.onended=()=>{ if(aud===a) aud=null; done(btn); };
     a.onerror=()=>{ if(aud!==a) return; aud=null; tts(text,btn,slow); };
     a.play().catch(()=>{ if(aud!==a) return; aud=null; tts(text,btn,slow); });
+    return end;
   }
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function playAll(sec){
+    if(seqSec===sec){ endSeq(); stop(); return; }
+    endSeq(); stop(); const my=++seq; seqSec=sec;
+    const p=sec.querySelector('.playall'); p.classList.add('on'); p.setAttribute('aria-pressed','true'); p.querySelector('span').textContent='Stop';
+    const smooth=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    for(const r of sec.querySelectorAll('.row')){ const b=r.querySelector('.say'); if(!b) continue;
+      if(seq!==my) return;
+      sec.querySelectorAll('.row.now').forEach(x=>x.classList.remove('now')); r.classList.add('now');
+      const rc=r.getBoundingClientRect(); if(rc.top<70||rc.bottom>innerHeight-10) r.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});
+      await speak(b.getAttribute('data-say'),b,sec.classList.contains('slow'),true);
+      if(seq!==my) return; await wait(450); }
+    if(seq===my) endSeq();
+  }
+  // A lesson card's sound controls: Play all, and a Slow switch that sets the speed of every line button on the card.
+  function cardCtl(){ return '<span class="cardsay"><button type="button" class="playall" aria-pressed="false">'+ICON+'<span>Play all</span></button>'
+    +'<button type="button" class="slowsw" role="switch" aria-checked="false"><i aria-hidden="true"></i>Slow</button></span>'; }
   function btn(text,label,cls){ return '<button type="button" class="say'+(cls?' '+cls:'')+'" data-say="'+esc(text)+'" aria-label="'+esc(label||'Hear it read aloud')+'">'+ICON+'</button>'; }
   function slowBtn(text){ return '<button type="button" class="say slow" data-say="'+esc(text)+'" data-slow="1" aria-label="Hear it slowly">Slow</button>'; }
   function pair(text,label){ return '<span class="says">'+btn(text,label)+slowBtn(text)+'</span>'; }
-  document.addEventListener('click',e=>{ const b=e.target.closest('.say'); if(!b) return;
-    e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b,b.hasAttribute('data-slow')); },true);
+  document.addEventListener('click',e=>{
+    const sw=e.target.closest('.slowsw'); if(sw){ e.preventDefault(); e.stopImmediatePropagation();
+      const on=sw.closest('.text').classList.toggle('slow'); sw.setAttribute('aria-checked',on?'true':'false'); return; }
+    const pa=e.target.closest('.playall'); if(pa){ e.preventDefault(); e.stopImmediatePropagation(); playAll(pa.closest('.text')); return; }
+    const b=e.target.closest('.say'); if(!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b,b.hasAttribute('data-slow')||!!b.closest('.text.slow .row')); },true);
   setTimeout(loadIdx,1500);
-  return {btn,slowBtn,pair,speak};
+  return {btn,slowBtn,pair,speak,cardCtl};
 })();
 const isGreek = s => /[Ͱ-Ͽἀ-῿]/.test(s) && !/[A-Za-z]/.test(s);
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -933,9 +978,10 @@ function blockHTML(b){
     case 'greek': {
       let h='<section class="text"><header><h3>'+trT(b.cap||'Text',1)+'</h3>';
       if(b.sp) h+='<span class="sp">'+trSp(b.sp)+'</span>';
+      if(b.rows.some(r=>r[0])) h+=SAY.cardCtl();
       h+='</header><div class="rows">';
       const en=b.book||b.tr||'', el=(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en)?b.el:b.rows.map((_,i)=>i===b.rows.length-1?en:'');
-      b.rows.forEach((r,i)=>{ h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.pair(r[0]):'')
+      b.rows.forEach((r,i)=>{ h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
         +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')
         +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':'')+'</div>'; });
       h+='</div>';

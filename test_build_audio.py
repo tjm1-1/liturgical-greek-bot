@@ -107,9 +107,9 @@ for t in [x for x in texts if x[-1:] in ",."][:50]:
     if any(s.endswith((",.", "..")) for s in ba.spellings(t)):
         eq("no full stop after punctuation: " + t, ba.spellings(t), "no doubled punctuation")
 
-# Numbers: sixteen texts carry "1." to "12." or "(3)", and the voice is given none of them.
+# Numbers: seventeen texts carry "1." to "12." or "(3)", and the voice is given none of them.
 numbered = [t for t in texts if re.search(r"\d", t)]
-eq("texts with a number", len(numbered), 16)
+eq("texts with a number", len(numbered), 17)
 eq("each is given to the voice without it", [t for t in numbered if ba.NUMBER.sub("", t) == t or re.search(r"[\d()]", ba.spoken(t))], [])
 
 # Which recordings are made again: only those whose own spelling changed since they were made.

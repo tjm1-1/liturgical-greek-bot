@@ -124,14 +124,18 @@ th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercas
 td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
 td.tl{color:var(--accent)}
+td.grc>div{font-family:var(--greek);font-size:1.15rem}
+td .gr{font-size:1.12rem}
 @media (max-width:640px){
   table.stack, table.stack tbody, table.stack tr, table.stack td{display:block;width:100%}
   table.stack thead{display:none}
   table.stack tr{padding:10px 12px;border-bottom:1px solid var(--line)}
   table.stack tr:last-child{border-bottom:0}
-  table.stack td{border:0;padding:2px 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px}
-  table.stack td::before{content:attr(data-l);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--ui);padding-top:.25em}
-  table.stack td:first-child{font-weight:600}
+  table.stack td{border:0;padding:2px 0;display:grid;grid-template-columns:var(--lw,8em) minmax(0,1fr);gap:10px}
+  table.stack td::before{content:attr(data-l);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--ui);padding-top:.25em;white-space:nowrap}
+  table.stack td.grc:first-child{display:block;padding-bottom:6px}
+  table.stack td.grc:first-child::before{display:none}
+  table.stack td.grc:first-child>div{font-size:1.5rem;line-height:1.3}
 }
 
 /* weeks plan */
@@ -215,11 +219,9 @@ a.card:hover{border-color:var(--accent)}
 @media (max-width:420px){.wk .wl{display:none}}
 @media (prefers-reduced-motion:reduce){nav.toc{transition:none}}
 /* About this app: its own parish-book palette (red rubrics on warm paper) */
-.about{--a-paper:#fbfaf7;--a-ink:#1d1b1a;--a-muted:#625c57;--a-rubric:#a3201b;--a-rule:#e3ddd5;--a-panel:#f3efe8;
-  --a-greek:"GFS Didot","Noto Serif",Georgia,serif;--a-serif:"Noto Serif",Georgia,"Times New Roman",serif;
-  background:var(--a-paper);color:var(--a-ink);font-family:var(--a-serif);border-radius:14px;padding:28px max(16px,4vw) 24px;display:grid;gap:1.75rem;line-height:1.6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .about{--a-paper:#171514;--a-ink:#ece7e1;--a-muted:#a69e96;--a-rubric:#e0675c;--a-rule:#33302c;--a-panel:#211e1c}}
-:root[data-theme="dark"] .about{--a-paper:#171514;--a-ink:#ece7e1;--a-muted:#a69e96;--a-rubric:#e0675c;--a-rule:#33302c;--a-panel:#211e1c}
+.about{--a-paper:var(--bg);--a-ink:var(--ink);--a-muted:var(--muted);--a-rubric:var(--accent);--a-rule:var(--line);--a-panel:var(--surface);
+  --a-greek:var(--greek);--a-serif:var(--serif);
+  background:var(--a-paper);color:var(--a-ink);font-family:var(--a-serif);border-radius:6px;padding:28px max(16px,4vw) 24px;display:grid;gap:1.75rem;line-height:1.6}
 .about .alabel,.about h2{font-family:var(--ui);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--a-rubric);margin:0 0 .75rem}
 .about header{display:grid;gap:.5rem;border-bottom:1px solid var(--a-rule);padding-bottom:1.5rem}
 .about header .alabel{margin:0}
@@ -433,7 +435,7 @@ td .say svg{width:14px;height:14px}
 .fc-back{transform:rotateY(180deg)}
 .fc-tag{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;position:relative}
 .fc-tag span:first-child{flex:none}.fc-tag span:last-child{color:var(--muted);font-weight:600;text-align:right}
-.fc-q{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px 6px}
+.fc-q{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px 6px}
 .fc-q .g{font-family:var(--greek);line-height:1.3;color:var(--ink);text-wrap:balance}
 .fc-q .g.s1{font-size:clamp(2.2rem,9vw,3rem)}.fc-q .g.s2{font-size:clamp(1.7rem,6.5vw,2.2rem)}.fc-q .g.s3{font-size:clamp(1.35rem,5vw,1.7rem)}
 .fc-hint{text-align:center;font-size:.8rem;color:var(--muted);position:relative}
@@ -495,6 +497,37 @@ td .say svg{width:14px;height:14px}
   .wk{padding:6px 10px}
 }
 @media (max-width:400px){.brand span{display:none}}
+/* One look (#130): one label font, one small-label style, one corner size, one main and one outline button,
+   ink for today and done, the accent for where you are, fasting colour only on the icon and swatch, no shadows. */
+.fc-set,.fc-set .v,.fc-acts button,.fc-tag,.fc-hint,.fc-prog,.fc-boxl,.fc-howto,.fc-done,.fc-x,.wkrow,.pager,.sbtn,.say-note{font-family:var(--ui)}
+.kicker,.phase h3,.toc h4,.card .k,.tr .k,th,h2,.fc-set .k,.fc-tag,.fc-back .flds .lb,.fc-en .lb,.who,.day .dw,.legend,.pt-field>label,.ok,.fc-prog .lbl{font-family:var(--ui);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.toc h4,.card .k,th,.fc-set .k,.fc-back .flds .lb,.fc-en .lb,.day .dw,.legend,.fc-prog .lbl,.fc-tag span:last-child{color:var(--muted)}
+.legend{text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:500}
+.text,table,.card,.wkrow,.pager a,.checks label,.tools,.fc-set,.fc-face,.fc-back .flds div,.fc-acts button,.stb,.day,.toc a,.tag,.sp,.say-note,.tgsync,.pr-list,.pt-panel,.btn,.sbtn,.tbl table{border-radius:6px}
+.fc-face::before{border-radius:3px}
+.menu-btn,.cnav,.theme-btn,.fc-x{border-radius:50%;width:40px;height:40px;display:grid;place-items:center;padding:0}
+.btn,.sbtn,.hero .sbtn.lg,.pt .pt-print{font-family:var(--ui);font-size:.95rem;font-weight:600;padding:10px 18px;min-height:44px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+.btn.ghost,.btn.dl,.sbtn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.fc-acts button{font-weight:600;font-size:.95rem;background:transparent;color:var(--accent);border-color:var(--accent)}
+.fc-acts button.knew{background:var(--accent);color:var(--on-accent)}
+.text,.card,table,.fc-face,.fc-set,.say-note,.pt-pages canvas,.hero,.pt-panel{box-shadow:none}
+.day.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.day.today .dn{outline:0}
+.day.sel{background:var(--accent-soft)}
+.day.sel:not(.today){box-shadow:none;border-color:var(--line)}
+.wkrow.cur{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+:root:root:root{--ok:var(--ink)}
+.checks input{accent-color:var(--ink)}
+.day .dn,.day.f-free .dn{background:none;color:var(--ink);padding:0;font-size:.95rem}
+.ft{color:var(--ink)}.ft svg{color:var(--fc)}
+.f-strict{--fc:#2b2726}.f-wine{--fc:#86308F}.f-fish{--fc:#0A78A6}.f-dairy{--fc:#C46A0A}.f-free{--fc:#B88E12}
+:root[data-theme="dark"] .f-strict{--fc:#e8e2dc}:root[data-theme="dark"] .f-wine{--fc:#c77fd0}:root[data-theme="dark"] .f-fish{--fc:#5bb6e0}:root[data-theme="dark"] .f-dairy{--fc:#f0a24f}:root[data-theme="dark"] .f-free{--fc:#e6c55a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .f-strict{--fc:#e8e2dc}:root:not([data-theme="light"]) .f-wine{--fc:#c77fd0}:root:not([data-theme="light"]) .f-fish{--fc:#5bb6e0}:root:not([data-theme="light"]) .f-dairy{--fc:#f0a24f}:root:not([data-theme="light"]) .f-free{--fc:#e6c55a}}
+.tlp{color:var(--accent);font-family:var(--ui);font-size:.92em}
+/* Flashcard front: the transliteration waits under a blur until tapped */
+.fc-tlf{text-align:center;font-family:var(--ui);font-size:1.15rem;font-weight:500;color:var(--accent);margin:12px auto 0;padding:4px 12px;border-radius:6px;cursor:pointer;position:relative;filter:blur(6px);opacity:.75;user-select:none;-webkit-user-select:none;transition:filter .2s,opacity .2s}
+.fc-tlf.shown{filter:none;opacity:1;user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){.fc-tlf{transition:none}}
 </style>
 
 <header class="bar">
@@ -514,7 +547,7 @@ td .say svg{width:14px;height:14px}
 window.PT=(function(){
 
 const PW=612, PH=792, M=36, BOTTOM=PH-40;
-const RED='#962b26', INK='#1c1a19';
+const RED='#a3201b', INK='#1d1b1a';  // the page's own rubric red and ink
 const DEF={tr:true,en:true,gs:16,os:11,font:'GFS Didot',style:'dash',color:'#b4b4b4'};
 let S=Object.assign({},DEF,{sel:[0,1]});
 try{const s=JSON.parse(localStorage.getItem('tracing-opts')||'null'); if(s) S=Object.assign(S,s);}catch(e){}
@@ -637,7 +670,7 @@ function drawPage(ctx,pg,n,total,scale){
     } else {ctx.fillStyle=o.c||INK; ctx.fillText(o.t,x,base);}
   }
   if('letterSpacing' in ctx) ctx.letterSpacing='0px';
-  ctx.font=`8.5px ${LATIN}`; ctx.fillStyle='#8a817b';
+  ctx.font=`8.5px ${LATIN}`; ctx.fillStyle='#625c57';
   const bp=[...pg.bp].filter(Boolean).sort((a,b)=>a-b);
   const ref=bp.length?('Parish book p. '+(bp[0]===bp[bp.length-1]?bp[0]:bp[0]+'–'+bp[bp.length-1])):'';
   ctx.fillText(ref,M,PH-22);
@@ -762,11 +795,13 @@ const GRX = /([Ͱ-Ͽἀ-῿][Ͱ-Ͽἀ-῿ʼ'’·]*(?:[ ,.]+[Ͱ-Ͽἀ-῿][Ͱ-Ͽ
 function rich(s,say){
   let h = esc(s);
   h = h.replace(GRX,(g,_,i,all)=>'<span class="gr">'+g+'</span>'+(say&&all[i-1]!=='-'&&all[i+g.length]!=='-'?SAY.btn(g,'Hear it','sm'):''));
+  // Transliteration right after a Greek word, in brackets: set in the transliteration colour.
+  h = h.replace(/(<\/span>(?:<button[^>]*>.*?<\/button>)?) (\([A-Za-z][A-Za-z' ,.!;:-]*\))/g,'$1 <span class="tlp">$2</span>');
   return h;
 }
 function richP(s,say){
   const m = s.match(/^([A-Z][^.]{2,48}\.)\s(.+)$/);
-  if(m && s.length>70 && !/^Week \d/.test(s)) return '<span class="lead">'+rich(m[1],say)+'</span> '+rich(m[2],say);
+  if(m && s.length>70 && m[1].split(' ').length<=3 && !/^Week \d/.test(s)) return '<span class="lead">'+rich(m[1],say)+'</span> '+rich(m[2],say);
   return rich(s,say);
 }
 
@@ -1010,7 +1045,7 @@ function blockHTML(b){
     }
     case 'table': {
       const stack = b.head.length>=3;
-      let h='<div class="tbl">'+(b.cap?'<div class="cap">'+rich(b.cap)+'</div>':'')+'<table'+(stack?' class="stack"':'')+'><thead><tr>'+b.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
+      let h='<div class="tbl">'+(b.cap?'<div class="cap">'+rich(b.cap)+'</div>':'')+'<table'+(stack?' class="stack" style="--lw:'+Math.min(13,Math.max(6,Math.max(...b.head.slice(1).map(x=>x.length))*.62+.5)).toFixed(1)+'em"':'')+'><thead><tr>'+b.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
       for(const r of b.rows){h+='<tr>'+r.map((c,i)=>{
         const cls = b.head[i]==='Transliteration'?'tl':(isGreek(c)&&c.length<60?'grc':'');
         return '<td data-l="'+esc(b.head[i])+'"'+(cls?' class="'+cls+'"':'')+'><div>'+(CELLS[c]?gl(c,CELLS[c][0],CELLS[c][1]):(i===0&&(b.head[0]==='Letter'||b.head[0]==='Pair'))?rich(c)+SAY.pair(c):rich(c,1))+'</div></td>'}).join('')+'</tr>'}
@@ -1280,7 +1315,7 @@ const FC=(function(){
         }
         if(b.t==='greek'){
           let cw=''; for(const [ri,r] of b.rows.entries()){ if(b.who&&b.who[ri]) cw=b.who[ri]; if(!r[0]) continue; const id='g:'+r[0];
-            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:whoText(cw),en:b.book||b.tr||'',enk:b.book?'English · parish book':'English · Digital Chant Stand',bn:b.bnote||'',n:b.rows.length};
+            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:whoText(cw),en:b.book||b.tr||'',enk:b.book?'English · parish book':b.src?'English · Digital Chant Stand':'English · study translation',bn:b.bnote||'',n:b.rows.length};
             ids.push(id); }
         }
       }
@@ -1319,7 +1354,7 @@ const FC=(function(){
   function listHTML(){
     build();
     let h=decoHTML('flashcards')+'<p class="kicker">Course</p><h1>Flashcards</h1>'+
-      '<p class="sub">One row per card, from the lessons as printed. Read the Greek aloud, tap the card to check, then say whether you knew it. Cards you know come back less often: every day, 2 days, 4 days, a week, 2 weeks, then a month. Up to '+NEW_PER_DAY+' new cards a day. A session is about '+MINUTES+' minutes.</p>';
+      '<p class="sub">One row per card, from the lessons as printed. Read the Greek aloud. Tap the blurred line to check the sound, tap the card for the English, then say whether you knew it. Cards you know come back less often: every day, 2 days, 4 days, a week, 2 weeks, then a month. Up to '+NEW_PER_DAY+' new cards a day. A session is about '+MINUTES+' minutes.</p>';
     h+='<div class="fc-sets">'+setCard(mine(),true)+SETS.map(s=>setCard(s,false)).join('')+'</div>';
     h+='<p class="fc-howto">Progress is kept on this phone or computer only. Prefer an app? The same sets come as <a href="https://tjm1-1.github.io/liturgical-greek-bot/anki.html" target="_blank" rel="noopener">Anki decks</a>.</p>';
     return h;
@@ -1344,7 +1379,7 @@ const FC=(function(){
   function frontHTML(c){
     const L=c.g.length, sz=L<=14?'s1':L<=34?'s2':'s3';
     return '<div class="fc-face fc-front"><div class="fc-tag"><span>'+esc(c.lab)+'</span><span>'+(S.fresh.has(c.id)&&!st.c[c.id]?'New':'')+'</span></div>'+
-      '<div class="fc-q"><div class="g '+sz+'" lang="grc">'+esc(c.g)+'</div></div><div class="fc-hint">Read it aloud, then tap to check</div><div class="fc-say">'+SAY.btn(c.g,'Hear the Greek')+SAY.slowBtn(c.g)+'</div></div>';
+      '<div class="fc-q"><div class="g '+sz+'" lang="grc">'+esc(c.g)+'</div>'+(c.kind==='g'&&c.t?'<div class="fc-tlf" role="button" tabindex="0" aria-label="Show the transliteration">'+esc(c.t)+'</div>':'')+'</div>'+(c.kind==='g'&&c.t?'<div class="fc-hint">Tap the blur to see the transliteration. Tap the card for the English.</div>':'<div class="fc-hint">Read it aloud, then tap to check</div>')+'<div class="fc-say">'+SAY.btn(c.g,'Hear the Greek')+SAY.slowBtn(c.g)+'</div></div>';
   }
   function backHTML(c){
     let h='<div class="fc-face fc-back"><div class="fc-tag"><span>'+esc(c.lab)+'</span><span>'+esc(c.kind==='g'?c.sp:'')+'</span></div>';
@@ -1430,11 +1465,12 @@ const FC=(function(){
       return; }
     if(e.target.closest('.fc-en summary')){ e.stopPropagation(); return; }
     if(e.target.closest('.fc-en details')) { e.stopPropagation(); return; }
+    const tf=e.target.closest('.fc-tlf'); if(tf){ e.stopPropagation(); tf.classList.toggle('shown'); tf.setAttribute('aria-label',tf.classList.contains('shown')?'Hide the transliteration':'Show the transliteration'); return; }
     if(e.target.closest('#fcCard')) flip();
   },true);
   document.addEventListener('keydown',e=>{
     if(!document.getElementById('fcCard')||e.target.closest('input,textarea,select')) return;
-    if(e.key===' '||e.key==='Enter'){ if(e.target.closest('a,button,summary')&&e.target.id!=='fcCard') return; e.preventDefault(); flip(); }
+    if(e.key===' '||e.key==='Enter'){ if(e.target.closest('.fc-tlf')){ e.preventDefault(); e.target.click(); return; } if(e.target.closest('a,button,summary')&&e.target.id!=='fcCard') return; e.preventDefault(); flip(); }
     else if(e.key==='1'||e.key==='ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); answer(false); }
     else if(e.key==='2'||e.key==='ArrowRight'){ e.preventDefault(); e.stopImmediatePropagation(); answer(true); }
   },true);

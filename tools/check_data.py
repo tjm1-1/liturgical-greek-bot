@@ -45,8 +45,8 @@ def lines(p):
     return [r[0] for b in p["blocks"] if b["t"] == "greek" for r in b.get("rows", []) if isinstance(r, list) and r]
 
 l23 = next((p for p in pages if p.get("num") == 23), {"blocks": []})
-openings = next((b["rows"] for b in l23["blocks"] if b["t"] == "table" and "Opening words" in b.get("head", [])), [])
-mode1 = next((b for b in l23["blocks"] if b["t"] == "greek" and openings and b["rows"] and b["rows"][0][0] == openings[0][1]), None)
+openings = next((b["rows"] for b in l23["blocks"] if b["t"] == "table" and b.get("head", [None])[-1] == "Mode"), [])
+mode1 = next((b for b in l23["blocks"] if b["t"] == "greek" and openings and b["rows"] and b["rows"][0][0] == openings[0][0]), None)
 tone_pages = [p for p in pages if p["id"].startswith("tone-")]
 if tone_pages and (len(openings) != 8 or mode1 is None):
     bad.append("data.json lesson-23: its table of the eight opening words and its Mode 1 apolytikion were not found, so the tone pages could not be compared with them")
@@ -68,8 +68,8 @@ for p in tone_pages:
         continue
     if p.get("title") != churchcal.TONE_NAMES[int(n) - 1]:
         bad.append(f"data.json {p['id']}: the title must be the tone's name as churchcal gives it, {churchcal.TONE_NAMES[int(n) - 1]}")
-    if len(openings) == 8 and not (lines(p) and lines(p)[0].rstrip(",.·") == openings[int(n) - 1][1]):
-        bad.append(f"data.json {p['id']}: the first line must be the opening words Lesson 23 gives for this tone, {openings[int(n) - 1][1]}")
+    if len(openings) == 8 and not (lines(p) and lines(p)[0].rstrip(",.·") == openings[int(n) - 1][0]):
+        bad.append(f"data.json {p['id']}: the first line must be the opening words Lesson 23 gives for this tone, {openings[int(n) - 1][0]}")
     if n == "1" and mode1 is not None:
         b = next((b for b in p["blocks"] if b["t"] == "greek"), {})
         if [r[0] for r in b.get("rows", [])] != [r[0] for r in mode1.get("rows", [])]:

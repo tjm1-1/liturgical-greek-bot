@@ -396,7 +396,7 @@ h1 .gi .ge{font-size:.5em}
 window.PT=(function(){
 
 const PW=612, PH=792, M=36, BOTTOM=PH-40;
-const RED='#962b26', INK='#1c1a19';
+const RED='#a3201b', INK='#1d1b1a';  // the study page's own rubric red and ink
 const DEF={tr:true,en:true,gs:16,os:11,font:'GFS Didot',style:'dash',color:'#b4b4b4'};
 let S=Object.assign({},DEF,{sel:[0,1]});
 try{const s=JSON.parse(localStorage.getItem('tracing-opts')||'null'); if(s) S=Object.assign(S,s);}catch(e){}
@@ -519,7 +519,7 @@ function drawPage(ctx,pg,n,total,scale){
     } else {ctx.fillStyle=o.c||INK; ctx.fillText(o.t,x,base);}
   }
   if('letterSpacing' in ctx) ctx.letterSpacing='0px';
-  ctx.font=`8.5px ${LATIN}`; ctx.fillStyle='#8a817b';
+  ctx.font=`8.5px ${LATIN}`; ctx.fillStyle='#625c57';
   const bp=[...pg.bp].filter(Boolean).sort((a,b)=>a-b);
   const ref=bp.length?('Parish book p. '+(bp[0]===bp[bp.length-1]?bp[0]:bp[0]+'–'+bp[bp.length-1])):'';
   ctx.fillText(ref,M,PH-22);

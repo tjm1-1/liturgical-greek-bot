@@ -105,16 +105,16 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-fa
 <p>A service text is a <code>greek</code> block:</p>
 <pre><code>{"t": "greek",
  "cap": "The exchange of peace",
- "sp": "Priest, then people",
  "rows": [["Εἰρήνη πᾶσι!", "Eerini pasi!", "Peace to-all."],
           ["Καὶ τῷ πνεύματί σου.", "Ke toh pnevmati Su.", "And to-the spirit of-you."]],
- "tr": "\"Peace be with all.\" \"And with your spirit.\"",
- "book": "\"Peace be to all!\" \"And with your spirit.\"",
+ "who": ["Priest", "People"],
+ "tr": "Peace be with all. And with your spirit.",
+ "book": "Peace be to all! And with your spirit.",
  "bnote": "Parish book, page 12.",
- "el": ["\"Peace be to all!\"", "\"And with your spirit.\""]}</code></pre>
+ "el": ["Peace be to all!", "And with your spirit."]}</code></pre>
 <dl>
 <dt>cap</dt><dd>The card's title.</dd>
-<dt>sp</dt><dd>Who says it.</dd>
+<dt>who</dt><dd>Who says each row, one entry per row; <code>""</code> where the speaker is the same as on the row before. Use the parish book's labels where the text is from the book (<code>Priest</code>, <code>People</code>, <code>Reader</code>, <code>All</code>; the page shows them in the book's Greek and English) and the source's label otherwise (for example <code>Deacon</code> or <code>Choir</code>). A response said in the service is its own row, copied from the source at that place.</dd>
 <dt>rows</dt><dd>One row per line: Greek, transliteration, word-for-word gloss. Hyphens join English words that render one Greek word.</dd>
 <dt>tr</dt><dd>The study translation. For a Chant Stand text (no <code>bnote</code>), the Chant Stand's English exactly as printed.</dd>
 <dt>book</dt><dd>The parish book's English, exactly as printed.</dd>

@@ -1,12 +1,12 @@
 # Liturgical Greek
 
-A 24-week course for learning liturgical Greek well enough to follow the Divine Liturgy of St. John Chrysostom. It includes a study page, printable tracing sheets, a printable workbook, and a daily Telegram lesson with spaced-repetition flashcards. Each lesson goes from the alphabet to full service texts, with Greek, transliteration, a word-for-word gloss and grammar notes.
+A 24-week course for learning liturgical Greek well enough to follow the Divine Liturgy of St. John Chrysostom. It includes a study page, printable tracing sheets, a printable workbook, and a daily Telegram lesson with spaced-repetition flashcards. Each lesson goes from the alphabet to full service texts, with Greek, transliteration, a word-for-word gloss and grammar notes. After Week 24 the course goes on with no end: each week follows the coming Sunday and brings its hymn, the resurrection apolytikion of the Sunday's tone or the apolytikion of a great feast that week, with two rows from the lessons to go over each day.
 
 ## Use it
 
 - **Study page:** [tjm1-1.github.io/liturgical-greek-bot/study](https://tjm1-1.github.io/liturgical-greek-bot/study/). Opens on the current week, by your start date or at your own pace (**Go at my own pace**, then **Next week**). **Flashcards** (in the menu) has one-row cards in sets by phase, on a six-box schedule, saved on your device. Each column (Greek, transliteration, gloss, English) can be hidden to quiz yourself. **Printables** (under Reference) has every download: the workbook with tick boxes (PDF and Word) and tracing sheets for any section of the Divine Liturgy. **About this app** (under Reference) explains how the parts fit together. The page is served from `docs/study/`, which holds the current version as published.
 - **Printables:** [tjm1-1.github.io/liturgical-greek-bot](https://tjm1-1.github.io/liturgical-greek-bot/). The workbook and tracing sheets, downloadable by anyone, plus optional [Anki decks](https://tjm1-1.github.io/liturgical-greek-bot/anki.html).
-- **Daily lesson:** join [t.me/LiturgicalGreek](https://t.me/LiturgicalGreek). A new lesson posts every day at 8:56 AM Pacific.
+- **Daily lesson:** join [t.me/LiturgicalGreek](https://t.me/LiturgicalGreek). A new lesson posts every day at 8:56 AM Pacific, through the 24 weeks and on after them, Sunday by Sunday.
 - **Your own pace, plus service reminders:** open [t.me/AnnunciationBot](https://t.me/AnnunciationBot) and tap **Start**. Your Week 1 begins that Monday (or the next one). /next sends the next lesson any time, /pause and /resume stop and restart the daily lesson. You choose reminders before the livestreamed Sunday Orthros, Sunday Liturgy and feast-day services. The first reply can take up to 5 minutes. /stop deletes you.
 
 ## Privacy
@@ -30,7 +30,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 
 | File | Purpose |
 | --- | --- |
-| `data.json` | All 24 lessons plus the introduction pages |
+| `data.json` | All 24 lessons, the Sunday and feast hymns for the weeks after them, plus the introduction pages |
 | `send_lesson.py` | Builds the day's Telegram message from `data.json` and sends it |
 | `parish.json`, `parish.py` | The parish's own settings: time zone, daily lesson time, Sunday Orthros and Liturgy times, the service book's name, the links to the course page and the bot, and the channel's first Monday. `send_lesson.py` and `bot.py` build their button labels and messages from them |
 | `churchcal.js`, `churchcal.py` | Church calendar for any date: Pascha, fixed and movable feasts, named Sundays, fasting level and tone of the week. Same results in the browser and in the bot |

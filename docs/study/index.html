@@ -701,13 +701,13 @@ $('pt-print').addEventListener('click',async()=>{
     } else {
       st.innerHTML='Downloads are blocked in this view. Use the <a href="https://tjm1-1.github.io/liturgical-greek-bot/tracing/" target="_blank" rel="noopener">same builder on the printables site</a>.';
     }
-  }catch(e){st.textContent='Something went wrong building the PDF. Reload the page and try again.';}
+  }catch(e){st.textContent='Something went wrong building the PDF. Reload the page to try again.';}
   btn.disabled=false;
 });
 
 if(DATA){buildList(); bindOpts(); render(); return;}
   fetch('liturgy.json').then(r=>r.json()).then(d=>{DATA=d; S.sel=S.sel.filter(i=>i<DATA.length); buildList(); bindOpts(); render();})
-  .catch(()=>{$('pt-pages').innerHTML='<div class="pt-empty">The Liturgy text did not load. Reload the page.</div>';});
+  .catch(()=>{$('pt-pages').innerHTML='<div class="pt-empty">The Liturgy text did not load. Reload the page to try again.</div>';});
 
 }
 window.addEventListener('resize',()=>{if(document.getElementById('pt-pages')){clearTimeout(tmr); tmr=setTimeout(render,250);}});
@@ -936,12 +936,13 @@ function blockHTML(b){
       h+='</header><div class="rows">';
       const en=b.book||b.tr||'', el=(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en)?b.el:b.rows.map((_,i)=>i===b.rows.length-1?en:'');
       b.rows.forEach((r,i)=>{ h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.pair(r[0]):'')
-        +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')+'<div class="w">'+esc(r[2])+'</div>'
+        +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')
         +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':'')+'</div>'; });
       h+='</div>';
-      if(b.book||b.bnote){ h+='<div class="tr">';
+      if(b.book||b.bnote||b.note){ h+='<div class="tr'+(b.book?'':' tl')+'">';
         if(b.book) h+='<span class="k">Study translation</span><span>'+esc(b.tr)+'</span>';
         if(b.bnote) h+='<div class="alt bn">'+esc(b.bnote)+'</div>';
+        if(b.note) h+='<div class="alt bn">'+esc(b.note)+'</div>';
         h+='</div>'; }
       return h+'</section>';
     }
@@ -965,7 +966,7 @@ function blockHTML(b){
 
 function toolbar(){
   const t=(k,l)=>'<button class="tg" data-p="'+k+'" aria-pressed="'+(prefs[k]?'true':'false')+'"><span class="dot"></span>'+l+'</button>';
-  return '<div class="tools"><span class="lbl">Show</span>'+t('t','Transliteration')+t('w','Word for word')+t('e','English')+'</div>';
+  return '<div class="tools"><span class="lbl">Show</span>'+t('t','Transliteration')+t('e','English')+'</div>';
 }
 function applyPrefs(){
   const v=document.getElementById('view');
@@ -1034,7 +1035,7 @@ function home(){
     h=afterHome(dateForm,fmtL);
   } else {
   h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Week '+cw+' of 24 · '+esc(L.phase)+'</p><h1>'+trT(L.title,1)+'</h1><p class="sub">'+rich(L.sub||'')+'</p>'+
-    '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily routine</a>'+
+    '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily practice</a>'+
     '<div class="dlbox"><a class="btn dl" href="#printables">Printables: workbook and tracing sheets</a></div>'+
     (pace.on?'<div class="dlbox">'+(cw<=24?'<button class="btn" data-act="pace-next">Next week →</button> ':'')+(cw>1?'<button class="btn ghost" data-act="pace-prev">← Previous week</button>':'')+'</div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
   }
@@ -1114,7 +1115,7 @@ function render(){
     const p=BY[id]; let h='';
     if(tgWeek && p.num===tgWeek) h+='<div class="tgsync" role="status"><span>Telegram has you on week '+tgWeek+'. This device says week '+cw+'.</span><button class="sbtn" data-act="match-tg" data-w="'+tgWeek+'">Match Telegram (week '+tgWeek+')</button></div>';
     h+=decoHTML(id);
-    h+='<p class="kicker">'+esc(p.num?(p.phase+' · Week '+p.num):(p.kicker||p.group))+'</p>';
+    h+='<p class="kicker">'+esc(p.num?('Week '+p.num+' of 24 · '+p.phase):(p.kicker||p.group))+'</p>';
     h+='<h1>'+(p.num?'Lesson '+p.num+': ':'')+trT(p.title,1)+'</h1>';
     if(p.sub) h+='<p class="sub">'+rich(p.sub,1)+'</p>';
     if(p.phaseIntro) h+='<p class="phase-intro">'+rich(p.phaseIntro,1)+'</p>';
@@ -1123,8 +1124,8 @@ function render(){
     h+=p.blocks.filter(b=>id!=='plan'||b.t!=='weeks'||true).map(blockHTML).join('');
     if(id==='milestones'&&beyond()) h+='<p class="note-tl">Since Week 24: '+followedCount()+' of '+sundaysSince().length+' Sundays followed in Greek. Tick each one on This week.</p>';
     const i=ORDER.indexOf(id), pv=i<0?BY.hymns:PAGES[i-1], nx=i<0?null:PAGES[i+1];
-    h+='<div class="pager">'+(pv?'<a href="#'+pv.id+'"><small>← Previous</small><span>'+(pv.num?pv.num+'. ':'')+trT(pv.title,1)+'</span></a>':'')+
-       (nx?'<a class="nx" href="#'+nx.id+'"><small>Next →</small><span>'+(nx.num?nx.num+'. ':'')+trT(nx.title,1)+'</span></a>':'')+'</div>';
+    h+='<div class="pager">'+(pv?'<a href="#'+pv.id+'"><small>← Previous</small><span>'+(pv.num?'Lesson '+pv.num+': ':'')+trT(pv.title,1)+'</span></a>':'')+
+       (nx?'<a class="nx" href="#'+nx.id+'"><small>Next →</small><span>'+(nx.num?'Lesson '+nx.num+': ':'')+trT(nx.title,1)+'</span></a>':'')+'</div>';
     v.innerHTML=h;
   }
   applyPrefs();
@@ -1187,13 +1188,13 @@ window.addEventListener('hashchange',render);
 // Cards are built only from the lesson data (data.json), exactly as printed there.
 const FC=(function(){
   const SETS=[
-    {id:'alpha',name:'Alphabet and sounds',wk:'Weeks 1–3',from:1,to:3},
-    {id:'resp',name:'People’s responses',wk:'Weeks 4–7',from:4,to:7},
-    {id:'dl1',name:'Divine Liturgy, Part 1',wk:'Weeks 8–10 · Opening blessing to the Gospel',from:8,to:10},
-    {id:'dl2',name:'Divine Liturgy, Part 2',wk:'Weeks 11–14 · Cherubic Hymn to the Creed',from:11,to:14},
-    {id:'dl3',name:'Divine Liturgy, Part 3',wk:'Weeks 15–17 · Anaphora to the dismissal',from:15,to:17},
-    {id:'vo',name:'Vespers and Orthros',wk:'Weeks 18–21',from:18,to:21},
-    {id:'var',name:'What changes',wk:'Weeks 22–24 and the feast add-ons',from:22,to:24,addons:true},
+    {id:'alpha',name:'Alphabet and sounds',wk:'Weeks 1 to 3',from:1,to:3},
+    {id:'resp',name:'People’s responses',wk:'Weeks 4 to 7',from:4,to:7},
+    {id:'dl1',name:'Divine Liturgy, Part 1',wk:'Weeks 8 to 10 · Opening blessing to the Gospel',from:8,to:10},
+    {id:'dl2',name:'Divine Liturgy, Part 2',wk:'Weeks 11 to 14 · Cherubic Hymn to the Creed',from:11,to:14},
+    {id:'dl3',name:'Divine Liturgy, Part 3',wk:'Weeks 15 to 17 · Anaphora to the dismissal',from:15,to:17},
+    {id:'vo',name:'Vespers and Orthros',wk:'Weeks 18 to 21',from:18,to:21},
+    {id:'var',name:'What changes',wk:'Weeks 22 to 24 and the feast add-ons',from:22,to:24,addons:true},
     {id:'hymns',name:'Sunday and feast hymns',wk:'After Week 24',from:1,to:0,hymns:true}
   ];
   const DAYS=[0,1,2,4,7,14,30], NEW_PER_DAY=8, MINUTES=15;
@@ -1216,7 +1217,7 @@ const FC=(function(){
         }
         if(b.t==='greek'){
           for(const r of b.rows){ if(!r[0]) continue; const id='g:'+r[0];
-            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:b.sp||'',en:b.book||b.tr||'',enk:b.book?'The book’s English':'Translation',bn:b.bnote||'',n:b.rows.length};
+            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:b.sp||'',en:b.book||b.tr||'',enk:b.book?'English · parish book':'English · Digital Chant Stand',bn:b.bnote||'',n:b.rows.length};
             ids.push(id); }
         }
       }
@@ -1234,8 +1235,8 @@ const FC=(function(){
   }
   function mine(){
     if(beyond()){ const came=[...new Set(sundaysSince().map(d=>{const h=hymnOfWeek(d); return h&&h.page;}).filter(x=>x&&!/^lesson-/.test(x)))];
-      return {id:'mine',name:'My weeks so far',wk:'Weeks 1–24 and the Sunday hymns so far',from:1,to:24,came}; }
-    return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1–'+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
+      return {id:'mine',name:'My weeks so far',wk:'Weeks 1 to 24 and the Sunday hymns so far',from:1,to:24,came}; }
+    return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1 to '+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
   function setById(id){ return id==='mine'?mine():SETS.find(s=>s.id===id); }
   function newLeft(){ if(today0().getDay()===0) return 0; return st.n.d===todayIso()?Math.max(0,NEW_PER_DAY-st.n.k):NEW_PER_DAY; }
   function stats(ids){

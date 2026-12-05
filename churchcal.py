@@ -82,7 +82,7 @@ FIXED_SUNDAYS = [
     (102, 105, "Sunday before Epiphany"),
     (107, 113, "Sunday after Epiphany"),
 ]
-TONE_NAMES = ["First Tone","Second Tone","Third Tone","Fourth Tone","Plagal of the First Tone","Plagal of the Second Tone","Grave Tone","Plagal of the Fourth Tone"]
+TONE_NAMES = ["Mode 1","Mode 2","Mode 3","Mode 4","Mode pl. 1","Mode pl. 2","Grave Mode","Mode pl. 4"]  # as the Digital Chant Stand prints them
 # Feasts whose readings replace the Sunday of Luke or Matthew that day.
 TAKES_SUNDAY = {130, 202, 806, 901, 815, 829, 914, 926, 1018, 1116, 1121, 1130}
 # Wednesdays and Fridays outside the long fasts that GOARCH relaxes for a feast.

@@ -408,7 +408,7 @@ greek = [r for n in range(1, 25) for b in sl.lesson(n)["blocks"] if b["t"] == "g
 days = [last + dt.timedelta(days=n) for n in range(7 * (len(greek) // 10 + 1))]
 seen = [r for d in days if d.weekday() < 5 for _, _, r in sl.review(d)]
 eq("review: two rows each weekday from the first row of Lesson 1, every row in its turn", seen[:len(greek)], greek)
-eq("review: then it starts again", seen[len(greek):len(greek) + 2], greek[:2] if len(greek) % 2 == 0 else [greek[-1], greek[0]])
+eq("review: then it starts again", seen[len(greek):len(greek) + 2], greek[:2])  # seen runs through the rows in turn, so this holds for an odd number of rows too
 eq("review: a Saturday or Sunday has Friday's rows", [sl.review(last + dt.timedelta(days=n)) for n in (5, 6)], [sl.review(last + dt.timedelta(days=4))] * 2)
 ahead = sl.CHANNEL_START - dt.timedelta(weeks=3, days=2)                  # another reader, weeks ahead and off the calendar week
 ours, theirs = (sl.build(monday + dt.timedelta(days=1), s)[0] for s in (sl.CHANNEL_START, ahead))

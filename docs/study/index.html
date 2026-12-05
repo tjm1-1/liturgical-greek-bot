@@ -99,15 +99,22 @@ li::marker{color:var(--muted)}
 .row{cursor:pointer}
 .row .e{font-size:.95rem;line-height:1.45;margin-top:2px}
 .row .t,.row .e{transition:filter .2s,opacity .2s}
-.hide-t .row:not(.rev) .t,.hide-e .row:not(.rev) .e{filter:blur(5px);opacity:.75;user-select:none;-webkit-user-select:none}
+.hide-t .row:not(.rt) .t,.hide-e .row:not(.re) .e{cursor:pointer;filter:blur(5px);opacity:.75;user-select:none;-webkit-user-select:none}
 @media (prefers-reduced-motion:reduce){.row .t,.row .e{transition:none}}
 .tr{padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);font-size:.95rem}
 .tr .k{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .tr .k + span{display:block}
 .tr .alt{margin-top:8px;color:var(--muted);font-size:.88rem}
-.hide-e .tr:not(.tl):not(.rev) > *{display:none}
-.hide-e .tr:not(.tl):not(.rev)::before{content:'Study translation hidden · tap to show';font-size:.8rem;color:var(--muted)}
-.hide-e .tr:not(.tl){cursor:pointer}
+.tr{display:grid;gap:8px}
+.tr .alt{margin-top:0}
+.src a{color:inherit}
+.stb{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:.92rem;min-height:44px}
+.stb .k{margin-bottom:0}
+.stb.open .k{margin-bottom:2px}
+.tr .stb .stt{display:none}.tr .stb.open .stt{display:block}
+.who{padding:10px 16px 0;font-family:var(--ui);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.rows>.who:not(:first-child){border-top:1px solid var(--line);margin-top:0}
+.who+.row{padding-top:2px}
 
 /* tables */
 .tbl{margin:0 0 22px}
@@ -956,6 +963,10 @@ function trT(t,inline){const toks=[]; let s=String(t);
   return rich(s).replace(/\u0001(\d+)\u0002/g,(_,i)=>toks[+i]);}
 // Speaker tags, as the parish book labels them (ΙΕΡΕΥΣ, ΛΑΟΣ, ΑΝΑΓΝΩΣΤΗΣ, ΟΛΟΙ).
 const SPK={priest:'ΙΕΡΕΥΣ',people:'ΛΑΟΣ',reader:'ΑΝΑΓΝΩΣΤΗΣ',all:'ΟΛΟΙ'};
+// The parish book's speaker labels; any other speaker is named in English, as its source names it.
+const BOOKL={Priest:'IEREFS · PRIEST',People:'LAOS · PEOPLE',Reader:'ANAGNOSTIS · READER',All:'OLEE · ALL'};
+function whoText(w){ return BOOKL[w]||w||''; }
+function whoHTML(w){ if(!BOOKL[w]) return esc(w); const k=w.toLowerCase(); return stageOf(5)?gl(w,SPK[k],5,1):esc(BOOKL[w]); }
 function trSp(t){ if(!stageOf(5)) return esc(t);
   const toks=[]; let s=String(t).replace(/^LAOS · PEOPLE$/,'People').replace(/^IEREFS · PRIEST$/,'Priest');
   s=s.replace(/\b(Priest|People|Reader|all)\b/gi,m=>{toks.push(gl(m,SPK[m.toLowerCase()],5,1)); return '\u0001'+(toks.length-1)+'\u0002';});
@@ -977,18 +988,23 @@ function blockHTML(b){
         return '<li><label><input type="checkbox" id="'+id+'" data-m="'+id+'"'+(marks[id]?' checked':'')+'><span>'+rich(x,1)+'</span></label></li>'}).join('')+'</ul>';
     case 'greek': {
       let h='<section class="text"><header><h3>'+trT(b.cap||'Text',1)+'</h3>';
-      if(b.sp) h+='<span class="sp">'+trSp(b.sp)+'</span>';
       if(b.rows.some(r=>r[0])) h+=SAY.cardCtl();
       h+='</header><div class="rows">';
       const en=b.book||b.tr||'', el=(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en)?b.el:b.rows.map((_,i)=>i===b.rows.length-1?en:'');
-      b.rows.forEach((r,i)=>{ h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
+      b.rows.forEach((r,i)=>{ if(b.who&&b.who[i]) h+='<div class="who">'+whoHTML(b.who[i])+'</div>';
+        h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
         +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')
         +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':'')+'</div>'; });
       h+='</div>';
-      if(b.book||b.bnote||b.note){ h+='<div class="tr'+(b.book?'':' tl')+'">';
-        if(b.book) h+='<span class="k">Study translation</span><span>'+esc(b.tr)+'</span>';
-        if(b.bnote) h+='<div class="alt bn">'+esc(b.bnote)+'</div>';
+      // The foot of the card: where the English comes from, the notes, and the study translation behind a tap.
+      let src='', rest=b.bnote||'';
+      if(b.book){ const m=/^Parish book,[^.]*\./.exec(rest); src='The parish book'+(m?m[0].slice(11):'.'); if(m) rest=rest.slice(m[0].length).trim(); }
+      else if(b.src) src='<a href="'+esc(b.src)+'" target="_blank" rel="noopener">GOARCH Digital Chant Stand</a>';
+      if(src||rest||b.note||(b.book&&b.tr)){ h+='<div class="tr">';
+        if(src) h+='<div class="src"><span class="k">English</span>'+(b.book?esc(src):src)+'</div>';
+        if(rest) h+='<div class="alt bn">'+esc(rest)+'</div>';
         if(b.note) h+='<div class="alt bn">'+esc(b.note)+'</div>';
+        if(b.book&&b.tr) h+='<button type="button" class="stb" aria-expanded="false"><span class="k">Study translation · tap to show</span><span class="stt">'+esc(b.tr)+'</span></button>';
         h+='</div>'; }
       return h+'</section>';
     }
@@ -1017,7 +1033,7 @@ function toolbar(){
 function applyPrefs(){
   const v=document.getElementById('view');
   v.classList.toggle('hide-t',!prefs.t); v.classList.toggle('hide-w',!prefs.w); v.classList.toggle('hide-e',!prefs.e);
-  v.querySelectorAll('.rev').forEach(e=>e.classList.remove('rev'));
+  v.querySelectorAll('.rt,.re').forEach(e=>e.classList.remove('rt','re'));
 }
 
 function navHTML(id){
@@ -1105,7 +1121,7 @@ function afterHome(dateForm,fmtL){
     '<a class="btn" href="'+dcs+'" target="_blank" rel="noopener">This Sunday on the Chant Stand ↗</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#hymns">Sunday and feast hymns</a>'+
     '<div class="dlbox"><label class="sfollow"><input type="checkbox" data-sun="'+iso+'"'+(followed[iso]?' checked':'')+'> I followed this Sunday in Greek</label></div>'+
     (pace.on?'<div class="dlbox"><button class="btn ghost" data-act="pace-prev">← Back to Week 24</button></div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
-  if(hy){ h+=toolbar()+'<p class="note-tl">Tap a line to show or hide its transliteration and English. Switches above show them on every line.</p>'+hy.blocks.map(blockHTML).join('')+'<p class="note-tl"><a href="#'+hy.page+'">Open on its own page</a></p>'; }
+  if(hy){ h+=toolbar()+'<p class="note-tl">Tap a blurred line to show it. Transliteration and English open one at a time. The switches above show them on every line.</p>'+hy.blocks.map(blockHTML).join('')+'<p class="note-tl"><a href="#'+hy.page+'">Open on its own page</a></p>'; }
   return h;
 }
 function hymnsPage(){
@@ -1166,7 +1182,7 @@ function render(){
     if(p.sub) h+='<p class="sub">'+rich(p.sub,1)+'</p>';
     if(p.phaseIntro) h+='<p class="phase-intro">'+rich(p.phaseIntro,1)+'</p>';
     const hasText=p.blocks.some(b=>b.t==='greek');
-    if(hasText){ h+=toolbar(); h+='<p class="note-tl">Tap a line to show or hide its transliteration and English. Switches above show them on every line.</p>'; }
+    if(hasText){ h+=toolbar(); h+='<p class="note-tl">Tap a blurred line to show it. Transliteration and English open one at a time. The switches above show them on every line.</p>'; }
     h+=p.blocks.filter(b=>id!=='plan'||b.t!=='weeks'||true).map(blockHTML).join('');
     if(id==='milestones'&&beyond()) h+='<p class="note-tl">Since Week 24: '+followedCount()+' of '+sundaysSince().length+' Sundays followed in Greek. Tick each one on This week.</p>';
     const i=ORDER.indexOf(id), pv=i<0?BY.hymns:PAGES[i-1], nx=i<0?null:PAGES[i+1];
@@ -1199,7 +1215,8 @@ document.addEventListener('click',e=>{
     const box=document.getElementById('calbox'); if(box) box.innerHTML=calHTML(); return; }
   const tg=e.target.closest('.tg');
   if(tg){prefs[tg.dataset.p]=!prefs[tg.dataset.p];store.set('lg-prefs',prefs);tg.setAttribute('aria-pressed',prefs[tg.dataset.p]?'true':'false');applyPrefs();return;}
-  const row=e.target.closest('.row,.tr'); if(row && !e.target.closest('.say')) row.classList.toggle('rev');
+  const st=e.target.closest('.stb'); if(st){ const o=st.classList.toggle('open'); st.setAttribute('aria-expanded',o?'true':'false'); st.querySelector('.k').textContent=o?'Study translation':'Study translation · tap to show'; return; }
+  const ln=e.target.closest('.row .t,.row .e'); if(ln) ln.parentNode.classList.toggle(ln.classList.contains('t')?'rt':'re');
 });
 document.addEventListener('change',e=>{
   const sn=e.target.dataset&&e.target.dataset.sun; if(sn){ followed[sn]=e.target.checked; store.set('lg-sundays',followed); return; }
@@ -1262,8 +1279,8 @@ const FC=(function(){
             ids.push(id); }
         }
         if(b.t==='greek'){
-          for(const r of b.rows){ if(!r[0]) continue; const id='g:'+r[0];
-            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:b.sp||'',en:b.book||b.tr||'',enk:b.book?'English · parish book':'English · Digital Chant Stand',bn:b.bnote||'',n:b.rows.length};
+          let cw=''; for(const [ri,r] of b.rows.entries()){ if(b.who&&b.who[ri]) cw=b.who[ri]; if(!r[0]) continue; const id='g:'+r[0];
+            if(!CARDS[id]) CARDS[id]={id,kind:'g',g:r[0],t:r[1],w:r[2],lab,cap:b.cap||'',sp:whoText(cw),en:b.book||b.tr||'',enk:b.book?'English · parish book':'English · Digital Chant Stand',bn:b.bnote||'',n:b.rows.length};
             ids.push(id); }
         }
       }

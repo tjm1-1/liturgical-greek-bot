@@ -43,6 +43,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 - Bot commands **/next** (send the next lesson now), **/pause** (stop the daily lesson) and **/resume** (pick up at the first lesson not yet sent).
 
 ### Changed
+- **Five Chant Stand texts now match the GOARCH Digital Chant Stand as printed** (#95): Lesson 18, βασιλεῖ in the call to worship and Υἱόν and the asterisk in Gladsome Light; Lesson 19, Ἑσπέρας προκείμενον; Lesson 22, the comma in ἀποστόλοις, εἰπών; Lesson 24, the dashes in the Epistle. The Anki decks with these cards are rebuilt; the study page and the workbook follow when next refreshed.
 - The audio test allows for the parish book's footnote asterisk, which is not read aloud, so the checks pass again.
 - **Lesson 20, "Having beheld the Resurrection"** now follows the parish book, page 32, where it is printed in full: the Greek as printed (ἅγιον, with a comma; Σου, Σοῦ and Σὺ capitalized; πιστοὶ without a comma; Ἀνάστασιν and Αὐτοῦ capitalized) and the book's English. The book prints no transliteration for it, so the transliteration follows the book's style (Iisun, uk). The Anki decks with this card are rebuilt; the study page and the workbook follow when next refreshed.
 - **Anki decks rebuilt** from the lessons with `tools/build_anki.py`: 48 cards carry the three restored notes about the book's own spellings, 43 cards have the book's transliteration, and the two cards whose Greek changed are replaced. Every other card keeps its id, so a re-downloaded deck updates in place and keeps its review history.

@@ -729,7 +729,7 @@ const store = {
   get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-let PAGES=[], BY={}, ORDER=[];
+let PAGES=[], BY={}, ORDER=[], HYMNS=[];
 let prefs = store.get('lg-prefs',{t:false,w:true,e:false,v:2});
 if(prefs.v!==2){ prefs.t=false; prefs.e=false; prefs.v=2; store.set('lg-prefs',prefs); }
 let marks = store.get('lg-milestones',{});
@@ -802,10 +802,37 @@ let tgWeek=null;
 function setStart(d){startIso=isoOf(d); store.set('lg-start',startIso);}
 // Own pace: the week moves only when you tap Next week.
 let pace=store.get('lg-pace',null); if(!pace||typeof pace!=='object') pace={on:false,w:1};
-function setPace(on,w){pace={on:!!on,w:Math.min(24,Math.max(1,w||1))}; store.set('lg-pace',pace);}
+function setPace(on,w){const nw=Math.min(25,Math.max(1,w||1)); pace={on:!!on,w:nw,since:pace.since||(nw>24?isoOf(today0()):null)}; store.set('lg-pace',pace);}
 function started(){return !!startIso||pace.on;}
-function currentWeek(){
+function rawWeek(){
   if(pace.on) return pace.w;
+  const st=fromIso(startIso); if(!st) return 1;
+  return Math.max(1,Math.floor(Math.round((today0()-st)/864e5)/7)+1);
+}
+function beyond(){return started()&&rawWeek()>24;}
+// After Week 24 each week brings the hymn sung at the coming Sunday's Divine Liturgy, as the Chant Stand
+// prints it: a Sunday's own apolytikion, else a great feast's while its afterfeast lasts, else the
+// resurrection apolytikion of the tone. The same rule as send_lesson.py in the repository.
+const AFTERFEAST={nativity:6,theophany:8,presentation:7,annunciation:1,transfiguration:7,dormition:8,beheading:1,'nativity-theotokos':4,cross:7,entry:4,ascension:8,pentecost:6};
+const SUNDAY_PAGES={'7':'sunday-thomas','-28':'feast-cross'};
+const FEAST_PAGES={nativity:['addon-a'],theophany:['addon-b'],pascha:['lesson-7','The Paschal troparion']};
+const HYMN_GROUP='After Week 24';
+function comingSunday(from){const d=new Date(from||today0()); d.setHours(0,0,0,0); d.setDate(d.getDate()+(7-d.getDay())%7); return d;}
+function hymnAt(pid,cap){const p=BY[pid]; if(!p) return null; const bs=p.blocks.filter(b=>b.t==='greek'&&(!cap||b.cap===cap)); return bs.length?{page:pid,blocks:bs}:null;}
+function hymnOfWeek(sun){
+  const c=ChurchCal.day(sun); let h=hymnAt(SUNDAY_PAGES[String(c.paschaOffset)]); if(h) return h;
+  const mx=Math.max(...Object.values(AFTERFEAST));
+  for(let back=0;back<=mx;back++){ const d=new Date(sun); d.setDate(d.getDate()-back); const k=ChurchCal.day(d).feastKey;
+    if(k&&k!=='lent'&&back<=(AFTERFEAST[k]||0)){ const fp=FEAST_PAGES[k]||['feast-'+k]; h=hymnAt(fp[0],fp[1]); if(h) return h; } }
+  return c.tone?hymnAt('tone-'+c.tone):null;
+}
+// The first day of Week 25, for counting the Sundays since Week 24.
+function week25(){ if(pace.on) return fromIso(pace.since)||today0(); const st=fromIso(startIso); if(!st) return null; const d=new Date(st); d.setDate(d.getDate()+24*7); return d; }
+function sundaysSince(){ const a=week25(); if(!a) return []; const out=[]; for(let d=comingSunday(a); d<=comingSunday(); d.setDate(d.getDate()+7)) out.push(new Date(d)); return out; }
+let followed=store.get('lg-sundays',{}); if(!followed||typeof followed!=='object') followed={};
+function followedCount(){ const a=week25(); return a?Object.keys(followed).filter(k=>followed[k]&&fromIso(k)>=a).length:0; }
+function currentWeek(){
+  if(pace.on) return Math.min(24,pace.w);
   const st=fromIso(startIso); if(!st) return 1;
   const w=Math.floor(Math.round((today0()-st)/864e5)/7)+1;
   return Math.min(24,Math.max(1,w));
@@ -949,14 +976,16 @@ function applyPrefs(){
 function navHTML(id){
   const cw=currentWeek(); let h='', group=null;
   for(const p of PAGES){
+    if(p.group===HYMN_GROUP&&p.id!=='hymns') continue;
     const g = p.phase || p.group;
     if(g!==group){ group=g; h+='<h4>'+esc(g)+'</h4>'; }
     const n = p.num ? '<span class="n">'+p.num+'</span>' : '';
     let extra='';
-    if(started()&&p.num===cw) extra='<span class="now">'+gl('NOW','νῦν',5,1)+'</span>';
+    if(started()&&!beyond()&&p.num===cw) extra='<span class="now">'+gl('NOW','νῦν',5,1)+'</span>';
     else if(p.num && marks['m'+p.num]) extra='<span class="done">✓</span>';
     h+='<a href="#'+p.id+'"'+(p.id===id?' class="on" aria-current="page"':'')+'>'+n+'<span>'+trT(p.title,1)+'</span>'+extra+'</a>';
     if(p.id==='start') h = '<h4>Course</h4><a href="#home"'+(id==='home'?' class="on"':'')+'><span>This week</span></a>' + h.replace('<h4>Course</h4>','');
+    if(p.id==='hymns'&&BY[id]&&BY[id].group===HYMN_GROUP&&id!=='hymns') h=h.replace('<a href="#hymns">','<a href="#hymns" class="on">');
   }
   return h;
 }
@@ -1001,22 +1030,48 @@ function home(){
     h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Welcome</p><h1>Start the course</h1><p class="sub">Your weeks count from the day you start. Feasts and the church calendar always follow today\'s date.</p>'+
       '<button class="sbtn lg" data-act="start-today">Start today</button>'+
       '<div class="startopts"><a href="#home" data-act="show-date">Start on another date</a><a href="#home" data-act="pace-on">Go at my own pace</a></div>'+dateForm+'</div>';
+  } else if(beyond()){
+    h=afterHome(dateForm,fmtL);
   } else {
   h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Week '+cw+' of 24 · '+esc(L.phase)+'</p><h1>'+trT(L.title,1)+'</h1><p class="sub">'+rich(L.sub||'')+'</p>'+
     '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily routine</a>'+
     '<div class="dlbox"><a class="btn dl" href="#printables">Printables: workbook and tracing sheets</a></div>'+
-    (pace.on?'<div class="dlbox">'+(cw<24?'<button class="btn" data-act="pace-next">Next week →</button> ':'')+(cw>1?'<button class="btn ghost" data-act="pace-prev">← Previous week</button>':'')+'</div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
+    (pace.on?'<div class="dlbox">'+(cw<=24?'<button class="btn" data-act="pace-next">Next week →</button> ':'')+(cw>1?'<button class="btn ghost" data-act="pace-prev">← Previous week</button>':'')+'</div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
   }
   h+='<div id="calbox">'+calHTML()+'</div><div class="cards">';
   if(next){const days=Math.round((next.d-now)/864e5);
     h+='<a class="card" href="#'+next.go+'"><div class="k">Next feast · '+(days===0?gl('today','σήμερον',7,1):days+' days')+'</div><div class="v">'+esc(next.name)+', '+fmt(next.d)+'</div><small>Read ahead: '+esc(next.what)+'</small></a>';}
-  h+='<a class="card" href="#milestones"><div class="k">Milestones</div><div class="v">'+done+' of 24 weeks checked</div><div class="meter"><i style="width:'+(done/24*100)+'%"></i></div></a>';
+  h+='<a class="card" href="#milestones"><div class="k">Milestones</div><div class="v">'+done+' of 24 weeks checked</div><div class="meter"><i style="width:'+(done/24*100)+'%"></i></div>'+(beyond()?'<small>'+followedCount()+' Sundays followed since Week 24</small>':'')+'</a>';
   h+='<a class="card" href="#start"><div class="k">Sunday at church</div><div class="v">Orthros 9:00 AM</div><small>Divine Liturgy 10:00 AM · parish livestream</small></a>';
   h+='</div>';
   h+='<h2>All 24 weeks</h2>'+blockHTML(BY.plan.blocks.find(b=>b.t==='weeks'));
   return h;
 }
 
+function afterHome(dateForm,fmtL){
+  const sun=comingSunday(), c=ChurchCal.day(sun), hy=hymnOfWeek(sun), iso=isoOf(sun);
+  const dl=sun.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  const title=c.sunday||c.toneName||('Sunday, '+sun.toLocaleDateString(undefined,{month:'long',day:'numeric'}));
+  const dcs='https://dcs.goarch.org/goa/dcs/indexes/'+iso.replace(/-/g,'')+'.html';
+  let h='<div class="hero">'+decoHTML('home')+'<p class="kicker">After Week 24'+(pace.on?'':' · Week '+rawWeek())+'</p><h1>'+esc(title)+'</h1>'+
+    '<p class="sub">'+(hy?'The hymn of the week, sung at the Divine Liturgy on '+esc(dl)+'.':'No new hymn this week. Go over the lessons with the flashcards before '+esc(dl)+'.')+(c.toneName&&c.sunday?' '+esc(c.toneName)+'.':'')+'</p>'+
+    '<a class="btn" href="'+dcs+'" target="_blank" rel="noopener">This Sunday on the Chant Stand ↗</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#hymns">Sunday and feast hymns</a>'+
+    '<div class="dlbox"><label class="sfollow"><input type="checkbox" data-sun="'+iso+'"'+(followed[iso]?' checked':'')+'> I followed this Sunday in Greek</label></div>'+
+    (pace.on?'<div class="dlbox"><button class="btn ghost" data-act="pace-prev">← Back to Week 24</button></div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
+  if(hy){ h+=toolbar()+'<p class="note-tl">Tap a line to show or hide its transliteration and English. Switches above show them on every line.</p>'+hy.blocks.map(blockHTML).join('')+'<p class="note-tl"><a href="#'+hy.page+'">Open on its own page</a></p>'; }
+  return h;
+}
+function hymnsPage(){
+  const now=hymnOfWeek(comingSunday()), cur=beyond()&&now?now.page:null;
+  const pages=HYMNS;
+  const row=(id,t,k)=>'<a class="wkrow'+(id===cur?' cur':'')+'" href="#'+id+'"><span class="num">'+(id===cur?'★':'·')+'</span><span>'+esc(t)+'<small>'+esc(k)+(id===cur?' · this week':'')+'</small></span></a>';
+  const sec=(name,list)=>list.length?'<div class="phase"><h3>'+esc(name)+'</h3>'+list.join('')+'</div>':'';
+  let h='<p class="kicker">'+HYMN_GROUP+'</p><h1>Sunday and feast hymns</h1><p class="sub">After Week 24 each week brings the hymn sung at the coming Sunday\'s Divine Liturgy, as the Digital Chant Stand prints it. Every hymn here opens as a lesson card.</p>';
+  h+=sec('Sunday resurrection hymns',pages.filter(p=>/^tone-/.test(p.id)).map(p=>row(p.id,p.title,p.kicker||'')));
+  h+=sec('Great feasts',[row('addon-a',BY['addon-a'].title,'Nativity of Christ'),row('addon-b',BY['addon-b'].title,'Theophany')].concat(pages.filter(p=>/^feast-/.test(p.id)).map(p=>row(p.id,p.title,p.kicker||''))).concat([row('lesson-7','The Paschal troparion','Pascha · Lesson 7')]));
+  h+=sec('Sundays with a hymn of their own',pages.filter(p=>/^sunday-/.test(p.id)).map(p=>row(p.id,p.title,p.kicker||'')));
+  return h;
+}
 function about(){
   return '<article class="about">'+
   '<header><span class="alabel">Laos · People</span><p class="agreek" lang="grc">Κύριε, ἐλέησον.</p><p class="atl">Kyrie, eleison. Lord, have mercy.</p>'+
@@ -1049,10 +1104,11 @@ function render(){
   const v=document.getElementById('view');
   document.getElementById('toc').innerHTML=navHTML(id);
   const cw=currentWeek();
-  const chip=document.getElementById('wkChip'); if(started()){chip.innerHTML='Week '+cw+'<span class="wl"> · Lesson '+cw+'</span>'; chip.href='#lesson-'+cw;} else {chip.textContent='Not started'; chip.href='#home';}
+  const chip=document.getElementById('wkChip'); if(beyond()){chip.innerHTML='After Week 24'; chip.href='#home';} else if(started()){chip.innerHTML='Week '+cw+'<span class="wl"> · Lesson '+cw+'</span>'; chip.href='#lesson-'+cw;} else {chip.textContent='Not started'; chip.href='#home';}
   if(id==='home'){ v.innerHTML=home(); }
   else if(id==='about'){ v.innerHTML=about(); }
   else if(id==='printables'){ v.innerHTML=printables(); if(window.PT) window.PT.init(); }
+  else if(id==='hymns'){ v.innerHTML=hymnsPage(); }
   else if(id==='flashcards'){ if(fcSet) v.innerHTML=FC.view(fcSet); else { FC.reset(); v.innerHTML=FC.listHTML(); FC.animateMeters(); } }
   else {
     const p=BY[id]; let h='';
@@ -1065,13 +1121,14 @@ function render(){
     const hasText=p.blocks.some(b=>b.t==='greek');
     if(hasText){ h+=toolbar(); h+='<p class="note-tl">Tap a line to show or hide its transliteration and English. Switches above show them on every line.</p>'; }
     h+=p.blocks.filter(b=>id!=='plan'||b.t!=='weeks'||true).map(blockHTML).join('');
-    const i=ORDER.indexOf(id), pv=PAGES[i-1], nx=PAGES[i+1];
+    if(id==='milestones'&&beyond()) h+='<p class="note-tl">Since Week 24: '+followedCount()+' of '+sundaysSince().length+' Sundays followed in Greek. Tick each one on This week.</p>';
+    const i=ORDER.indexOf(id), pv=i<0?BY.hymns:PAGES[i-1], nx=i<0?null:PAGES[i+1];
     h+='<div class="pager">'+(pv?'<a href="#'+pv.id+'"><small>← Previous</small><span>'+(pv.num?pv.num+'. ':'')+trT(pv.title,1)+'</span></a>':'')+
        (nx?'<a class="nx" href="#'+nx.id+'"><small>Next →</small><span>'+(nx.num?nx.num+'. ':'')+trT(nx.title,1)+'</span></a>':'')+'</div>';
     v.innerHTML=h;
   }
   applyPrefs();
-  document.title = id==='home' ? 'Liturgical Greek' : id==='about' ? 'Liturgical Greek · About this app' : id==='printables' ? 'Liturgical Greek · Printables' : 'Liturgical Greek · '+(BY[id].num?'Lesson '+BY[id].num:BY[id].title);
+  document.title = id==='home' ? 'Liturgical Greek' : id==='about' ? 'Liturgical Greek · About this app' : id==='printables' ? 'Liturgical Greek · Printables' : 'Liturgical Greek · '+(BY[id].num?'Lesson '+BY[id].num:BY[id].group===HYMN_GROUP&&BY[id].kicker&&id!=='hymns'?BY[id].kicker+', '+BY[id].title:BY[id].title);
   document.body.classList.remove('open');
   window.scrollTo(0,0);
   const on=document.querySelector('.toc a.on'); if(on) on.scrollIntoView({block:'nearest'});
@@ -1098,6 +1155,7 @@ document.addEventListener('click',e=>{
   const row=e.target.closest('.row,.tr'); if(row && !e.target.closest('.say')) row.classList.toggle('rev');
 });
 document.addEventListener('change',e=>{
+  const sn=e.target.dataset&&e.target.dataset.sun; if(sn){ followed[sn]=e.target.checked; store.set('lg-sundays',followed); return; }
   const m=e.target.dataset&&e.target.dataset.m; if(!m) return;
   marks[m]=e.target.checked; store.set('lg-milestones',marks);
   document.getElementById('toc').innerHTML=navHTML((location.hash||'#home').slice(1));
@@ -1105,7 +1163,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey) return;
   const id=(location.hash||'#home').slice(1), i=ORDER.indexOf(id);
-  if(e.key==='ArrowRight'&&PAGES[i+1]) location.hash=PAGES[i+1].id;
+  if(e.key==='ArrowRight'&&i>=0&&PAGES[i+1]) location.hash=PAGES[i+1].id;
   if(e.key==='ArrowLeft'&&i>0) location.hash=PAGES[i-1].id;
   if(e.key==='Escape') document.body.classList.remove('open');
 });
@@ -1135,7 +1193,8 @@ const FC=(function(){
     {id:'dl2',name:'Divine Liturgy, Part 2',wk:'Weeks 11–14 · Cherubic Hymn to the Creed',from:11,to:14},
     {id:'dl3',name:'Divine Liturgy, Part 3',wk:'Weeks 15–17 · Anaphora to the dismissal',from:15,to:17},
     {id:'vo',name:'Vespers and Orthros',wk:'Weeks 18–21',from:18,to:21},
-    {id:'var',name:'What changes',wk:'Weeks 22–24 and the feast add-ons',from:22,to:24,addons:true}
+    {id:'var',name:'What changes',wk:'Weeks 22–24 and the feast add-ons',from:22,to:24,addons:true},
+    {id:'hymns',name:'Sunday and feast hymns',wk:'After Week 24',from:1,to:0,hymns:true}
   ];
   const DAYS=[0,1,2,4,7,14,30], NEW_PER_DAY=8, MINUTES=15;
   let CARDS={}, BYLESSON={}, built=false;
@@ -1146,9 +1205,9 @@ const FC=(function(){
 
   function build(){
     if(built) return; built=true;
-    for(const p of PAGES){
-      const key=p.num||(/^addon-/.test(p.id)?p.id:null); if(!key) continue;
-      const ids=[]; const lab=p.num?'Lesson '+p.num:(p.kicker||p.title);
+    for(const p of PAGES.concat(HYMNS)){
+      const key=p.num||(/^addon-/.test(p.id)||p.group===HYMN_GROUP?p.id:null); if(!key) continue;
+      const ids=[]; const lab=p.num?'Lesson '+p.num:p.group===HYMN_GROUP?(p.kicker?p.kicker+', ':'')+p.title:(p.kicker||p.title);
       for(const b of p.blocks){
         if(b.t==='table' && p.num<=2 && (b.head[0]==='Letter'||b.head[0]==='Pair')){
           for(const r of b.rows){ const id='a:'+r[0];
@@ -1167,11 +1226,16 @@ const FC=(function(){
   function setIds(s){
     const keys=[]; for(let n=s.from;n<=s.to;n++) keys.push(n);
     if(s.addons) keys.push('addon-a','addon-b','addon-c');
+    if(s.hymns) keys.push(...HYMNS.map(p=>p.id));
+    if(s.came) keys.push(...s.came);
     const seen=new Set(), out=[];
     for(const k of keys) for(const id of (BYLESSON[k]||[])) if(!seen.has(id)){seen.add(id);out.push(id);}
     return out;
   }
-  function mine(){ return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1–'+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
+  function mine(){
+    if(beyond()){ const came=[...new Set(sundaysSince().map(d=>{const h=hymnOfWeek(d); return h&&h.page;}).filter(x=>x&&!/^lesson-/.test(x)))];
+      return {id:'mine',name:'My weeks so far',wk:'Weeks 1–24 and the Sunday hymns so far',from:1,to:24,came}; }
+    return {id:'mine',name:'My weeks so far',wk:started()?'Weeks 1–'+currentWeek()+' · as far as you have reached':'Start the course on This week first',from:1,to:started()?currentWeek():0}; }
   function setById(id){ return id==='mine'?mine():SETS.find(s=>s.id===id); }
   function newLeft(){ if(today0().getDay()===0) return 0; return st.n.d===todayIso()?Math.max(0,NEW_PER_DAY-st.n.k):NEW_PER_DAY; }
   function stats(ids){
@@ -1315,7 +1379,9 @@ const FC=(function(){
 
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   const pi=d.findIndex(p=>p.id==='practice'); d.splice(pi+1,0,{id:'flashcards',title:'Flashcards',group:'Course',blocks:[]});
-  PAGES=d.concat([{id:'printables',title:'Printables',group:'Reference',blocks:[]},{id:'about',title:'About this app',group:'Reference',blocks:[]}]); PAGES.forEach(p=>BY[p.id]=p); ORDER=PAGES.map(p=>p.id); render();
+  const hy=d.filter(p=>p.group===HYMN_GROUP); d=d.filter(p=>p.group!==HYMN_GROUP);
+  const ai=d.map(p=>p.id).lastIndexOf('addon-c'); d.splice(ai+1,0,{id:'hymns',title:'Sunday and feast hymns',group:HYMN_GROUP,blocks:[]});
+  PAGES=d.concat([{id:'printables',title:'Printables',group:'Reference',blocks:[]},{id:'about',title:'About this app',group:'Reference',blocks:[]}]); PAGES.forEach(p=>BY[p.id]=p); hy.forEach(p=>BY[p.id]=p); HYMNS=hy; ORDER=PAGES.map(p=>p.id); render();
 }).catch(()=>{document.getElementById('view').innerHTML='<p>The course text did not load. Reload the page to try again.</p>'});
 })();
 </script>

@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- The bot reads the livestream link from the `LIVE_URL` secret instead of a repository variable, so the link stays out of the public run logs.
 - The tracing page checks the jsPDF file it loads from the CDN against a fixed checksum (`integrity`), so a changed file is not run (#36, from t2operator's #73).
 - **Transliteration and English under each line** of every lesson card on the study page: the book's transliteration and the English for that line sit directly under the Greek, blurred until the line is tapped; a second tap blurs them again. The **Transliteration** and **English** switches show them clearly on every line. The study translation and the parish book note stay at the foot of the card. Study page mirrored to `docs/study/` (artifact version 1796415056-5312).
 - **Start here** note at the top of `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`, pointing to the plan for the course going on after Week 24 (#82). A rule against tool or AI branding in issues, pull requests, comments, commits and files.

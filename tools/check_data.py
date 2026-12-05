@@ -55,6 +55,11 @@ for p in (p for p in pages if p["id"].startswith("feast-")):
     bad += hymn_page(p)
     if p["id"][6:] not in feast_keys:
         bad.append(f"data.json {p['id']}: feast-<key> needs a feast key that churchcal gives")
+for p in (p for p in pages if p["id"].startswith("sunday-")):
+    bad += hymn_page(p)
+for k, v in send_lesson.SUNDAY_PAGES.items():
+    if v not in {p["id"] for p in pages}:
+        bad.append(f"send_lesson.py SUNDAY_PAGES: no page {v} in data.json")
 for p in tone_pages:
     bad += hymn_page(p)
     n = p["id"][5:]

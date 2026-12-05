@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first. Dates are Paci
 ## [Unreleased]
 
 ### Added
+- **Thomas Sunday** (the Sunday after Pascha) teaches its own apolytikion, "The tomb being sealed", instead of the First Tone resurrection apolytikion, as the Chant Stand prints for that Sunday. New page `sunday-thomas` in `data.json`, from the [Chant Stand, Divine Liturgy of April 19, 2026](https://dcs.goarch.org/goa_2026/dcs/h/s/2026/04/19/li/gr-en/index.html). Anki decks 8 and All sets rebuilt.
 - The tracing page checks the jsPDF file it loads from the CDN against a fixed checksum (`integrity`), so a changed file is not run (#36, from t2operator's #73).
 - **Transliteration and English under each line** of every lesson card on the study page: the book's transliteration and the English for that line sit directly under the Greek, blurred until the line is tapped; a second tap blurs them again. The **Transliteration** and **English** switches show them clearly on every line. The study translation and the parish book note stay at the foot of the card. Study page mirrored to `docs/study/` (artifact version 1796415056-5312).
 - **Start here** note at the top of `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md`, pointing to the plan for the course going on after Week 24 (#82). A rule against tool or AI branding in issues, pull requests, comments, commits and files.

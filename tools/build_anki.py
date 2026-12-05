@@ -33,7 +33,7 @@ SETS = [
     ('var', 'What changes', 22, 24, True),
     ('hymns', 'Sunday and feast hymns', None, None, False),
 ]
-HYMN_PAGES = ('tone-', 'feast-')
+HYMN_PAGES = ('tone-', 'feast-', 'sunday-')
 MODEL_ID = 1733010001
 DECK_BASE = 1733010100
 

@@ -37,11 +37,19 @@ for t in texts:
         eq("the first spelling is the usual one: " + t, forms[0], ba.spoken(t))
     if len(forms) != len(set(forms)) or not 1 <= len(forms) <= 4:
         eq("spellings are few and all different: " + t, forms, "1 to 4 different spellings")
+    said = ba.NUMBER.sub("", t)  # the text without "1." and "(3)", which the voice is not given
     for f in forms:
-        if letters(f.rstrip(".")) != letters(t).rstrip(".") and letters(f) != letters(t):
-            eq("a spelling keeps every letter and every other sign: " + t, f, t)
+        if letters(f.rstrip(".")) != letters(said).rstrip(".") and letters(f) != letters(said):
+            eq("a spelling keeps every letter and every other sign: " + t, f, said)
         if re.search("[ἀ-῿̀̓̔͂ͅ]", unicodedata.normalize("NFD", f)):
             eq("a spelling has no polytonic letter or mark: " + t, f, "modern letters only")
+        if re.search(r"\d", f):
+            eq("a spelling has no number for the voice to read out: " + t, f, "no digits")
+    # A word of one syllable made only of vowels has no accent, except the word for "or".
+    for w in forms[0].split(" "):
+        plain = "".join(c for c in unicodedata.normalize("NFD", w.lower()) if unicodedata.category(c)[0] == "L")
+        if accents(w) and syllables(w) == 1 and ba.ONLY_VOWELS.fullmatch(plain) and plain != "η":
+            eq("no accent on a one-syllable word of vowels: " + t, w, "unaccented")
     usual, mod = forms[0], ba.modern(forms[0])
     changed_by_modern += usual != mod
     uw, mw = usual.split(" "), mod.split(" ")
@@ -98,6 +106,40 @@ if phrase:
 for t in [x for x in texts if x[-1:] in ",."][:50]:
     if any(s.endswith((",.", "..")) for s in ba.spellings(t)):
         eq("no full stop after punctuation: " + t, ba.spellings(t), "no doubled punctuation")
+
+# Numbers: sixteen texts carry "1." to "12." or "(3)", and the voice is given none of them.
+numbered = [t for t in texts if re.search(r"\d", t)]
+eq("texts with a number", len(numbered), 16)
+eq("each is given to the voice without it", [t for t in numbered if ba.NUMBER.sub("", t) == t or re.search(r"[\d()]", ba.spoken(t))], [])
+
+# Which recordings are made again: only those whose own spelling changed since they were made.
+import json, tempfile, pathlib
+real_out = ba.OUT
+plainest = next(t for t in texts if ba.spoken(t) == t)                      # no marks at all: never made again
+poly = next(t for t in texts if ba.spoken_v2(t) != t and ba.spoken(t) == ba.spoken_v2(t))  # changed at 2, not at 3
+num = numbered[0]                                                         # changed at 3
+tmp = pathlib.Path(tempfile.mkdtemp())
+entries = {"v1 plain": (plainest, 1), "v1 polytonic": (poly, 1), "v2 polytonic": (poly, 2), "v2 number": (num, 2), "v3 number": (num, 3)}
+(tmp / "index.json").write_text(json.dumps({k: [t, 0, v] for k, (t, v) in entries.items()}, ensure_ascii=False), encoding="utf-8")
+for k in entries:
+    (tmp / f"{k}.mp3").write_bytes(b"x")
+ba.OUT = tmp; ba.FRESH.clear(); ba.MADE.clear()
+ba.load_fresh()
+eq("fresh recordings", sorted(ba.FRESH), ["v1 plain", "v2 polytonic", "v3 number"])
+ba.write_index([])
+eq("a recording keeps the version it was made at", {k: v[2] for k, v in json.loads((tmp / "index.json").read_text(encoding="utf-8")).items()},
+   {k: v for k, (t, v) in entries.items()})
+ba.OUT = real_out; ba.FRESH.clear(); ba.MADE.clear()
+ba.load_fresh()
+todo = [t for t in texts if ba.line_id(t) not in ba.FRESH]
+# A text is recorded if it has no recording yet, or if the spelling its recording was made from is not the one
+# it gets now. New texts (lessons added since the last recording run) have no recording yet.
+made = json.loads((real_out / "index.json").read_text(encoding="utf-8"))
+def spelled_at(t, v):
+    return t if v == 1 else ba.spoken_v2(t) if v == 2 else ba.spoken(t)
+want = [t for t in texts if ba.line_id(t) not in made or spelled_at(t, made[ba.line_id(t)][2]) != ba.spoken(t)]
+eq("to record after this change: new texts, and the texts whose spelling changed", sorted(todo), sorted(want))
+eq("the numbered texts that have a recording are made again", [t for t in numbered if ba.line_id(t) in made and t not in todo], [])
 
 # The request carries the spelling exactly, with the three XML signs written safely.
 eq("request holds the spelling", ba.ssml("a & b < c") .count("a &amp; b &lt; c"), 1)

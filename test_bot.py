@@ -52,15 +52,14 @@ eq("next run: something to save", bot.due(state, at(MON, 9, 1)), True)
 eq("next run: marked", state["subs"]["a"].get("ls"), MON.isoformat())
 eq("no second copy", (bot.due(state, at(MON, 9, 2)), [c for c, _ in sent]), (False, ["a"]))
 
-# The closing message turns lessons off only once it has been delivered.
-state = subs("a", start=MON - dt.timedelta(days=24 * 7))
-fail.add("a")
-bot.due(state, at(MON, 9, 30))
-eq("closing message failed: lessons stay on", state["subs"]["a"]["l"], True)
-fail.clear()
-next_run()
-bot.due(state, at(MON, 9, 35))
-eq("closing message delivered: lessons off", state["subs"]["a"]["l"], False)
+# After the weeks of lessons the daily lesson goes on: Week 25 and Week 200 each get a lesson, with an Open and a Done button.
+for wk in (25, 200):
+    state = subs("a", start=MON - dt.timedelta(weeks=wk - 1))
+    del sent[:]
+    eq(f"Week {wk}: a lesson goes out", (bot.due(state, at(MON, 9, 30)), state["subs"]["a"]["l"], sent[-1][1].startswith(f"<b>Week {wk} · Mon</b>")), (True, True, True))
+    eq(f"Week {wk}: the course page itself", bot.lesson_kb(state["subs"]["a"], wk)["inline_keyboard"][0][0]["url"], bot.send_lesson.COURSE)
+    text, kb = bot.progress(state["subs"]["a"], MON)
+    eq(f"Week {wk}: progress counts the Sunday weeks on their own", f"and 0 of the {wk - 24} Sunday week" in text, True)
 
 # /next sends the next lesson not yet sent and skips none. Each check names the day of the course that went out:
 # 0 is Week 1, day 1.
@@ -142,7 +141,13 @@ bot.due(state, at(MON, 8, 56))
 before = dict(state["subs"]["a"])
 del sent[:]
 cmd(state, "/next", MON)
-eq("/next after the last lesson: says so, changes nothing", (sent[0][1][:28], state["subs"]["a"]), ("You've finished all 24 weeks", before))
+eq("/next after the last lesson: Week 25 begins", sent[0][1][:20], "<b>Week 25 · Mon</b>")
+
+# Done works for a week after the lessons, and not for a week still to come.
+state = subs("a", start=MON - dt.timedelta(weeks=29))
+tap(state, "w:30", MON)
+tap(state, "w:31", MON)
+eq("Done on Week 30, not on Week 31", state["subs"]["a"].get("w"), [30])
 
 state = subs("a", start=MON)   # a pause date left over while lessons are on does not count
 state["subs"]["a"]["pz"] = MON.isoformat()
@@ -170,7 +175,7 @@ bot.due(state, at(TUE, 8, 55))
 eq("reminder: not sent again", len(sent), 3)
 
 # A feast add-on goes out once, a week before its feast, ahead of that day's lesson.
-# The day after Week 24 the channel gets a closing post.
+# The day after Week 24 the channel gets a note that the course goes on.
 sl = bot.send_lesson
 with_services("[]")
 want = {dt.date(2026, 12, 18): "<b>Add-on A", dt.date(2026, 12, 30): "<b>Add-on B", dt.date(2027, 3, 8): "<b>Add-on C"}
@@ -189,8 +194,10 @@ del sent[:]
 bot.handle(state, {"message": {"chat": {"id": "a", "type": "private"}, "text": "/today"}}, dt.date(2026, 12, 18))
 eq("/today repeats the lesson without the add-on", [h.split(" · ")[0] for _, h in sent], ["<b>Week 2"])
 last = sl.CHANNEL_START + dt.timedelta(days=24 * 7)
-eq("the channel's closing post: the day after Week 24 only", [len(sl.closing(last + dt.timedelta(days=n))) for n in (-1, 0, 1)], [0, 1, 0])
-eq("the closing post links the bot and the course page", [x in sl.closing(last)[0] for x in (sl.BOT, sl.COURSE)], [True, True])
+eq("the note that the course goes on: the day after Week 24 only", [len(sl.closing(last + dt.timedelta(days=n))) for n in (-1, 0, 1)], [0, 1, 0])
+eq("the note links the bot and the course page", [x in sl.closing(last)[0] for x in (sl.BOT, sl.COURSE)], [True, True])
+eq("the note does not say the course is over", [x in sl.closing(last)[0] for x in ("complete", "goes on")], [False, True])
+eq("the add-ons go out in later years too", sl.addon(dt.date(2027, 12, 18))[0].split(" · ")[0], "<b>Add-on A")
 
 # The clock time in a reminder.
 for hhmm, want in (("09:00", "9:00 AM"), ("10:00", "10:00 AM"), ("12:05", "12:05 PM"), ("18:00", "6:00 PM")):
@@ -286,6 +293,107 @@ head, text = lesson(SUN, TUE)                   # a day behind: day 6 falls on a
 eq("a day behind: Sunday brings day 6", head, "Week 1 · Day 6")
 eq("a day behind: the preview is for the Sunday after", "Preview Sunday Dec 20" in text, True)
 eq("a day behind: Monday brings day 7, without service times", "Orthros" in lesson(SUN + dt.timedelta(days=1), TUE)[1], False)
+
+# After Week 24 the channel's lessons go on. Each week follows its Sunday and brings that Sunday's hymn.
+# The hymn pages here are stand-ins made from a card of Lesson 23, so the checks hold whatever pages data.json has.
+cal, real = sl.churchcal, dict(sl.pages())
+card = next(b for b in sl.lesson(23)["blocks"] if b["t"] == "greek")
+TONES = [f"tone-{n}" for n in range(1, 9)]
+
+def with_pages(*ids):
+    """Give send_lesson the pages of data.json without any hymn pages of its own, and a stand-in for each of these ids."""
+    sl._pages.clear()
+    sl._pages.update({k: v for k, v in real.items() if not k.startswith(("tone-", "feast-"))})
+    sl._pages.update({i: {"id": i, "title": i, "blocks": [dict(card, cap=i)]} for i in ids})
+
+def hymn(sunday):
+    """The cards that make up the text of the week ending on this Sunday."""
+    return [b["cap"] for b in sl.hymn_of_week(sunday)]
+
+def sunday_of(day):
+    return day + dt.timedelta(days=(6 - day.weekday()) % 7)
+
+def rows(text):
+    """How many rows a message gives in full: Greek in bold, transliteration, gloss."""
+    return text.count("\n<b>")
+
+eq("the channel has a lesson on the day after Week 24 and on every day after it",
+   [bool(sl.build(last + dt.timedelta(days=n))) for n in (0, 1, 6, 7, 400, 3000)], [True] * 6)
+
+with_pages(*TONES)
+run = [dt.date(2027, 9, 26) + dt.timedelta(weeks=k) for k in range(8)]   # eight Sundays in a row with no great feast in their weeks
+eq("the run of Sundays has no feast", {cal.day(s - dt.timedelta(days=n))["feastKey"] for s in run for n in range(7)}, {None})
+eq("a plain week: the hymn of its Sunday's tone", [hymn(s) for s in run], [[f"tone-{cal.day(s)['tone']}"] for s in run])
+eq("eight Sundays in a row bring all eight tones", sorted(cal.day(s)["tone"] for s in run), list(range(1, 9)))
+eq("a Sunday that has no name: its tone heads the week",
+   (cal.day(run[0])["sunday"], lesson(run[0], sl.CHANNEL_START)[1].split("\n")[0].split("</b> · ")[1]), (None, cal.day(run[0])["toneName"]))
+
+dormition = sunday_of(dt.date(2027, 8, 15))
+eq("a great feast in the week, with no page for it: the tone's hymn", hymn(dormition), [f"tone-{cal.day(dormition)['tone']}"])
+with_pages("feast-dormition", *TONES)
+eq("a great feast in the week: its apolytikion", hymn(dormition), ["feast-dormition"])
+eq("the week before it is a plain week", hymn(dormition - dt.timedelta(days=7)), [f"tone-{cal.day(dormition - dt.timedelta(days=7))['tone']}"])
+both = sunday_of(dt.date(2029, 1, 1))                                     # January 1 and January 6, 2029 fall in one week
+addon_b = [b["cap"] for b in real["addon-b"]["blocks"] if b["t"] == "greek"]
+eq("two feasts in one week, the earlier without a page: the later one's", hymn(both), addon_b)
+with_pages("feast-circumcision", *TONES)
+eq("two feasts in one week: the earlier one's", hymn(both), ["feast-circumcision"])
+eq("Christmas week: the add-on's apolytikion, not a copy of it",
+   hymn(sunday_of(dt.date(2027, 12, 25))), [b["cap"] for b in real["addon-a"]["blocks"] if b["t"] == "greek"])
+
+pascha = dt.date.fromisoformat(cal.day(dt.date(2028, 6, 1))["pascha"])
+troparion = next(b for b in sl.lesson(7)["blocks"] if b.get("cap") == "The Paschal troparion")
+eq("the week that ends on Pascha: the Paschal troparion of Lesson 7", hymn(pascha), ["The Paschal troparion"])
+head, text = lesson(pascha - dt.timedelta(days=6), sl.CHANNEL_START)
+eq("its Monday brings the first row, headed by Pascha",
+   (troparion["rows"][0][0] in text, text.split("\n")[0].endswith(cal.day(pascha)["sunday"]), rows(text)), (True, True, 1 + 2))
+palm = pascha - dt.timedelta(days=7)
+eq("Palm Sunday has no tone: with no page of its own the week has no new text", (cal.day(palm)["tone"], hymn(palm)), (None, []))
+with_pages("feast-lent", "feast-palm", *TONES)
+orthodoxy = pascha - dt.timedelta(days=42)                                # the Sunday that ends the first week of Great Lent
+eq("the first day of Great Lent is in the calendar but is not a feast: the tone's hymn",
+   (cal.day(orthodoxy - dt.timedelta(days=6))["feastKey"], hymn(orthodoxy)), ("lent", [f"tone-{cal.day(orthodoxy)['tone']}"]))
+eq("Palm Sunday with a page of its own: that page", hymn(palm), ["feast-palm"])
+
+with_pages()                                                              # no hymn pages at all
+monday = run[1] - dt.timedelta(days=6)                                    # a week whose Sunday has a name
+texts = [sl.build(monday + dt.timedelta(days=n))[0] for n in range(5)]
+eq("a week whose hymn page is missing: no error, no new text, two rows of review a day",
+   (hymn(run[1]), [sl.NO_TEXT in t for t in texts], [rows(t) for t in texts]), ([], [True] * 5, [2] * 5))
+
+with_pages(*TONES)                                                        # the stand-in hymn has twelve rows
+week = [lesson(monday + dt.timedelta(days=n), sl.CHANNEL_START) for n in range(7)]
+number = (monday - sl.CHANNEL_START).days // 7 + 1
+eq("a week after Week 24: headed by its number, the day and the Sunday's name",
+   [t.split("\n")[0] for _, t in week], [f"<b>Week {number} · {d}</b> · {cal.day(run[1])['sunday']}" for d in sl.DAYS])
+eq("Monday to Thursday: the hymn in four parts, each with two rows of review", [rows(t) for _, t in week[:4]], [3 + 2] * 4)
+eq("Friday: the whole hymn to read aloud, then two rows of review",
+   ("Read the whole text aloud" in week[4][1], all(r[0] in week[4][1] for r in card["rows"]), rows(week[4][1])), (True, True, 2))
+eq("Saturday: the Sunday's name and tone, and that day on the Chant Stand",
+   [x in week[5][1] for x in (f"Preview Sunday {run[1]:%b} {run[1].day}", cal.day(run[1])["sunday"], cal.day(run[1])["toneName"],
+                              f"https://dcs.goarch.org/goa/dcs/indexes/{run[1]:%Y%m%d}.html")], [True] * 4)
+eq("Saturday and Sunday: no rows", ([rows(t) for _, t in week[5:]], "No new cards." in week[6][1]), ([0, 0], True))
+
+# The review rows come from the Greek texts of Lessons 1 to 24, in order, and depend on the date alone.
+greek = [r for n in range(1, 25) for b in sl.lesson(n)["blocks"] if b["t"] == "greek" for r in b["rows"]]
+days = [last + dt.timedelta(days=n) for n in range(7 * (len(greek) // 10 + 1))]
+seen = [r for d in days if d.weekday() < 5 for _, _, r in sl.review(d)]
+eq("review: two rows each weekday from the first row of Lesson 1, every row in its turn", seen[:len(greek)], greek)
+eq("review: then it starts again", seen[len(greek):len(greek) + 2], greek[:2] if len(greek) % 2 == 0 else [greek[-1], greek[0]])
+eq("review: a Saturday or Sunday has Friday's rows", [sl.review(last + dt.timedelta(days=n)) for n in (5, 6)], [sl.review(last + dt.timedelta(days=4))] * 2)
+ahead = sl.CHANNEL_START - dt.timedelta(weeks=3, days=2)                  # another reader, weeks ahead and off the calendar week
+ours, theirs = (sl.build(monday + dt.timedelta(days=1), s)[0] for s in (sl.CHANNEL_START, ahead))
+eq("review: the same rows for every reader on the same day",
+   (ours.split("\n")[0] == theirs.split("\n")[0], ours[ours.index("<u>Review"):]), (False, theirs[theirs.index("<u>Review"):]))
+
+# Off the calendar week, a week follows the first Sunday on or after its first day, and keeps it all week.
+first_day = monday + dt.timedelta(days=2)                                 # a week that begins on a Wednesday
+own = [sl.build(first_day + dt.timedelta(days=n), first_day - dt.timedelta(weeks=30))[0].split("\n")[0] for n in range(7)]
+eq("off the calendar week: one Sunday heads all seven days", [h.split("</b> · ")[1] for h in own], [cal.day(run[1])["sunday"]] * 7)
+eq("off the calendar week: headed by number", [h.split("</b>")[0] for h in own], [f"<b>Week 31 · Day {n}" for n in range(1, 8)])
+
+sl._pages.clear()
+sl._pages.update(real)
 
 # A server error from Telegram is tried again.
 calls = []

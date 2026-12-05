@@ -103,7 +103,7 @@ def spoken(text):
     like Ἀμήν came out as "min". It gets the same text with breathings and iota subscripts dropped and every
     accent written as the one modern Greek uses. Only the voice sees this; the stored text, the file name and
     everything on the page stay exactly as printed."""
-    d = unicodedata.normalize("NFD", text)
+    d = unicodedata.normalize("NFD", text.replace("*", ""))  # the book's footnote asterisk is not read aloud
     d = re.sub("[\u0313\u0314\u0343\u0345\u1fbd\u1fbf\u1ffe]", "", d)  # breathings, koronis, iota subscript
     d = re.sub("[\u0300\u0342\u0341]", "\u0301", d)  # grave and circumflex -> acute (tonos)
     d = re.sub("\u0301+", "\u0301", d)

@@ -36,7 +36,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: ο�
 | `churchcal.js`, `churchcal.py` | Church calendar for any date: Pascha, fixed and movable feasts, named Sundays, fasting level and tone of the week. Same results in the browser and in the bot |
 | `test_churchcal.js`, `test_churchcal.py`, `churchcal_checks.json` | Checks the calendar against published values and that both versions agree |
 | `.github/workflows/daily.yml` | Runs the send every day at 8:56 AM Pacific |
-| `bot.py`, `.github/workflows/bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders, every 5 minutes |
+| `bot.py`, `.github/workflows/bot.yml` | Personal lessons, Start/Stop buttons and livestream reminders. Each run listens for 5.5 hours, then starts the next one, and starts the channel lesson at 8:56 AM Pacific |
 | `test_bot.py` | Checks the bot's scheduled sends with a stand-in for Telegram, so nothing is sent |
 | `tools/build_anki.py` | Builds the optional Anki decks in `docs/anki/` from `data.json` |
 | `tools/build_audio.py`, `.github/workflows/audio.yml` | Records the Greek on the study page (lesson lines and headings at normal and slow speed, words in notes and tables at normal speed) with the Azure Greek voice `el-GR-NestorasNeural` into `docs/study/audio/`. Run it from **Actions → Record Greek audio → Run workflow** after a lesson change; it records only new lines and opens a pull request |

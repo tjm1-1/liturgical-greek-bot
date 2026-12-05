@@ -35,7 +35,7 @@ LESSON_AT = parish.P.lesson_time
 LEAD = dt.timedelta(minutes=15)       # reminder goes out this long before
 LATE = dt.timedelta(minutes=30)       # still send this long after start
 HORIZON = dt.timedelta(minutes=8)     # a run waits for events this close
-MIN_RUN = dt.timedelta(minutes=2)     # and listens for taps at least this long
+MIN_RUN = dt.timedelta(minutes=float(os.environ.get("RUN_MINUTES") or 2))  # and listens for taps at least this long
 BRANCH = "bot-state"
 STATE_FILE = "state.bin"
 META = 5  # bump to re-send the bot's description and command list

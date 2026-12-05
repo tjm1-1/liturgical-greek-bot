@@ -303,7 +303,7 @@ TONES = [f"tone-{n}" for n in range(1, 9)]
 def with_pages(*ids):
     """Give send_lesson the pages of data.json without any hymn pages of its own, and a stand-in for each of these ids."""
     sl._pages.clear()
-    sl._pages.update({k: v for k, v in real.items() if not k.startswith(("tone-", "feast-"))})
+    sl._pages.update({k: v for k, v in real.items() if not k.startswith(("tone-", "feast-", "sunday-"))})
     sl._pages.update({i: {"id": i, "title": i, "blocks": [dict(card, cap=i)]} for i in ids})
 
 def hymn(sunday):
@@ -354,6 +354,11 @@ orthodoxy = pascha - dt.timedelta(days=42)                                # the 
 eq("the first day of Great Lent is in the calendar but is not a feast: the tone's hymn",
    (cal.day(orthodoxy - dt.timedelta(days=6))["feastKey"], hymn(orthodoxy)), ("lent", [f"tone-{cal.day(orthodoxy)['tone']}"]))
 eq("Palm Sunday with a page of its own: that page", hymn(palm), ["feast-palm"])
+thomas = pascha + dt.timedelta(days=7)
+eq("Thomas Sunday without its page: the tone's hymn", hymn(thomas), [f"tone-{cal.day(thomas)['tone']}"])
+with_pages("sunday-thomas", "feast-lent", "feast-palm", *TONES)
+eq("Thomas Sunday: its own apolytikion, not the tone's", hymn(thomas), ["sunday-thomas"])
+eq("the Sunday after it: the tone's hymn again", hymn(thomas + dt.timedelta(days=7)), [f"tone-{cal.day(thomas + dt.timedelta(days=7))['tone']}"])
 
 with_pages()                                                              # no hymn pages at all
 monday = run[1] - dt.timedelta(days=6)                                    # a week whose Sunday has a name

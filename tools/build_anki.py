@@ -20,7 +20,9 @@ import genanki
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'docs', 'anki')
 
-# Same sets as the study page (docs/study/index.html, FC.SETS).
+# Same sets as the study page (docs/study/index.html, FC.SETS): the lessons from one number to another,
+# with the feast add-ons where the last field says so. The last set has no lesson numbers: it takes the
+# hymns of the weeks after Week 24, the pages whose ids begin with one of HYMN_PAGES.
 SETS = [
     ('alpha', 'Alphabet and sounds', 1, 3, False),
     ('resp', "People's responses", 4, 7, False),
@@ -29,7 +31,9 @@ SETS = [
     ('dl3', 'Divine Liturgy, Part 3', 15, 17, False),
     ('vo', 'Vespers and Orthros', 18, 21, False),
     ('var', 'What changes', 22, 24, True),
+    ('hymns', 'Sunday and feast hymns', None, None, False),
 ]
+HYMN_PAGES = ('tone-', 'feast-')
 MODEL_ID = 1733010001
 DECK_BASE = 1733010100
 
@@ -75,7 +79,7 @@ e = html.escape
 def build_cards(pages):
     cards, by_lesson = {}, {}
     for p in pages:
-        key = p.get('num') or (p['id'] if p['id'].startswith('addon-') else None)
+        key = p.get('num') or (p['id'] if p['id'].startswith(('addon-',) + HYMN_PAGES) else None)
         if not key:
             continue
         lab = 'Lesson %d' % p['num'] if p.get('num') else (p.get('kicker') or p['title'])
@@ -108,7 +112,10 @@ def build_cards(pages):
 
 
 def set_ids(by_lesson, a, z, addons):
-    keys = list(range(a, z + 1)) + (['addon-a', 'addon-b', 'addon-c'] if addons else [])
+    if a is None:  # the hymns of the weeks after Week 24, in the order data.json has them
+        keys = [k for k in by_lesson if isinstance(k, str) and k.startswith(HYMN_PAGES)]
+    else:
+        keys = list(range(a, z + 1)) + (['addon-a', 'addon-b', 'addon-c'] if addons else [])
     out = []
     for k in keys:
         for cid in by_lesson.get(k, []):

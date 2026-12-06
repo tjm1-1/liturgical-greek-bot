@@ -45,7 +45,7 @@ KEYS = {
     "liturgy": (_time, "10:00"),                       # Sunday Divine Liturgy
     "service_book": (_text, "the service book"),       # "Follow along in the service book"
     "course_page": (_link, "https://tjm1-1.github.io/liturgical-greek-bot/study/"),
-    "bot": (_link, "https://t.me/AnnunciationBot"),    # named in the channel's closing post
+    "bot": (_link, "https://t.me/EnunciationBot"),    # named in the channel's closing post
     "channel_start": (datetime.date.fromisoformat, "2026-11-30"),  # Week 1 of the channel; a Monday
 }
 

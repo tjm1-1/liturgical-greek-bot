@@ -4,6 +4,9 @@ All notable changes to the Liturgical Greek course, newest first.
 
 ## [Unreleased]
 
+### Changed
+- The personal bot is now [t.me/EnunciationBot](https://t.me/EnunciationBot), in the README, the how-to page, the study page and `bot/parish.json`. Study page mirrored to `docs/study/` (artifact version 1796526002-3c90).
+
 ## [1.0.0] - 2026-12-05
 
 The repository starts afresh with the course as it stands: the 24-week course and the weeks after it in `data.json`, the study page in `docs/study/` with its recordings, the workbook, tracing sheets and Anki decks, the church calendar, the daily Telegram channel lesson and the personal bot. Earlier history is not carried over.

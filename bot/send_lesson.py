@@ -14,7 +14,6 @@ DCS = "https://dcs.goarch.org"
 CHANNEL_START = parish.P.channel_start  # Week 1 of the public channel; the bot uses each person's own start
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 BOOK = html.escape(parish.P.service_book)  # as in "Follow along in the service book"
-SUNDAY_TIMES = f"Orthros {parish.clock(parish.P.orthros, ampm=False)}, Liturgy {parish.clock(parish.P.liturgy, ampm=False)}."
 BOT = parish.P.bot  # the personal bot, named in the channel's closing post
 # The feast add-ons in data.json, by the calendar's key for the day each one leads up to. An add-on goes
 # out once, ADDON_LEAD days before that day, to the channel and to everyone who gets the daily lesson.
@@ -183,8 +182,8 @@ def build(day, start=CHANNEL_START):
         about = (f", {e(about)}" if about else "") + (f", {c['toneName']}" if c["tone"] else "")
         msgs = [head + f"\nPreview Sunday {sun:%b} {sun.day}{about}: open that Liturgy on the Digital Chant Stand and read the apolytikion and the first lines of the Gospel.\n{DCS}"]
     elif day.weekday() == 6:
-        msgs = [head + f"\nNo new cards. {SUNDAY_TIMES} Follow along in {BOOK}, then note which fixed texts you followed without the English."]
-    else:  # the week's last lesson on a day that is not a Sunday: no service times
+        msgs = [head + f"\nNo new cards. Follow along in {BOOK}, then note which fixed texts you followed without the English."]
+    else:  # the week's last lesson on a day that is not a Sunday
         msgs = [head + f"\nNo new cards. On Sunday, follow along in {BOOK}, then note which fixed texts you followed without the English."]
     msgs[-1] += foot
     # split anything over Telegram's 4096 limit on blank lines

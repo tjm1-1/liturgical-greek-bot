@@ -282,7 +282,7 @@ SUN = MON + dt.timedelta(days=6)                # Sunday, December 13, 2026
 for n, name in enumerate(bot.send_lesson.DAYS):
     eq("on the calendar week: headed " + name, lesson(MON + dt.timedelta(days=n), MON)[0], "Week 1 · " + name)
 eq("on the calendar week: Saturday previews the next day", "Preview Sunday Dec 13" in lesson(SUN - dt.timedelta(days=1), MON)[1], True)
-eq("on the calendar week: Sunday has the service times", "Orthros 9:00, Liturgy 10:00" in lesson(SUN, MON)[1], True)
+eq("on the calendar week: Sunday gives no service times", ("Orthros" in lesson(SUN, MON)[1], "No new cards. Follow along" in lesson(SUN, MON)[1]), (False, True))
 early = MON - dt.timedelta(days=1)              # one /next: Week 1 began a day early, on a Sunday
 head, text = lesson(MON + dt.timedelta(days=4), early)
 eq("a day ahead: Friday brings day 6", head, "Week 1 · Day 6")
@@ -445,8 +445,8 @@ eq("the channel and the bot's lesson both at 9:00", (parish.clock(parish.P.chann
 eq("button labels built from the settings", [label for _, label in bot.TOGGLES],
    ["Daily lesson, 9:00 AM", "Sunday Orthros reminder, 8:45", "Sunday Liturgy reminder, 9:45", "Feast-day service reminders"])
 eq("the welcome names the lesson time", "every day at 9:00 AM UTC, and" in bot.welcome({"s": MON.isoformat()}, MON), True)
-eq("the Sunday lesson names the service times and the book",
-   "No new cards. Orthros 9:00, Liturgy 10:00. Follow along in the service book, then" in bot.send_lesson.build(MON + dt.timedelta(days=6), MON)[0], True)
+eq("the Sunday lesson names the book, not the service times",
+   "No new cards. Follow along in the service book, then" in bot.send_lesson.build(MON + dt.timedelta(days=6), MON)[0], True)
 eq("the built-in Sunday services", [(k, name, f"{start:%H:%M}") for _, k, name, start in bot.services_on(MON + dt.timedelta(days=6))],
    [("o", "Sunday Orthros", "09:00"), ("d", "Sunday Divine Liturgy", "10:00")])
 

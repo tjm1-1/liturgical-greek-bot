@@ -1061,7 +1061,7 @@ function blockHTML(b){
       let h='<div class="tbl">'+(b.cap?'<div class="cap">'+rich(b.cap)+'</div>':'')+'<table'+(stack?' class="stack" style="--lw:'+Math.min(13,Math.max(6,Math.max(...b.head.slice(1).map(x=>x.length))*.62+.5)).toFixed(1)+'em"':'')+'><thead><tr>'+b.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
       for(const r of b.rows){h+='<tr>'+r.map((c,i)=>{
         const cls = b.head[i]==='Transliteration'?'tl':(isGreek(c)&&c.length<60?'grc':'');
-        return '<td data-l="'+esc(b.head[i])+'"'+(cls?' class="'+cls+'"':'')+'><div>'+(CELLS[c]?gl(c,CELLS[c][0],CELLS[c][1]):(i===0&&(b.head[0]==='Letter'||b.head[0]==='Pair'))?rich(c)+SAY.pair(c):rich(c,1))+'</div></td>'}).join('')+'</tr>'}
+        return '<td data-l="'+esc(b.head[i])+'"'+(cls?' class="'+cls+'"':'')+'><div>'+(CELLS[c]?gl(c,CELLS[c][0],CELLS[c][1]):(i===0&&(b.head[0]==='Letter'||b.head[0]==='Pair'))?rich(c)+(/[A-Za-z]/.test(c)?'':SAY.pair(c)):rich(c,1))+'</div></td>'}).join('')+'</tr>'}
       return h+'</tbody></table></div>';
     }
     case 'weeks': {

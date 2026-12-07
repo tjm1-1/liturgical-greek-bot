@@ -20,7 +20,8 @@ eq("the page plays some Greek", len(texts) > 1000, True)
 MARKS = "̓̔̓ͅ᾽᾿῝́́͂"
 def letters(s):
     """A text with those marks, and the book's footnote asterisk, left out: what must never change, whatever the voice is given."""
-    return unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", s.replace("*", "")) if c not in MARKS))
+    s = re.sub("[\u02bc'\u2019]\\s*", "", s.replace("*", ""))  # a shortened word is joined to the next one
+    return unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", s) if c not in MARKS))
 def accents(s):
     return unicodedata.normalize("NFD", s).count("́")
 def syllables(word):
@@ -32,6 +33,8 @@ eq("vowel pattern is plain Greek", {ord(c) for c in ba.VOWEL_GROUP.pattern if c 
 
 changed_by_modern = 0
 for t in texts:
+    if ba.is_sound(t):
+        continue
     forms = ba.spellings(t)
     if forms[0] != ba.spoken(t):
         eq("the first spelling is the usual one: " + t, forms[0], ba.spoken(t))
@@ -136,10 +139,27 @@ todo = [t for t in texts if ba.line_id(t) not in ba.FRESH]
 # it gets now. New texts (lessons added since the last recording run) have no recording yet.
 made = json.loads((real_out / "index.json").read_text(encoding="utf-8"))
 def spelled_at(t, v):
-    return t if v == 1 else ba.spoken_v2(t) if v == 2 else ba.spoken(t)
+    return ba.SPELLING[v](t)
 want = [t for t in texts if ba.line_id(t) not in made or spelled_at(t, made[ba.line_id(t)][2]) != ba.spoken(t)]
 eq("to record after this change: new texts, and the texts whose spelling changed", sorted(todo), sorted(want))
 eq("the numbered texts recorded before version 3 are made again", [t for t in numbered if ba.line_id(t) in made and made[ba.line_id(t)][2] < 3 and t not in todo], [])
+
+# Letters and letter pairs: the voice is given their sound, not their name, and a row named in English is not read.
+sound = [t for t in texts if ba.is_sound(t)]
+eq("every letter, pair and lone shortened word is given as sounds", len(sound) >= 40, True)
+eq("no text with English words is read", [t for t in texts if ba.LATIN.search(t)], [])
+for t in sound:
+    f = ba.spellings(t)
+    eq("one spelling, all sounds: " + t, len(f) == 1 and all(ba.SOUND_TOKEN.fullmatch(x) for x in f[0].split(", ")), True)
+    eq("the request holds a phoneme for each: " + t, ba.ssml(f[0]).count("<phoneme alphabet='ipa' ph="), len(f[0].split(", ")))
+letter_rows = [t for t in sound if len(t.split()) == 2 and len(t) == 3]
+eq("the 23 letters of two shapes say their sound once", len(letter_rows) == 23 and all(ba.spoken(t).count("/") == 2 for t in letter_rows), True)
+eq("the sounds use only the voice's el-GR symbols",
+   set("".join(re.findall(r"/([^/]+)/", " ".join(ba.spoken(t) for t in sound)))) <= set("aeiouvɣðzθklmnpɾstfxsbdg"), True)
+# A word shortened with an apostrophe is said joined to the next word.
+elided = [t for t in texts if re.search("[\u02bc'\u2019] ", t) and not ba.is_sound(t)]
+eq("texts with a shortened word", len(elided) > 10, True)
+eq("none keeps the apostrophe for the voice", [t for t in elided if re.search("[\u02bc'\u2019]", ba.spoken(t))], [])
 
 # The request carries the spelling exactly, with the three XML signs written safely.
 eq("request holds the spelling", ba.ssml("a & b < c") .count("a &amp; b &lt; c"), 1)

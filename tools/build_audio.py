@@ -34,8 +34,9 @@ SLOW = "-30%"
 FORMAT = "audio-24khz-48kbitrate-mono-mp3"
 # What the voice is given has changed twice (see SPELLING). A recording is made again only if the spelling of
 # its own text changed since the version it was made at. 2: the monotonic spelling. 3: numbers are not read
-# out, and a one-syllable word made only of vowels has no accent.
-VERSION = 3
+# out, and a one-syllable word made only of vowels has no accent. 4: a word shortened with an apostrophe is
+# joined to the next word, and letters, letter pairs and a lone shortened word are given as sounds (see SOUNDS).
+VERSION = 4
 GAP = 3.2  # seconds between requests; the free tier allows 20 a minute
 
 
@@ -89,16 +90,62 @@ def played_lines():
                             lines.setdefault(r[0], None)
                 elif b.get("t") == "table" and (b.get("head") or [""])[0] in ("Letter", "Pair"):
                     for r in b.get("rows", []):
-                        if r and r[0]:
+                        if r and r[0] and not LATIN.search(r[0]):  # a row named in English is not read aloud
                             lines.setdefault(r[0], None)
+                            SOUND_ROWS.add(r[0])
             walk(page)
     if PAGE.exists():
-        for m in PAGE_LIT.finditer(PAGE.read_text(encoding="utf-8")):
+        html = PAGE.read_text(encoding="utf-8")
+        for m in PAGE_LIT.finditer(html):
             t = m.group(1)
+            if "fonts.load" in html[max(0, m.start() - 80):m.start()]:  # a sample the page uses to load its font
+                continue
             if len(re.findall(f"[{G}]", t)) >= 2:
                 lines.setdefault(t, None)
     lines = list(lines)
     return lines, [t for t in words if t not in set(lines)]
+
+
+LATIN = re.compile("[A-Za-z]")
+SOUND_ROWS = set()  # the first cell of each row of a Letter or Pair table: filled in by played_lines()
+ELIDED = re.compile(f"^[{G}]+[\u02bc'\u2019]$")  # a word on its own that lost its last vowel (an apostrophe)
+JOIN = re.compile(f"([{G}])[\u02bc'\u2019]\\s+(?=[{G}])")  # a shortened word and the word after it
+# The sound of each letter and letter pair, in the IPA symbols the voice knows for el-GR, so that the voice says the
+# sound and not the letter's name. Longest first.
+IPA = [("ου", "u"), ("ει", "i"), ("οι", "i"), ("υι", "i"), ("αι", "e"), ("αυ", "av"), ("ευ", "ev"),
+       ("μπ", "mb"), ("ντ", "nd"), ("γγ", "ng"), ("γκ", "ng"), ("γχ", "nx"),
+       ("α", "a"), ("β", "v"), ("γ", "\u0263"), ("δ", "\u00f0"), ("ε", "e"), ("ζ", "z"), ("η", "i"), ("θ", "\u03b8"),
+       ("ι", "i"), ("κ", "k"), ("λ", "l"), ("μ", "m"), ("ν", "n"), ("ξ", "ks"), ("ο", "o"), ("π", "p"), ("ρ", "\u027e"),
+       ("σ", "s"), ("ς", "s"), ("τ", "t"), ("υ", "i"), ("φ", "f"), ("χ", "x"), ("ψ", "ps"), ("ω", "o")]
+SOUND_TOKEN = re.compile(r"/([^/\s]+)/(\S+)")
+
+
+def ipa(item):
+    """The sound of a letter, a letter pair or a short word, in IPA."""
+    s, out = _letters(unicodedata.normalize("NFD", item)), ""
+    while s:
+        for g, sound in IPA:
+            if s.startswith(g):
+                out, s = out + sound, s[len(g):]
+                break
+        else:
+            raise ValueError(f"no sound for {s[0]!r} in {item!r}")
+    return out
+
+
+def is_sound(text):
+    """A text the voice is given as sounds: a row of a Letter or Pair table, or a shortened word on its own."""
+    return text in SOUND_ROWS or bool(ELIDED.match(text))
+
+
+def sounds(text):
+    """Each different letter or pair in the text, as /sound/letters, with a comma between. "Β β" says v once."""
+    items = []
+    for it in re.split(r"[,\s]+", text):
+        it = _letters(unicodedata.normalize("NFD", it)).replace("\u02bc", "")
+        if it and it not in items:
+            items.append(it)
+    return ", ".join(f"/{ipa(it)}/{it}" for it in items)
 
 
 WORD = re.compile(f"[{G}]+")
@@ -131,7 +178,16 @@ def _unaccent(m, only_vowels):
 
 
 def spoken(text):
-    """The spelling the voice is given. Only the voice sees it; the stored text, the file name and everything
+    """What the voice is given at version 4: spoken_v3(text), with a word shortened with an apostrophe joined to
+    the next word (the voice read the shortened word letter by letter), and the sounds() of a letter, a letter pair
+    or a shortened word on its own (the voice says a letter's name, not its sound)."""
+    if is_sound(text):
+        return sounds(text)
+    return JOIN.sub(r"\1", spoken_v3(text))
+
+
+def spoken_v3(text):
+    """The spelling the voice is given at version 3. Only the voice sees it; the stored text, the file name and everything
     on the page stay exactly as printed. It is spoken_v2(text), with two things the recordings showed:
 
     - The voice reads a number aloud. So the "1." before an article of the Creed and the "(3)" after a line
@@ -163,6 +219,8 @@ def spellings(text):
     text is recorded from it. The others are only for a text the voice answers with no sound: the same with
     one-syllable words unaccented, then each of the two closed with a full stop."""
     first = spoken(text)
+    if is_sound(text):
+        return [first]
     forms = [first, modern(first)]
     forms += [f + "." for f in forms if f[-1:].isalpha()]
     return list(dict.fromkeys(forms))
@@ -186,7 +244,7 @@ def record(text, rate, ask):
 
 def ssml(say, rate=None):
     """The request for one spelling, exactly as spellings() gives it."""
-    body = escape(say)
+    body = SOUND_TOKEN.sub(lambda m: f"<phoneme alphabet='ipa' ph='{m.group(1)}'>{m.group(2)}</phoneme>", escape(say))
     if rate:
         body = f"<prosody rate='{rate}'>{body}</prosody>"
     return (
@@ -225,7 +283,7 @@ def synth(key, region, say, rate):
             raise RuntimeError(str(e.reason)) from None
 
 
-SPELLING = {1: lambda text: text, 2: spoken_v2, 3: spoken}  # what the voice was given at each version
+SPELLING = {1: lambda text: text, 2: spoken_v2, 3: spoken_v3, 4: spoken}  # what the voice was given at each version
 FRESH = set()  # ids whose recording was made from the spelling the voice is given now
 MADE = {}  # id -> the version its recording was made at
 
@@ -276,8 +334,8 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    load_fresh()
     lines, words = played_lines()
+    load_fresh()
     jobs = [(t, True) for t in lines] + [(t, False) for t in words]
     ids = {}
     for t, _ in jobs:

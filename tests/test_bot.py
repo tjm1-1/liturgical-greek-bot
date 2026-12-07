@@ -45,10 +45,10 @@ with_services("[]")
 # A lesson that fails to send is not marked as sent. It waits for the next run and goes out then.
 state = subs("a", start=MON)
 fail.add("a")
-eq("failed lesson: nothing to save", bot.due(state, at(MON, 8, 56)), False)
+eq("failed lesson: nothing to save", bot.due(state, at(MON, 9, 0)), False)
 eq("failed lesson: not marked", state["subs"]["a"].get("ls"), None)
 fail.clear()
-eq("same run: not tried again", (bot.due(state, at(MON, 8, 57)), sent), (False, []))
+eq("same run: not tried again", (bot.due(state, at(MON, 9, 1)), sent), (False, []))
 next_run()
 eq("next run: something to save", bot.due(state, at(MON, 9, 1)), True)
 eq("next run: marked", state["subs"]["a"].get("ls"), MON.isoformat())
@@ -81,47 +81,47 @@ WED, FRI, SAT = (MON + dt.timedelta(days=n) for n in (2, 4, 5))
 real_api, bot.api = bot.api, lambda method, **params: {}
 
 state = subs("a", start=MON)   # before the morning lesson
-bot.due(state, at(MON, 8, 56))
+bot.due(state, at(MON, 9, 0))
 cmd(state, "/next", TUE)
 eq("/next before the morning lesson: Tuesday's own lesson", (course_day(state, TUE), state["subs"]["a"]["s"]), (1, MON.isoformat()))
 del sent[:]
-eq("the morning lesson does not go out twice", (bot.due(state, at(TUE, 8, 56)), sent), (False, []))
-bot.due(state, at(WED, 8, 56))
+eq("the morning lesson does not go out twice", (bot.due(state, at(TUE, 9, 0)), sent), (False, []))
+bot.due(state, at(WED, 9, 0))
 eq("Wednesday follows", course_day(state, WED), 2)
 
 state = subs("a", start=MON)   # after the morning lesson
 for day in (MON, TUE):
-    bot.due(state, at(day, 8, 56))
+    bot.due(state, at(day, 9, 0))
 cmd(state, "/next", TUE)
 eq("/next after the morning lesson: the one after it", course_day(state, TUE), 2)
 cmd(state, "/next", TUE)
 eq("/next again: the one after that", course_day(state, TUE), 3)
-bot.due(state, at(WED, 8, 56))
+bot.due(state, at(WED, 9, 0))
 eq("the morning lesson carries on from there", course_day(state, WED), 4)
 
 for off, on in (("/pause", "/resume"), ("t:l", "t:l")):   # paused by command, or with the Daily lesson button
     state = subs("a", start=MON)
     for day in (MON, TUE):
-        bot.due(state, at(day, 8, 56))
+        bot.due(state, at(day, 9, 0))
     (tap if off == "t:l" else cmd)(state, off, TUE)
-    eq(off + ": lessons off", (state["subs"]["a"]["l"], bot.due(state, at(WED, 8, 56))), (False, False))
+    eq(off + ": lessons off", (state["subs"]["a"]["l"], bot.due(state, at(WED, 9, 0))), (False, False))
     cmd(state, "/next", FRI)
     eq(off + ", then /next three days later: Wednesday's lesson", course_day(state, FRI), 2)
     cmd(state, "/next", FRI)
     eq(off + ", /next again: Thursday's lesson", course_day(state, FRI), 3)
-    eq(off + ": still paused", (state["subs"]["a"]["l"], bot.due(state, at(SAT, 8, 56))), (False, False))
+    eq(off + ": still paused", (state["subs"]["a"]["l"], bot.due(state, at(SAT, 9, 0))), (False, False))
     (tap if on == "t:l" else cmd)(state, on, SAT)
-    bot.due(state, at(SAT, 8, 56))
+    bot.due(state, at(SAT, 9, 0))
     eq(on + ": picks up at Friday's lesson", (state["subs"]["a"]["l"], course_day(state, SAT)), (True, 4))
 
 state = subs("a", start=MON)   # paused before that day's lesson, resumed the same day after /next
-bot.due(state, at(MON, 8, 56))
+bot.due(state, at(MON, 9, 0))
 cmd(state, "/pause", TUE)
 cmd(state, "/next", TUE)
 eq("paused before the lesson, /next: Tuesday's lesson", course_day(state, TUE), 1)
 cmd(state, "/resume", TUE)
-eq("resumed the same day: nothing more today", bot.due(state, at(TUE, 8, 56)), False)
-bot.due(state, at(WED, 8, 56))
+eq("resumed the same day: nothing more today", bot.due(state, at(TUE, 9, 0)), False)
+bot.due(state, at(WED, 9, 0))
 eq("and Wednesday's lesson the day after", course_day(state, WED), 2)
 
 state = subs("a", start=LATER)   # Week 1 has not begun
@@ -139,7 +139,7 @@ cmd(state, "/resume", TUE)
 eq("paused before Week 1, resumed after its Monday: the next Monday", state["subs"]["a"]["s"], (MON + dt.timedelta(days=7)).isoformat())
 
 state = subs("a", start=MON - dt.timedelta(days=24 * 7 - 1))   # the last day of the course
-bot.due(state, at(MON, 8, 56))
+bot.due(state, at(MON, 9, 0))
 before = dict(state["subs"]["a"])
 del sent[:]
 cmd(state, "/next", MON)
@@ -154,7 +154,7 @@ eq("Done on Week 30, not on Week 31", state["subs"]["a"].get("w"), [30])
 state = subs("a", start=MON)   # a pause date left over while lessons are on does not count
 state["subs"]["a"]["pz"] = MON.isoformat()
 for day in (MON, TUE, WED):
-    bot.due(state, at(day, 8, 56))
+    bot.due(state, at(day, 9, 0))
 cmd(state, "/next", WED)
 eq("lessons on with an old pause date: /next sends the one after today's", course_day(state, WED), 3)
 bot.api = real_api
@@ -189,7 +189,7 @@ for d in want:
 state = subs("a", "b", start=MON)
 state["subs"]["b"]["l"] = False
 del sent[:]
-bot.due(state, at(dt.date(2026, 12, 18), 8, 56))
+bot.due(state, at(dt.date(2026, 12, 18), 9, 0))
 eq("the bot sends the add-on, then the lesson, to those with the daily lesson on",
    [(c, h.split(" · ")[0]) for c, h in sent], [("a", "<b>Add-on A"), ("a", "<b>Week 2")])
 del sent[:]
@@ -251,7 +251,7 @@ bot.git, bot.TOKEN, bot.STATE_KEY, bot.rekey = real_git, "", "", False
 
 # Someone who blocked the bot is removed.
 state = subs("blocked", start=MON)
-eq("blocked: something to save", bot.due(state, at(MON, 8, 56)), True)
+eq("blocked: something to save", bot.due(state, at(MON, 9, 0)), True)
 eq("blocked: removed", state["subs"], {})
 
 # A bad entry in services.json is skipped with a warning. The other entries and the lessons still go out.
@@ -269,7 +269,7 @@ for text in ('[{"date": "2026-12-08", "time": "10:00", "name": "A"},]', '{"date"
         eq("unreadable file: no services, no error", bot.services_on(TUE), [])
 state = subs("a", start=MON)
 del sent[:]
-bot.due(state, at(TUE, 8, 56))
+bot.due(state, at(TUE, 9, 0))
 eq("the lesson still goes out", [c for c, _ in sent], ["a"])
 
 # Off the calendar week, lessons are headed by number and the two weekend lessons go by the real weekend.
@@ -441,10 +441,10 @@ eq("server error: three tries", len(calls), 3)
 # The parish's settings come from parish.json (example values) and the PARISH secret. With the file as it is, every label and message is built from it.
 import parish
 eq("settings file: nothing wrong with it", parish.read()[1], [])
-eq("the channel posts at 9:00, the bot's lesson at 8:56", (parish.clock(parish.P.channel_time), parish.clock(parish.P.lesson_time)), ("9:00 AM", "8:56 AM"))
+eq("the channel and the bot's lesson both at 9:00", (parish.clock(parish.P.channel_time), parish.clock(bot.LESSON_AT)), ("9:00 AM", "9:00 AM"))
 eq("button labels built from the settings", [label for _, label in bot.TOGGLES],
-   ["Daily lesson, 8:56 AM", "Sunday Orthros reminder, 8:45", "Sunday Liturgy reminder, 9:45", "Feast-day service reminders"])
-eq("the welcome names the lesson time", "every day at 8:56 AM UTC, and" in bot.welcome({"s": MON.isoformat()}, MON), True)
+   ["Daily lesson, 9:00 AM", "Sunday Orthros reminder, 8:45", "Sunday Liturgy reminder, 9:45", "Feast-day service reminders"])
+eq("the welcome names the lesson time", "every day at 9:00 AM UTC, and" in bot.welcome({"s": MON.isoformat()}, MON), True)
 eq("the Sunday lesson names the service times and the book",
    "No new cards. Orthros 9:00, Liturgy 10:00. Follow along in the service book, then" in bot.send_lesson.build(MON + dt.timedelta(days=6), MON)[0], True)
 eq("the built-in Sunday services", [(k, name, f"{start:%H:%M}") for _, k, name, start in bot.services_on(MON + dt.timedelta(days=6))],
@@ -454,10 +454,10 @@ eq("the built-in Sunday services", [(k, name, f"{start:%H:%M}") for _, k, name, 
 d = tempfile.mkdtemp()
 other = os.path.join(d, "parish.json")
 with open(other, "w", encoding="utf-8") as f:
-    json.dump({"timezone": "America/New_York", "timezone_name": "Eastern", "lesson_time": "07:30", "orthros": "08:15",
+    json.dump({"timezone": "America/New_York", "timezone_name": "Eastern", "channel_time": "07:30", "orthros": "08:15",
                "liturgy": "9.30", "service_book": "the green book", "channel_start": "2027-01-04", "chanel": "x"}, f)
 got, slips = parish.read(other)
-eq("another parish: its own values", (got.timezone_name, parish.clock(got.lesson_time), parish.clock(got.orthros, ampm=False), got.service_book,
+eq("another parish: its own values", (got.timezone_name, parish.clock(got.channel_time), parish.clock(got.orthros, ampm=False), got.service_book,
                                       got.channel_start), ("Eastern", "7:30 AM", "8:15", "the green book", dt.date(2027, 1, 4)))
 eq("a time that cannot be read keeps the usual one", parish.clock(got.liturgy), "10:00 AM")
 eq("a key left out keeps the usual value", got.bot, parish.P.bot)
@@ -470,7 +470,7 @@ eq("a file that does not parse: the usual values, and it is reported", (parish.r
 secret = json.dumps({"timezone": "America/New_York", "timezone_name": "Eastern", "service_book": "the green book",
                      "services": [{"date": "2026-12-08", "time": "18:00", "name": "Vespers"}], "colour": "red"})
 got, slips = parish.read(secret=secret)
-eq("secret: its own values", (got.timezone_name, got.service_book, got.lesson_time, len(got.services)), ("Eastern", "the green book", dt.time(8, 56), 1))
+eq("secret: its own values", (got.timezone_name, got.service_book, got.channel_time, len(got.services)), ("Eastern", "the green book", dt.time(9, 0), 1))
 eq("secret: an unknown key is reported", [s.split(":")[0] for s in slips], ["PARISH secret, colour"])
 eq("secret that does not parse: parish.json is used, and it is reported", (parish.read(secret="{oops")[0].timezone, len(parish.read(secret="{oops")[1])), ("UTC", 1))
 eq("no secret: no services", parish.read(secret="")[0].services, [])

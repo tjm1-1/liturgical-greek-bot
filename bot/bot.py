@@ -31,7 +31,7 @@ import send_lesson
 HERE = os.path.dirname(os.path.abspath(__file__))
 TZ = ZoneInfo(parish.P.timezone)        # the times, and the wording built from them, come from the parish settings
 LIVE = os.environ.get("LIVE_URL", "")  # livestream link, from the LIVE_URL secret
-LESSON_AT = parish.P.lesson_time
+LESSON_AT = parish.P.channel_time   # the bot's lesson goes with the channel's
 LEAD = dt.timedelta(minutes=15)       # reminder goes out this long before
 LATE = dt.timedelta(minutes=30)       # still send this long after start
 HORIZON = dt.timedelta(minutes=8)     # a run waits for events this close
@@ -50,7 +50,7 @@ def reminder_clock(start):
     return parish.clock((dt.datetime.combine(dt.date(2000, 1, 1), start) - LEAD).time(), ampm=False)
 
 
-LESSON_CLOCK = f"{parish.clock(LESSON_AT)} {parish.P.timezone_name}"   # "8:56 AM UTC", as messages say it
+LESSON_CLOCK = f"{parish.clock(LESSON_AT)} {parish.P.timezone_name}"   # "9:00 AM UTC", as messages say it
 # Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date,
 # pz=date the daily lesson was paused, by /pause or the Daily lesson button. While it is set, the next
 # lesson is the first one not sent by that date; /next and /resume move the start date to keep it so.

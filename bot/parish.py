@@ -38,9 +38,8 @@ def _link(v):
 # key in parish.json -> (how to read it, the value used when it is missing or wrong)
 KEYS = {
     "timezone": (_text, "UTC"),                        # for the lesson time and the service times
-    "timezone_name": (_text, "UTC"),                   # how messages name it: "8:56 AM UTC"
-    "lesson_time": (_time, "08:56"),                   # the bot's daily lesson
-    "channel_time": (_time, "09:00"),                  # the channel's daily post
+    "timezone_name": (_text, "UTC"),                   # how messages name it: "9:00 AM UTC"
+    "channel_time": (_time, "09:00"),                  # the daily lesson, in the channel and from the bot
     "orthros": (_time, "09:00"),                       # Sunday Orthros
     "liturgy": (_time, "10:00"),                       # Sunday Divine Liturgy
     "service_book": (_text, "the service book"),       # "Follow along in the service book"
@@ -48,6 +47,9 @@ KEYS = {
     "bot": (_link, "https://t.me/EnunciationBot"),    # named in the channel's closing post
     "channel_start": (datetime.date.fromisoformat, "2026-11-30"),  # Week 1 of the channel; a Monday
 }
+
+
+RETIRED = {"lesson_time"}  # older settings, ignored: the bot's lesson now goes at channel_time
 
 
 def read(path=None, secret=None):
@@ -81,9 +83,11 @@ def read(path=None, secret=None):
             problems.append("PARISH secret, services: must be a list of entries")
             services = []
         for key in extra:
-            if key not in KEYS:
+            if key not in KEYS and key not in RETIRED:
                 problems.append(f"PARISH secret, {key}: not a setting. The settings are {', '.join(KEYS)}, services")
         raw = {**raw, **{k: v for k, v in extra.items() if k in KEYS}}
+    for key in RETIRED:
+        raw.pop(key, None)
     out = {"services": services}
     for key, (convert, usual) in KEYS.items():
         out[key] = convert(usual)

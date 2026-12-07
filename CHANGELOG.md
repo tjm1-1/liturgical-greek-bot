@@ -11,8 +11,11 @@ All notable changes to the Liturgical Greek course, newest first.
 ### Changed
 - The study page's Sunday at church card no longer gives the Orthros and Liturgy times. Study page mirrored to `docs/study/`.
 - The Sunday lesson, in the channel and from the personal bot, no longer gives the Orthros and Liturgy times. The bot's service reminders are unchanged.
-- Lesson cards on the study page: lines of one sentence sit together, with a divider only between sentences, and each Greek line has a small number. The card's title, Play all and Slow stay in view while scrolling a long card. Study page mirrored to `docs/study/` (artifact version 1796617552-943b).
-- The personal bot is now [t.me/EnunciationBot](https://t.me/EnunciationBot), in the README, the how-to page, the study page and `bot/parish.json`. Study page mirrored to `docs/study/` (artifact version 1796526002-3c90).
+- Lesson cards on the study page: lines of one sentence sit together, with a divider only between sentences, and each Greek line has a small number. The card's title, Play all and Slow stay in view while scrolling a long card. Study page mirrored to `docs/study/`.
+- The personal bot is now [t.me/EnunciationBot](https://t.me/EnunciationBot), in the README, the how-to page, the study page and `bot/parish.json`. Study page mirrored to `docs/study/`.
+- `tools/check_names.py` takes the private words from the `NAME_GUARD` secret, as hashes keyed with a random key in that secret; the files no longer hold them. Without the secret only email addresses are checked.
+- Two new rules in `AGENTS.md` and the contributor page: no private word in the repo in any form, hashed included, and a privacy sweep before anything goes public.
+- Example times in the docs and code are made up.
 - The bot's personal daily lesson goes at the same time as the channel's, `channel_time`, and its buttons and welcome message say so. The `lesson_time` setting is retired and ignored.
 
 ## [1.0.0] - 2026-12-05

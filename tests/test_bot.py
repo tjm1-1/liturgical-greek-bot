@@ -441,25 +441,25 @@ eq("server error: three tries", len(calls), 3)
 # The parish's settings come from parish.json (example values) and the PARISH secret. With the file as it is, every label and message is built from it.
 import parish
 eq("settings file: nothing wrong with it", parish.read()[1], [])
-eq("the channel and the bot's lesson both at 9:00", (parish.clock(parish.P.channel_time), parish.clock(bot.LESSON_AT)), ("9:00 AM", "9:00 AM"))
+eq("the channel and the bot's lesson both at 7:00", (parish.clock(parish.P.channel_time), parish.clock(bot.LESSON_AT)), ("7:00 AM", "7:00 AM"))
 eq("button labels built from the settings", [label for _, label in bot.TOGGLES],
-   ["Daily lesson, 9:00 AM", "Sunday Orthros reminder, 8:45", "Sunday Liturgy reminder, 9:45", "Feast-day service reminders"])
-eq("the welcome names the lesson time", "every day at 9:00 AM UTC, and" in bot.welcome({"s": MON.isoformat()}, MON), True)
+   ["Daily lesson, 7:00 AM", "Sunday Orthros reminder, 8:15", "Sunday Liturgy reminder, 9:15", "Feast-day service reminders"])
+eq("the welcome names the lesson time, and no time zone", "every day at 7:00 AM, and" in bot.welcome({"s": MON.isoformat()}, MON), True)
 eq("the Sunday lesson names the book, not the service times",
    "No new cards. Follow along in the service book, then" in bot.send_lesson.build(MON + dt.timedelta(days=6), MON)[0], True)
 eq("the built-in Sunday services", [(k, name, f"{start:%H:%M}") for _, k, name, start in bot.services_on(MON + dt.timedelta(days=6))],
-   [("o", "Sunday Orthros", "09:00"), ("d", "Sunday Divine Liturgy", "10:00")])
+   [("o", "Sunday Orthros", "08:30"), ("d", "Sunday Divine Liturgy", "09:30")])
 
 # Another parish's file gives its own values. A value that cannot be read keeps the usual one and is reported.
 d = tempfile.mkdtemp()
 other = os.path.join(d, "parish.json")
 with open(other, "w", encoding="utf-8") as f:
-    json.dump({"timezone": "America/New_York", "timezone_name": "Eastern", "channel_time": "07:30", "orthros": "08:15",
+    json.dump({"timezone": "America/New_York", "channel_time": "07:30", "orthros": "08:15",
                "liturgy": "9.30", "service_book": "the green book", "channel_start": "2027-01-04", "chanel": "x"}, f)
 got, slips = parish.read(other)
-eq("another parish: its own values", (got.timezone_name, parish.clock(got.channel_time), parish.clock(got.orthros, ampm=False), got.service_book,
-                                      got.channel_start), ("Eastern", "7:30 AM", "8:15", "the green book", dt.date(2027, 1, 4)))
-eq("a time that cannot be read keeps the usual one", parish.clock(got.liturgy), "10:00 AM")
+eq("another parish: its own values", (got.timezone, parish.clock(got.channel_time), parish.clock(got.orthros, ampm=False), got.service_book,
+                                      got.channel_start), ("America/New_York", "7:30 AM", "8:15", "the green book", dt.date(2027, 1, 4)))
+eq("a time that cannot be read keeps the usual one", parish.clock(got.liturgy), "9:30 AM")
 eq("a key left out keeps the usual value", got.bot, parish.P.bot)
 eq("both slips are reported", [s.split(":")[0] for s in slips], ["parish.json, liturgy", "parish.json, chanel"])
 eq("no file at all: the usual values", parish.read(os.path.join(d, "none.json")), (parish.read()[0], []))
@@ -470,8 +470,8 @@ eq("a file that does not parse: the usual values, and it is reported", (parish.r
 secret = json.dumps({"timezone": "America/New_York", "timezone_name": "Eastern", "service_book": "the green book",
                      "services": [{"date": "2026-12-08", "time": "18:00", "name": "Vespers"}], "colour": "red"})
 got, slips = parish.read(secret=secret)
-eq("secret: its own values", (got.timezone_name, got.service_book, got.channel_time, len(got.services)), ("Eastern", "the green book", dt.time(9, 0), 1))
-eq("secret: an unknown key is reported", [s.split(":")[0] for s in slips], ["PARISH secret, colour"])
+eq("secret: its own values", (got.timezone, got.service_book, got.channel_time, len(got.services)), ("America/New_York", "the green book", dt.time(7, 0), 1))
+eq("secret: an unknown key is reported, a retired one (timezone_name) is not", [s.split(":")[0] for s in slips], ["PARISH secret, colour"])
 eq("secret that does not parse: parish.json is used, and it is reported", (parish.read(secret="{oops")[0].timezone, len(parish.read(secret="{oops")[1])), ("UTC", 1))
 eq("no secret: no services", parish.read(secret="")[0].services, [])
 saved, bot._services = bot.parish.P, None

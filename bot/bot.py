@@ -46,11 +46,11 @@ SUNDAY = {"o": ("Sunday Orthros", parish.P.orthros),
 
 
 def reminder_clock(start):
-    """When the reminder for a service at this time goes out, as a button shows it: 8:45 for 9:00."""
+    """When the reminder for a service at this time goes out, as a button shows it: 8:15 for 8:30."""
     return parish.clock((dt.datetime.combine(dt.date(2000, 1, 1), start) - LEAD).time(), ampm=False)
 
 
-LESSON_CLOCK = f"{parish.clock(LESSON_AT)} {parish.P.timezone_name}"   # "9:00 AM UTC", as messages say it
+LESSON_CLOCK = parish.clock(LESSON_AT)   # "7:00 AM", as messages say it; no time zone is named
 # Subscriber fields: s=start date, l=lessons, o=Orthros, d=Liturgy, f=feasts, ls=last lesson date,
 # pz=date the daily lesson was paused, by /pause or the Daily lesson button. While it is set, the next
 # lesson is the first one not sent by that date; /next and /resume move the start date to keep it so.

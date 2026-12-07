@@ -1,9 +1,8 @@
 {
   "timezone": "UTC",
-  "timezone_name": "UTC",
-  "channel_time": "09:00",
-  "orthros": "09:00",
-  "liturgy": "10:00",
+  "channel_time": "07:00",
+  "orthros": "08:30",
+  "liturgy": "09:30",
   "service_book": "the service book",
   "course_page": "https://tjm1-1.github.io/liturgical-greek-bot/study/",
   "bot": "https://t.me/EnunciationBot",

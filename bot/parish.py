@@ -38,10 +38,9 @@ def _link(v):
 # key in parish.json -> (how to read it, the value used when it is missing or wrong)
 KEYS = {
     "timezone": (_text, "UTC"),                        # for the lesson time and the service times
-    "timezone_name": (_text, "UTC"),                   # how messages name it: "9:00 AM UTC"
-    "channel_time": (_time, "09:00"),                  # the daily lesson, in the channel and from the bot
-    "orthros": (_time, "09:00"),                       # Sunday Orthros
-    "liturgy": (_time, "10:00"),                       # Sunday Divine Liturgy
+    "channel_time": (_time, "07:00"),                  # the daily lesson, in the channel and from the bot
+    "orthros": (_time, "08:30"),                       # Sunday Orthros
+    "liturgy": (_time, "09:30"),                       # Sunday Divine Liturgy
     "service_book": (_text, "the service book"),       # "Follow along in the service book"
     "course_page": (_link, "https://tjm1-1.github.io/liturgical-greek-bot/study/"),
     "bot": (_link, "https://t.me/EnunciationBot"),    # named in the channel's closing post
@@ -49,7 +48,7 @@ KEYS = {
 }
 
 
-RETIRED = {"lesson_time"}  # older settings, ignored: the bot's lesson now goes at channel_time
+RETIRED = {"lesson_time", "timezone_name"}  # older settings, ignored: the bot's lesson now goes at channel_time, and messages name no time zone
 
 
 def read(path=None, secret=None):

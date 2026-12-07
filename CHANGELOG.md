@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first.
 ## [Unreleased]
 
 ### Changed
+- The personal bot is now [t.me/EnunciationBot](https://t.me/EnunciationBot), in the README, the how-to page, the study page and `bot/parish.json`. Study page mirrored to `docs/study/` (artifact version 1796526002-3c90).
 - The bot's personal daily lesson goes at the same time as the channel's, `channel_time`, and its buttons and welcome message say so. The `lesson_time` setting is retired and ignored.
 
 ## [1.0.0] - 2026-12-05

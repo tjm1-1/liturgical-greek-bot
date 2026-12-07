@@ -2,7 +2,7 @@
 
 Read this before changing anything in this repo. It applies to everyone: people, Claude, Fable, Codex, Copilot and any other assistant. This file is the only full copy of the rules; `CLAUDE.md` and `.github/CONTRIBUTING.md` point here. The same rules, with how-to steps, are on [Work on Liturgical Greek](https://tjm1-1.github.io/liturgical-greek-bot/contribute.html).
 
-The course teaches liturgical Greek well enough to follow services in a GOARCH parish. Everything in it is assembled from the source material below, following the rules below.
+The course teaches liturgical Greek well enough to follow services in a GOARCH parish. Everything in it is assembled from the source material below, following the rules below. Questions already settled, and why, are in [`DECISIONS.md`](DECISIONS.md).
 
 ## Source material
 

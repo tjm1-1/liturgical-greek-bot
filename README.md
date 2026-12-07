@@ -46,6 +46,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | `AGENTS.md` | Source material and rules for anyone working on the course. `CLAUDE.md` and `.github/CONTRIBUTING.md` point to it |
 | `DECISIONS.md` | Questions already settled, and why |
 | `CHANGELOG.md` | Every change, newest first |
+| `HISTORY.md` | The changes made before the repository started afresh |
 
 ## Rules for contributors
 

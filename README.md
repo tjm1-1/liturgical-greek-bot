@@ -44,11 +44,12 @@ Transliteration follows the style of a common parish edition of the Liturgy: Î¿Ï
 | `docs/` | The printables site (GitHub Pages): workbook, tracing sheet PDFs and the tracing builder |
 | `docs/study/` | Copy of the current study page, updated each time the page is published. Workbook downloads there work only inside Claude; use the printables site for them |
 | `AGENTS.md` | Source material and rules for anyone working on the course. `CLAUDE.md` and `.github/CONTRIBUTING.md` point to it |
+| `DECISIONS.md` | Questions already settled, and why |
 | `CHANGELOG.md` | Every change, newest first |
 
 ## Rules for contributors
 
-Before changing anything, read [`AGENTS.md`](AGENTS.md) . It lists the source material, where each source lives in this repo, and the rules for putting lessons together: never alter source texts, the book's transliteration style, the lesson format and the repo rules. It applies to people and AI assistants alike.
+Before changing anything, read [`AGENTS.md`](AGENTS.md) . It lists the source material, where each source lives in this repo, and the rules for putting lessons together: never alter source texts, the book's transliteration style, the lesson format and the repo rules. It applies to people and AI assistants alike. [`DECISIONS.md`](DECISIONS.md) lists the questions already settled, and why.
 
 ## Run your own copy
 

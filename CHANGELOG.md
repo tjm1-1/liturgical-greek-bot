@@ -4,6 +4,9 @@ All notable changes to the Liturgical Greek course, newest first.
 
 ## [Unreleased]
 
+### Added
+- **Decisions so far** (`DECISIONS.md`): twelve settled questions and the reason for each, linked from `AGENTS.md`, the README and the contributor page.
+
 ### Changed
 - Lesson cards on the study page: lines of one sentence sit together, with a divider only between sentences, and each Greek line has a small number. The card's title, Play all and Slow stay in view while scrolling a long card. Study page mirrored to `docs/study/` (artifact version 1796617552-943b).
 - The personal bot is now [t.me/EnunciationBot](https://t.me/EnunciationBot), in the README, the how-to page, the study page and `bot/parish.json`. Study page mirrored to `docs/study/` (artifact version 1796526002-3c90).

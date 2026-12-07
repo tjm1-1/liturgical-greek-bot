@@ -1153,7 +1153,7 @@ function home(){
   if(next){const days=Math.round((next.d-now)/864e5);
     h+='<a class="card" href="#'+next.go+'"><div class="k">Next feast · '+(days===0?gl('today','σήμερον',7,1):days+' days')+'</div><div class="v">'+esc(next.name)+', '+fmt(next.d)+'</div><small>Read ahead: '+esc(next.what)+'</small></a>';}
   h+='<a class="card" href="#milestones"><div class="k">Milestones</div><div class="v">'+done+' of 24 weeks checked</div><div class="meter"><i style="width:'+(done/24*100)+'%"></i></div>'+(beyond()?'<small>'+followedCount()+' Sundays followed since Week 24</small>':'')+'</a>';
-  h+='<a class="card" href="#start"><div class="k">Sunday at church</div><div class="v">Orthros 9:00 AM</div><small>Divine Liturgy 10:00 AM · parish livestream</small></a>';
+  h+='<a class="card" href="#start"><div class="k">Sunday at church</div><div class="v">Orthros, then Divine Liturgy</div><small>parish livestream</small></a>';
   h+='</div>';
   h+='<h2>All 24 weeks</h2>'+blockHTML(BY.plan.blocks.find(b=>b.t==='weeks'));
   return h;

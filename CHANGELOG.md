@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first.
 ## [Unreleased]
 
 ### Changed
+- Lesson cards on the study page: lines of one sentence sit together, with a divider only between sentences, and each Greek line has a small number. The card's title, Play all and Slow stay in view while scrolling a long card. Study page mirrored to `docs/study/` (artifact version 1796617552-943b).
 - The personal bot is now [t.me/EnunciationBot](https://t.me/EnunciationBot), in the README, the how-to page, the study page and `bot/parish.json`. Study page mirrored to `docs/study/` (artifact version 1796526002-3c90).
 - The bot's personal daily lesson goes at the same time as the channel's, `channel_time`, and its buttons and welcome message say so. The `lesson_time` setting is retired and ignored.
 

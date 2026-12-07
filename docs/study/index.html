@@ -529,6 +529,16 @@ td .say svg{width:14px;height:14px}
 .fc-tlf{text-align:center;font-family:var(--ui);font-size:1.15rem;font-weight:500;color:var(--accent);margin:12px auto 0;padding:4px 12px;border-radius:6px;cursor:pointer;position:relative;filter:blur(6px);opacity:.75;user-select:none;-webkit-user-select:none;transition:filter .2s,opacity .2s}
 .fc-tlf.shown{filter:none;opacity:1;user-select:text;-webkit-user-select:text}
 @media (prefers-reduced-motion:reduce){.fc-tlf{transition:none}}
+/* Lesson cards: lines of one sentence sit together, numbered; the card's header stays in view */
+.rows .row + .row{border-top:none}
+.rows .row.gs{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.rows .who+.row.gs{border-top:none;margin-top:0}
+.rows .row.nl{padding-left:34px}
+.row .ln{position:absolute;left:6px;top:14px;width:20px;text-align:right;font-family:var(--ui);font-size:.68rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.rows .row.gs .ln{top:18px}
+.who+.row .ln{top:6px}
+.text{overflow:clip}
+.text header{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--barh,61px));z-index:5;background:var(--surface)}
 </style>
 
 <header class="bar">
@@ -861,7 +871,7 @@ const SAY=(function(){
     for(const r of sec.querySelectorAll('.row')){ const b=r.querySelector('.say'); if(!b) continue;
       if(seq!==my) return;
       sec.querySelectorAll('.row.now').forEach(x=>x.classList.remove('now')); r.classList.add('now');
-      const rc=r.getBoundingClientRect(); if(rc.top<70||rc.bottom>innerHeight-10) r.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});
+      const rc=r.getBoundingClientRect(); if(rc.top<sec.querySelector('header').getBoundingClientRect().bottom||rc.bottom>innerHeight-10) r.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});
       await speak(b.getAttribute('data-say'),b,sec.classList.contains('slow'),true);
       if(seq!==my) return; await wait(450); }
     if(seq===my) endSeq();
@@ -1027,8 +1037,10 @@ function blockHTML(b){
       if(b.rows.some(r=>r[0])) h+=SAY.cardCtl();
       h+='</header><div class="rows">';
       const en=b.book||b.tr||'', el=(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en)?b.el:b.rows.map((_,i)=>i===b.rows.length-1?en:'');
+      let ln=0, ended=false; const END=/[.\u00b7\u0387;\u037e!][\s»"”’)]*(\(\d+\))?\s*$/;
       b.rows.forEach((r,i)=>{ if(b.who&&b.who[i]) h+='<div class="who">'+whoHTML(b.who[i])+'</div>';
-        h+='<div class="row"><div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
+        const gs=ended&&i>0; if(r[0]){ ln++; ended=END.test(r[0]); }
+        h+='<div class="row'+(gs?' gs':'')+(r[0]?' nl':'')+'">'+(r[0]?'<span class="ln" aria-hidden="true">'+ln+'</span>':'')+'<div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
         +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')
         +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':(r[0]&&en?'<div class="e nb">'+(b.book&&!(r[1]&&r[1].trim())?'Not printed in the parish book. See the note below.':'Its English is on the line before or after.')+'</div>':''))+'</div>'; });
       h+='</div>';
@@ -1267,6 +1279,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'&&i>0) location.hash=PAGES[i-1].id;
   if(e.key==='Escape') document.body.classList.remove('open');
 });
+(function(){ const b=document.querySelector('.bar'); if(!b) return; const f=()=>document.documentElement.style.setProperty('--barh',b.offsetHeight+'px'); f(); addEventListener('resize',f); })();
 document.getElementById('menuBtn').onclick=()=>document.body.classList.toggle('open');
 document.getElementById('scrim').onclick=()=>document.body.classList.remove('open');
 window.addEventListener('hashchange',render);

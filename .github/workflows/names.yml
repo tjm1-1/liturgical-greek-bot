@@ -29,4 +29,5 @@ jobs:
       - name: Replace the name if present
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NAME_GUARD: ${{ secrets.NAME_GUARD }}   # the private words, as keyed hashes (see tools/check_names.py)
         run: python3 tools/check_names.py --event

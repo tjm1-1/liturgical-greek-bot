@@ -17,7 +17,7 @@ WARN = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
 
 def _time(v):
     if not isinstance(v, str) or len(v.split(":")) != 2:
-        raise ValueError("a time must look like 08:56")
+        raise ValueError("a time must look like 07:30")
     h, m = map(int, v.split(":"))
     return datetime.time(h, m)
 
@@ -101,7 +101,7 @@ def read(path=None, secret=None):
 
 
 def clock(t, ampm=True):
-    """A time as messages show it: 8:56 AM, or 8:56 with ampm=False."""
+    """A time as messages show it: 7:30 AM, or 7:30 with ampm=False."""
     return f"{t.hour % 12 or 12}:{t.minute:02d}" + ((" AM" if t.hour < 12 else " PM") if ampm else "")
 
 

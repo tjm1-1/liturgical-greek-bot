@@ -54,6 +54,8 @@ Match the book's style, not the curriculum's "Sounds like" scheme. When the word
 - Work on a branch and open a pull request. Don't push to `main`.
 - Never commit, paste or print the Telegram bot token. It lives only in the `TG_TOKEN` secret.
 - Never use the owner's real name anywhere: files, commits, issues, pull requests, comments or messages. Call the owner tjm1-1. Nothing public names the parish, its city or address, or any person, and no personal email address goes in a file or commit: commit with GitHub's private noreply address. `python3 tools/check_names.py` checks the repo, and every pull request runs it.
+- No private word goes in the repo in any form: not in plain text, not hashed, not encoded. The words the name check looks for live only in the `NAME_GUARD` secret, as keyed hashes made with the secret's own random key. To add one, see `python3 tools/check_names.py --add`.
+- Before anything goes public, every pull request included, sweep it for anything that could lead to a real person or the parish: names, usernames and linked accounts, places, service times, time zones, links, file metadata, and clues that only give it away in combination. Look for it as someone trying to find them would.
 - Don't touch the `bot-state` branch. The bot writes it.
 - `docs/study/` is a byte-for-byte copy of the published study page. Don't edit it by hand; the maintainer refreshes it when the page is published. Lesson text is changed in the top-level `data.json` and the book transcription in `docs/tracing/liturgy.json`.
 - To change the study page itself (its layout, flashcards, calendar or buttons), open an issue that describes the change. The page's original is not in the repo, so a pull request cannot change it.

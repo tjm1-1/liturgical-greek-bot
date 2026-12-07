@@ -1,31 +1,46 @@
 """Keeps the owner's real name and other private details out of the repo, issues and pull requests.
 
 The owner is called tjm1-1 (the GitHub username) everywhere. Nothing public names the parish, its
-city or address, or any person, and no personal email address appears. Words and phrases that must
-never appear are stored only as salted SHA-256 hashes, so this file does not contain them. An email
-address is allowed only when it is a GitHub noreply address or another noreply address.
+city or address, or any person, and no personal email address appears. The words and phrases that
+must never appear are not in the repo in any form, not even hashed: they live only in the
+NAME_GUARD secret, as keyed hashes made with a random key that is in the secret too. Without the
+secret (a fork, or a copy on your own computer) only email addresses are checked. An email address
+is allowed only when it is a GitHub noreply address or another noreply address.
 
   python3 tools/check_names.py            check every tracked file (names and contents)
   python3 tools/check_names.py --stdin    check text piped in, such as a PR title and body
   python3 tools/check_names.py --event    in a workflow: replace the word with tjm1-1 in the
                                           issue, pull request or comment that triggered it, and
                                           take out any tool branding footer (see FOOTERS)
+  python3 tools/check_names.py --add private   (or --add owner) with NAME_GUARD set: read words
+                                          or phrases, one per line, and print the new secret
+  python3 tools/check_names.py --new-key  print an empty secret with a fresh random key
 """
-import hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
+import hashlib, hmac, json, os, re, secrets, subprocess, sys, urllib.error, urllib.request
 
-SALT = "liturgical-greek-names:"
-BLOCKED = {  # the owner's name: replaced with tjm1-1
-    "793e7134b26c86c12f8e5f0a370fb61aaa791cd0d4dcc516d87ca3609a8e8212",
-}
-PRIVATE = {  # other private words and phrases (up to four words): replaced with [removed]
-    "1c776728a4878461b9508f3ea1a7d0e2538ab98ccb42f30d8e16d194e69b0781",
-    "e65ac11677fad37eba6e00d0b8a85dae5707ce02999fa5ed2d1b1c58f229d902",
-    "a745292d9b3855efa291dfd29ab711910a92f2bde29390f9c6e6ce3419b9d3c7",
-    "48d258307571867a68a7588ad6b52c0d661b35ac3062c32da938ee7b0aff646d",
-    "3d66bced53b9f6684456188219f7767da1eef369db405d824c3b1e038821f77f",
-    "854a623320a2d232eba2ef9bf5b55b6c4cb8243810792ebdae7e53f4b33a1107",
-    "78e3378c32004e9b3377def62769fbc2a2807d1eba8a7bda70e2d84f91aa8384",
-}
+INNER = "liturgical-greek-names:"  # each word is hashed with this first, then keyed with the secret's key
+
+
+def _load():
+    """(key, owner codes, private codes) from the NAME_GUARD secret, or (None, set(), set()) without it."""
+    raw = os.environ.get("NAME_GUARD", "").strip()
+    if not raw:
+        return None, set(), set()
+    g = json.loads(raw)
+    return bytes.fromhex(g["key"]), set(g.get("owner", [])), set(g.get("private", []))
+
+
+KEY, BLOCKED, PRIVATE = _load()  # BLOCKED: the owner's name, replaced with tjm1-1; PRIVATE: replaced with [removed]
+if KEY is None and __name__ == "__main__" and "--new-key" not in sys.argv:
+    print("NAME_GUARD is not set here, so only email addresses are checked.", file=sys.stderr)
+
+
+def code(words, key=None):
+    """The keyed hash of a word or phrase, as the secret stores it."""
+    inner = hashlib.sha256((INNER + words.lower()).encode()).hexdigest()
+    return hmac.new(key or KEY, inner.encode(), hashlib.sha256).hexdigest()
+
+
 REPLACEMENT = "tjm1-1"
 REMOVED = "[removed]"
 LONGEST = 4  # words in the longest blocked phrase
@@ -42,7 +57,7 @@ def kind(words):
     """REPLACEMENT, REMOVED or None for a word or phrase (a list of words)."""
     w = " ".join(words).lower()
     if w not in _seen:
-        h = hashlib.sha256((SALT + w).encode()).hexdigest()
+        h = code(w) if KEY else None
         _seen[w] = REPLACEMENT if h in BLOCKED else REMOVED if h in PRIVATE else None
     return _seen[w]
 
@@ -142,8 +157,20 @@ def fix_event():
     print(f"Tidied: {', '.join(changed)}.")
 
 
+def secret_text(key, owner, private):
+    return json.dumps({"key": key.hex(), "owner": sorted(owner), "private": sorted(private)})
+
+
 if __name__ == "__main__":
-    if "--event" in sys.argv:
+    if "--new-key" in sys.argv:
+        print(secret_text(secrets.token_bytes(32), set(), set()))
+    elif "--add" in sys.argv:
+        if KEY is None:
+            sys.exit("Set NAME_GUARD to the secret's current value first.")
+        which = sys.argv[sys.argv.index("--add") + 1] if len(sys.argv) > sys.argv.index("--add") + 1 else "private"
+        new = {code(" ".join(WORD.findall(line))) for line in sys.stdin if WORD.findall(line)}
+        print(secret_text(KEY, BLOCKED | (new if which == "owner" else set()), PRIVATE | (new if which != "owner" else set())))
+    elif "--event" in sys.argv:
         fix_event()
     elif "--stdin" in sys.argv:
         if find(sys.stdin.read()):

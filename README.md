@@ -42,7 +42,7 @@ Transliteration follows the style of a common parish edition of the Liturgy: ο�
 | `tools/build_audio.py`, `.github/workflows/audio.yml` | Records the Greek on the study page (lesson lines and headings at normal and slow speed, words in notes and tables at normal speed) with the Azure Greek voice `el-GR-NestorasNeural` into `docs/study/audio/`. Run it from **Actions → Record Greek audio → Run workflow** after a lesson change; it records only new lines and opens a pull request |
 | `bot/services.json` | Extra livestreamed services (feasts) as `{"date", "time", "name", "kind"}`; `kind` "orthros" or "liturgy" replaces that day's usual Sunday time. Empty here: the bot takes the list from `services` in the `PARISH` secret when it has one |
 | `docs/` | The printables site (GitHub Pages): workbook, tracing sheet PDFs and the tracing builder |
-| `docs/study/` | Copy of the current study page, updated each time the page is published. Workbook downloads there work only inside Claude; use the printables site for them |
+| `docs/study/` | Copy of the current study page, updated each time the page is published. Use the printables site for the workbook downloads |
 | `AGENTS.md` | Source material and rules for anyone working on the course. `CLAUDE.md` and `.github/CONTRIBUTING.md` point to it |
 | `DECISIONS.md` | Questions already settled, and why |
 | `CHANGELOG.md` | Every change, newest first |

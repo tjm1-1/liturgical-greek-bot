@@ -59,6 +59,7 @@ Match the book's style, not the curriculum's "Sounds like" scheme. When the word
 - Don't touch the `bot-state` branch. The bot writes it.
 - `docs/study/` is a byte-for-byte copy of the published study page. Don't edit it by hand; the maintainer refreshes it when the page is published. Lesson text is changed in the top-level `data.json` and the book transcription in `docs/tracing/liturgy.json`.
 - To change the study page itself (its layout, flashcards, calendar or buttons), open an issue that describes the change. The page's original is not in the repo, so a pull request cannot change it.
+- The maintainer builds and tests a study page change in the page's private original, then mirrors the finished page to `docs/study/` in one pull request with a CHANGELOG line. Learners see the change only once that pull request merges. The original can't play the recordings in `docs/study/audio/` and uses the device's own Greek voice instead, so check the speaker buttons again on the github.io copy after the merge. A new page at the site root (`docs/*.html`) is not part of the study page: it goes straight into a pull request and is checked on github.io once merged.
 - After a lesson change, rebuild the Anki decks (`python3 tools/build_anki.py`). After a calendar change, run `python3 tests/test_churchcal.py` and `node tests/test_churchcal.js`.
 - Keep it lean: free to run, GitHub Actions only, no AI API in the bot.
 - Add a line to `CHANGELOG.md` under **[Unreleased]**. In the pull request, name the book page or source link for every text added or changed.

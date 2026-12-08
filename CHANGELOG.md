@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first.
 ## [Unreleased]
 
 ### Added
+- **Today's practice** button on the study page's This week: one tap runs the day's practice (due flashcards, new cards, one line of the week's lesson to hear and say aloud, then done), Short, Standard or Long, with what each holds today shown under it. The bot's personal lessons link to it.
 - **History before the fresh repository** (`HISTORY.md`): the earlier changelog, with private details taken out. Linked from the README and from 1.0.0 below.
 - **Decisions so far** (`DECISIONS.md`): twelve settled questions and the reason for each, linked from `AGENTS.md`, the README and the contributor page.
 

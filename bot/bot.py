@@ -261,7 +261,8 @@ def done_btn(sub, week):
 
 
 def lesson_kb(sub, week):
-    return {"inline_keyboard": [[{"text": f"Open Week {week}", "url": week_url(week)}, done_btn(sub, week)]]}
+    return {"inline_keyboard": [[{"text": f"Open Week {week}", "url": week_url(week)}, done_btn(sub, week)],
+                                [{"text": "Today's practice", "url": f"{send_lesson.COURSE}#today"}]]}
 
 
 def progress(sub, today):
@@ -307,7 +308,8 @@ def welcome(sub, today):
     return (f"<b>Liturgical Greek</b>\n\nYour Week 1 begins {when}. A short lesson comes "
             f"every day at {LESSON_CLOCK}, and a reminder before the livestreamed "
             f"services you choose below. Tap a line to turn it on or off.\n\n"
-            f"Each lesson has an Open Week link to the course page and a Done button, "
+            f"Each lesson has an Open Week link to the course page, a Today's practice link that starts the day's "
+            f"flashcards and listening there, and a Done button, "
             f"so your progress follows you to any device. "
             f"On Sundays you get a progress note with catch-up links for weeks not yet marked done.\n\n"
             f"Go at your own pace: /next sends the next lesson now, /pause stops the daily lesson and "

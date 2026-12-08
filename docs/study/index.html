@@ -1267,7 +1267,7 @@ function render(){
     v.innerHTML=h;
   }
   applyPrefs();
-  document.title = id==='home' ? 'Liturgical Greek' : id==='today' ? 'Liturgical Greek · Today' : id==='about' ? 'Liturgical Greek · About this app' : id==='printables' ? 'Liturgical Greek · Printables' : 'Liturgical Greek · '+(BY[id].num?'Lesson '+BY[id].num:BY[id].group===HYMN_GROUP&&BY[id].kicker&&id!=='hymns'?BY[id].kicker+', '+BY[id].title:BY[id].title);
+  document.title = id==='home' ? 'Liturgical Greek' : id==='today' ? 'Liturgical Greek · Today’s practice' : id==='about' ? 'Liturgical Greek · About this app' : id==='printables' ? 'Liturgical Greek · Printables' : 'Liturgical Greek · '+(BY[id].num?'Lesson '+BY[id].num:BY[id].group===HYMN_GROUP&&BY[id].kicker&&id!=='hymns'?BY[id].kicker+', '+BY[id].title:BY[id].title);
   document.body.classList.remove('open');
   window.scrollTo(0,0);
   if(id==='today') TODAY.after();
@@ -1570,7 +1570,7 @@ const TODAY=(function(){
     T.step=s; save();
   }
   function bar(step,frac){ let h='<div class="td-steps" aria-hidden="true">'; for(let i=1;i<=3;i++) h+='<i><b style="width:'+(i<step?100:i===step?Math.round(frac*100):0)+'%"></b></i>'; return h+'</div>'; }
-  function top(step,right,frac){ return '<div class="fc-top"><a class="fc-x" href="#home" aria-label="Close and go back to This week">×</a><div class="fc-prog"><div class="lbl"><span>Today · '+NAMES[step]+'</span><span>'+right+'</span></div>'+bar(step,frac)+'</div></div>'; }
+  function top(step,right,frac){ return '<div class="fc-top"><a class="fc-x" href="#home" aria-label="Close and go back to This week">×</a><div class="fc-prog"><div class="lbl"><span>Today’s practice · '+NAMES[step]+'</span><span>'+right+'</span></div>'+bar(step,frac)+'</div></div>'; }
   const hook={
     top(S){ return top(T.step,S.q.length+' left',S.total?S.done/S.total:0); },
     answered(wasNew,missedBefore){ if(wasNew) T.k++; else if(!missedBefore) T.r++; save(); },
@@ -1609,14 +1609,28 @@ const TODAY=(function(){
   function homeHTML(){
     if(!started()) return '';
     fresh(); const m=mins();
-    return '<div class="td-box"><a class="btn td-go" href="#today" data-td="go">Today</a><div class="td-chips" role="radiogroup" aria-label="Length of today’s session">'+
-      [5,15,30].map(n=>'<button type="button" class="td-chip" role="radio" aria-checked="'+(n===m)+'" data-tdmin="'+n+'">'+n+' min</button>').join('')+'</div>'+
-      (T.step===4?'<p class="td-note">Done for today.</p>':'')+'</div>';
+    return '<div class="td-box"><a class="btn td-go" href="#today" data-td="go">Today’s practice</a><div class="td-chips" role="radiogroup" aria-label="How much to practise today">'+
+      [5,15,30].map(n=>'<button type="button" class="td-chip" role="radio" aria-checked="'+(n===m)+'" data-tdmin="'+n+'">'+LEN[n]+'</button>').join('')+'</div>'+
+      '<p class="td-note" id="tdPlan">'+planText()+'</p></div>';
+  }
+  // What the chosen length holds today, so the choice says what it does.
+  const LEN={5:'Short',15:'Standard',30:'Long'};
+  function planText(){
+    if(T.step===4) return 'Done for today.';
+    const c=CAP[mins()];
+    const r=T.step<=1?FC.todayDue(c[0]-T.r).length:0, k=T.step<=2?FC.todayNew(c[1]-T.k).length:0, l=T.step<=3&&lines().length?1:0;
+    const parts=[];
+    if(r) parts.push(r+' card'+(r===1?'':'s')+' to review');
+    if(k) parts.push(k+' new card'+(k===1?'':'s'));
+    if(l) parts.push('1 line to hear');
+    if(!parts.length) return 'Nothing left for today.';
+    return 'Today: '+(parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0])+'. Up to '+c[0]+' reviews and '+c[1]+' new cards a day.';
   }
   document.addEventListener('click',e=>{
     const ch=e.target.closest('[data-tdmin]');
     if(ch){ e.preventDefault(); prefs.todayMin=+ch.dataset.tdmin; store.set('lg-prefs',prefs);
-      ch.parentNode.querySelectorAll('.td-chip').forEach(b=>b.setAttribute('aria-checked',b===ch?'true':'false')); return; }
+      ch.parentNode.querySelectorAll('.td-chip').forEach(b=>b.setAttribute('aria-checked',b===ch?'true':'false'));
+      const pl=document.getElementById('tdPlan'); if(pl) pl.textContent=planText(); return; }
     const b=e.target.closest('[data-td]'); if(!b) return;
     const a=b.dataset.td;
     if(a==='go'){ auto=true; return; }

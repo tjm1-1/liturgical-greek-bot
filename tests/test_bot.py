@@ -60,7 +60,7 @@ for wk in (25, 200):
     del sent[:]
     eq(f"Week {wk}: a lesson goes out", (bot.due(state, at(MON, 9, 30)), state["subs"]["a"]["l"], sent[-1][1].startswith(f"<b>Week {wk} · Mon</b>")), (True, True, True))
     eq(f"Week {wk}: the course page itself", bot.lesson_kb(state["subs"]["a"], wk)["inline_keyboard"][0][0]["url"], bot.send_lesson.COURSE)
-    eq(f"Week {wk}: a link to today's session", bot.lesson_kb(state["subs"]["a"], wk)["inline_keyboard"][1][0]["url"], bot.send_lesson.COURSE + "#today")
+    eq(f"Week {wk}: a link to today's practice", bot.lesson_kb(state["subs"]["a"], wk)["inline_keyboard"][1][0]["url"], bot.send_lesson.COURSE + "#today")
     text, kb = bot.progress(state["subs"]["a"], MON)
     eq(f"Week {wk}: progress counts the Sunday weeks on their own", f"and 0 of the {wk - 24} Sunday week" in text, True)
 

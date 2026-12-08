@@ -563,6 +563,7 @@ td .say svg{width:14px;height:14px}
 .td-next{display:flex;justify-content:center}
 .td-next .btn{min-width:160px;justify-content:center;font-size:1.05rem;padding:12px 24px}
 .td-heard{margin:6px auto 18px;max-width:520px}
+.hero.td-done{border-bottom:0}
 .td-heard .g{font-family:var(--greek);font-size:1.4rem;color:var(--ink)}
 .td-heard .t{color:var(--muted);font-style:italic;margin-top:4px}
 </style>
@@ -1585,10 +1586,11 @@ const TODAY=(function(){
   }
   function doneHTML(){
     const x=T.line&&lines().find(l=>l.g===T.line);
-    return '<div class="hero fc-done"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/><path d="M29 43l9 9 17-19"/></svg>'+
+    const nx=beyond()?'<a class="btn" href="#home">This week’s hymn</a>':'<a class="btn" href="#lesson-'+currentWeek()+'">Open Lesson '+currentWeek()+'</a>';
+    return '<div class="hero fc-done td-done"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/><path d="M29 43l9 9 17-19"/></svg>'+
       '<h1>Done for today</h1>'+(T.r||T.k?'<div class="nums"><div><b>'+T.r+'</b>reviewed</div><div><b>'+T.k+'</b>new</div></div>':'')+
       (x?'<div class="td-heard"><div class="g" lang="grc">'+esc(x.g)+'</div>'+(x.t?'<div class="t">'+esc(x.t)+'</div>':'')+'</div>':'')+
-      '<a class="btn ghost" href="#home">This week</a></div>';
+      '<p class="sub">Come back tomorrow for the next cards and a new line. To do more now:</p>'+nx+' <a class="btn ghost" href="#flashcards/mine">More flashcards</a></div>';
   }
   function view(){
     fresh(); if(T.step===0) advance();

@@ -539,6 +539,32 @@ td .say svg{width:14px;height:14px}
 .who+.row .ln{top:6px}
 .text{overflow:clip}
 .text header{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--barh,61px));z-index:5;background:var(--surface)}
+/* Today: one button for the day's session */
+.td-box{margin:4px 0 14px}
+.td-box .td-go{font-size:1.15rem;padding:13px 34px;margin-top:0}
+.td-chips{display:flex;gap:6px;margin-top:10px;font-family:var(--ui)}
+.td-chip{font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;border-radius:999px;padding:4px 12px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+.td-chip[aria-checked="true"]{border-color:var(--accent);color:var(--accent)}
+.td-note{font-family:var(--ui);font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.td-steps{display:flex;gap:4px}
+.td-steps i{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.td-steps i b{display:block;height:100%;background:var(--accent);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.td-line{text-align:center;padding:18px 6px}
+.td-line .who{font-family:var(--ui);font-size:.75rem;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.td-line .g{font-family:var(--greek);font-size:1.9rem;line-height:1.3;color:var(--ink)}
+.td-line .t{color:var(--muted);font-style:italic;margin-top:8px}
+.td-line .e{margin-top:8px}
+.td-line .lab{font-family:var(--ui);font-size:.8rem;color:var(--muted);margin-top:10px}
+.td-play{display:flex;justify-content:center;margin-top:18px}
+.td-play .btn{font-family:var(--ui);white-space:nowrap}
+.td-play .btn svg{width:20px;height:20px;flex:none}
+.td-play .btn.on{opacity:.75}
+.td-say{font-family:var(--ui);font-weight:600;margin:12px 0 18px}
+.td-next{display:flex;justify-content:center}
+.td-next .btn{min-width:160px;justify-content:center;font-size:1.05rem;padding:12px 24px}
+.td-heard{margin:6px auto 18px;max-width:520px}
+.td-heard .g{font-family:var(--greek);font-size:1.4rem;color:var(--ink)}
+.td-heard .t{color:var(--muted);font-style:italic;margin-top:4px}
 </style>
 
 <header class="bar">
@@ -889,7 +915,7 @@ const SAY=(function(){
     const b=e.target.closest('.say'); if(!b) return;
     e.preventDefault(); e.stopImmediatePropagation(); speak(b.getAttribute('data-say'),b,b.hasAttribute('data-slow')||!!b.closest('.text.slow .row')); },true);
   setTimeout(loadIdx,1500);
-  return {btn,slowBtn,pair,speak,cardCtl};
+  return {btn,slowBtn,pair,speak,cardCtl,stop(){ endSeq(); stop(); }};
 })();
 const isGreek = s => /[Ͱ-Ͽἀ-῿]/.test(s) && !/[A-Za-z]/.test(s);
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -1144,7 +1170,7 @@ function home(){
   } else if(beyond()){
     h=afterHome(dateForm,fmtL);
   } else {
-  h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Week '+cw+' of 24 · '+esc(L.phase)+'</p><h1>'+trT(L.title,1)+'</h1><p class="sub">'+rich(L.sub||'')+'</p>'+
+  h='<div class="hero">'+decoHTML('home')+TODAY.homeHTML()+'<p class="kicker">Week '+cw+' of 24 · '+esc(L.phase)+'</p><h1>'+trT(L.title,1)+'</h1><p class="sub">'+rich(L.sub||'')+'</p>'+
     '<a class="btn" href="#lesson-'+cw+'">'+openLbl(cw)+'</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#practice">Daily practice</a>'+
     '<div class="dlbox"><a class="btn dl" href="#printables">Printables: workbook and tracing sheets</a></div>'+
     (pace.on?'<div class="dlbox">'+(cw<=24?'<button class="btn" data-act="pace-next">Next week →</button> ':'')+(cw>1?'<button class="btn ghost" data-act="pace-prev">← Previous week</button>':'')+'</div><span class="startln">Going at my own pace · <a href="#home" data-act="pace-off">Follow the calendar instead</a></span></div>':'<span class="startln">'+(startIso?'Started '+esc(fmtL(fromIso(startIso)))+' · ':'')+'<a href="#home" data-act="show-date">Change start date</a> · <a href="#home" data-act="pace-on">Go at my own pace</a></span>'+dateForm+'</div>');
@@ -1164,7 +1190,7 @@ function afterHome(dateForm,fmtL){
   const dl=sun.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   const title=c.sunday||c.toneName||('Sunday, '+sun.toLocaleDateString(undefined,{month:'long',day:'numeric'}));
   const dcs='https://dcs.goarch.org/goa/dcs/indexes/'+iso.replace(/-/g,'')+'.html';
-  let h='<div class="hero">'+decoHTML('home')+'<p class="kicker">After Week 24'+(pace.on?'':' · Week '+rawWeek())+'</p><h1>'+esc(title)+'</h1>'+
+  let h='<div class="hero">'+decoHTML('home')+TODAY.homeHTML()+'<p class="kicker">After Week 24'+(pace.on?'':' · Week '+rawWeek())+'</p><h1>'+esc(title)+'</h1>'+
     '<p class="sub">'+(hy?'The hymn of the week, sung at the Divine Liturgy on '+esc(dl)+'.':'No new hymn this week. Go over the lessons with the flashcards before '+esc(dl)+'.')+(c.toneName&&c.sunday?' '+esc(c.toneName)+'.':'')+'</p>'+
     '<a class="btn" href="'+dcs+'" target="_blank" rel="noopener">This Sunday on the Chant Stand ↗</a> <a class="btn ghost" href="#flashcards">Flashcards'+(FC.dueToday()?' · '+FC.dueToday()+' to review':'')+'</a> <a class="btn ghost" href="#hymns">Sunday and feast hymns</a>'+
     '<div class="dlbox"><label class="sfollow"><input type="checkbox" data-sun="'+iso+'"'+(followed[iso]?' checked':'')+'> I followed this Sunday in Greek</label></div>'+
@@ -1211,12 +1237,14 @@ function render(){
     if(n>=1&&n<=24){ if(!started()){ setStart(startForWeek(n)); tgWeek=null; } else tgWeek=(currentWeek()!==n)?n:null; id='lesson-'+n; }
   } else tgWeek=null;
   let fcSet=null; const fm=/^flashcards\/([a-z0-9]+)$/.exec(id); if(fm){ fcSet=fm[1]; id='flashcards'; }
-  if(id!=='home' && !BY[id]) id='home';
+  if(id==='today'&&!started()) id='home';
+  if(id!=='home' && id!=='today' && !BY[id]) id='home';
   const v=document.getElementById('view');
   document.getElementById('toc').innerHTML=navHTML(id);
   const cw=currentWeek();
   const chip=document.getElementById('wkChip'); if(beyond()){chip.innerHTML='After Week 24'; chip.href='#home';} else if(started()){chip.innerHTML='Week '+cw+'<span class="wl"> · Lesson '+cw+'</span>'; chip.href='#lesson-'+cw;} else {chip.textContent='Not started'; chip.href='#home';}
   if(id==='home'){ v.innerHTML=home(); }
+  else if(id==='today'){ v.innerHTML=TODAY.view(); }
   else if(id==='about'){ v.innerHTML=about(); }
   else if(id==='printables'){ v.innerHTML=printables(); if(window.PT) window.PT.init(); }
   else if(id==='hymns'){ v.innerHTML=hymnsPage(); }
@@ -1239,9 +1267,10 @@ function render(){
     v.innerHTML=h;
   }
   applyPrefs();
-  document.title = id==='home' ? 'Liturgical Greek' : id==='about' ? 'Liturgical Greek · About this app' : id==='printables' ? 'Liturgical Greek · Printables' : 'Liturgical Greek · '+(BY[id].num?'Lesson '+BY[id].num:BY[id].group===HYMN_GROUP&&BY[id].kicker&&id!=='hymns'?BY[id].kicker+', '+BY[id].title:BY[id].title);
+  document.title = id==='home' ? 'Liturgical Greek' : id==='today' ? 'Liturgical Greek · Today' : id==='about' ? 'Liturgical Greek · About this app' : id==='printables' ? 'Liturgical Greek · Printables' : 'Liturgical Greek · '+(BY[id].num?'Lesson '+BY[id].num:BY[id].group===HYMN_GROUP&&BY[id].kicker&&id!=='hymns'?BY[id].kicker+', '+BY[id].title:BY[id].title);
   document.body.classList.remove('open');
   window.scrollTo(0,0);
+  if(id==='today') TODAY.after();
   const on=document.querySelector('.toc a.on'); if(on) on.scrollIntoView({block:'nearest'});
 }
 
@@ -1415,6 +1444,7 @@ const FC=(function(){
   function dots(id){ const b=boxOf(id); let h='<div class="fc-dots" aria-hidden="true">'; for(let i=1;i<=6;i++) h+='<i class="'+(i<=b?'on':'')+(i===b?' cur':'')+'"></i>'; return h+'</div>'; }
   function boxLabel(id){ const b=boxOf(id); return b?'Box '+b+' of 6':'New card'; }
   function topHTML(){
+    if(S.hook) return S.hook.top(S);
     const pct=S.total?Math.round(S.done/S.total*100):100, left=S.q.length;
     const m=Math.floor((Date.now()-S.t0)/60000);
     return '<div class="fc-top"><a class="fc-x" href="#flashcards" aria-label="Close and go back to the sets">×</a><div class="fc-prog"><div class="lbl"><span>'+esc(S.set.name)+'</span><span>'+left+' left · '+m+' min</span></div><div class="meter"><i style="width:'+pct+'%"></i></div></div></div>';
@@ -1440,7 +1470,7 @@ const FC=(function(){
     return h;
   }
   function paint(v){
-    if(S.q.length && !S.timeUp) v.innerHTML=cardHTML(); else v.innerHTML=doneHTML();
+    if(S.q.length && !S.timeUp) v.innerHTML=cardHTML(); else if(S.hook){ S.hook.end(v); return; } else v.innerHTML=doneHTML();
     S.flip=false;
   }
   function flip(){
@@ -1450,7 +1480,7 @@ const FC=(function(){
   }
   function answer(knew){
     if(!S||!S.q.length||!S.flip) return;
-    const id=S.q.shift(), t=todayIso(), wasNew=!st.c[id];
+    const id=S.q.shift(), t=todayIso(), wasNew=!st.c[id], missedBefore=S.missed.has(id);
     if(wasNew){ if(st.n.d!==t) st.n={d:t,k:0}; st.n.k++; S.newDone++; } else if(!S.missed.has(id)) S.rev++;
     if(knew){
       const b=S.missed.has(id)?1:Math.min(6,boxOf(id)+1);
@@ -1460,13 +1490,14 @@ const FC=(function(){
       S.q.splice(Math.min(S.q.length,3),0,id); S.total++; S.done++;
     }
     save();
-    if(Date.now()-S.t0>=MINUTES*60000 && !S.extended) S.timeUp=true;
+    if(S.hook) S.hook.answered(wasNew,missedBefore);
+    else if(Date.now()-S.t0>=MINUTES*60000 && !S.extended) S.timeUp=true;
     const w=document.querySelector('.fc-wrap'), v=document.getElementById('view');
     const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(w&&!reduce){ w.classList.remove('in'); w.classList.add(knew?'out-l':'out-r'); setTimeout(()=>paint(v),200); } else paint(v);
   }
   function view(id){
-    if(!S||S.set.id!==id) startSession(id);
+    if(!S||S.set.id!==id||S.hook) startSession(id);
     if(!S) return listHTML();
     return S.q.length&&!S.timeUp?cardHTML():doneHTML();
   }
@@ -1488,7 +1519,113 @@ const FC=(function(){
     else if(e.key==='1'||e.key==='ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); answer(false); }
     else if(e.key==='2'||e.key==='ArrowRight'){ e.preventDefault(); e.stopImmediatePropagation(); answer(true); }
   },true);
-  return {listHTML,view,animateMeters,dueToday,reset(){S=null;}};
+  // Today: reviews from "My weeks so far" (lowest box first, then oldest due date), then new cards, through the same card code.
+  function todayIds(){ build(); return started()?setIds(mine()):[]; }
+  function todayDue(cap){ const t=todayIso();
+    return todayIds().filter(i=>st.c[i]&&st.c[i][1]<=t).sort((a,b)=>st.c[a][0]-st.c[b][0]||(st.c[a][1]<st.c[b][1]?-1:st.c[a][1]>st.c[b][1]?1:0)).slice(0,Math.max(0,cap)); }
+  function todayNew(cap){ return todayIds().filter(i=>!st.c[i]).slice(0,Math.max(0,Math.min(cap,newLeft()))); }
+  function todayRun(q,hook){ S={set:mine(),q:q.slice(),total:q.length,done:0,missed:new Set(),fresh:new Set(q.filter(i=>!st.c[i])),newDone:0,rev:0,t0:Date.now(),timeUp:false,flip:false,hook}; return cardHTML(); }
+  return {listHTML,view,animateMeters,dueToday,todayDue,todayNew,todayRun,reset(){S=null;}};
+})();
+
+// Today: one button for the day. Review due cards, learn new ones, hear one line of this week's lesson, then done.
+// Saved in lg-today = {d, step, r, k, heard, line}; the length (5, 15 or 30 minutes) in lg-prefs.todayMin.
+const TODAY=(function(){
+  const CAP={5:[10,2],15:[30,5],30:[60,8]};
+  const NAMES=['','Review','New cards','Hear one line'];
+  const mins=()=>CAP[prefs.todayMin]?+prefs.todayMin:15;
+  const tIso=()=>isoOf(today0());
+  let T=null, auto=false, tok=0;
+  function load(){ let t=store.get('lg-today',null); if(!t||typeof t!=='object') t={};
+    const heard=Array.isArray(t.heard)?t.heard:[];
+    if(t.d!==tIso()) t={d:tIso(),step:0,r:0,k:0,line:null};
+    t.heard=heard; T=t; }
+  const save=()=>store.set('lg-today',T);
+  function fresh(){ if(!T||T.d!==tIso()) load(); }
+  // The lines of this week's lesson, or after Week 24 the hymn of the coming Sunday.
+  function lines(){
+    let blocks, lab;
+    if(beyond()){ const hy=hymnOfWeek(comingSunday()); if(!hy) return []; blocks=hy.blocks; const p=BY[hy.page]; lab=p.num?'Lesson '+p.num:(p.kicker?p.kicker+', ':'')+p.title; }
+    else { const p=BY['lesson-'+currentWeek()]; if(!p) return []; blocks=p.blocks.filter(b=>b.t==='greek'); lab='Lesson '+p.num; }
+    const out=[];
+    for(const b of blocks){
+      const en=b.book||b.tr||'', per=b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en;
+      let cw='';
+      b.rows.forEach((r,i)=>{ if(b.who&&b.who[i]) cw=b.who[i]; if(!r[0]) return;
+        out.push({g:r[0],t:r[1]&&r[1].trim()?r[1]:'',e:per?(b.el[i]||''):(b.rows.length===1?en:''),who:cw,lab:esc(lab)+(b.cap?' · '+trT(b.cap,1):'')}); });
+    }
+    return out;
+  }
+  function lineNow(){ const L=lines(); if(!L.length) return null;
+    let x=T.line&&L.find(l=>l.g===T.line); if(x) return x;
+    x=L.find(l=>!T.heard.includes(l.g));
+    if(!x){ const gs=new Set(L.map(l=>l.g)); T.heard=T.heard.filter(g=>!gs.has(g)); x=L[0]; }
+    T.line=x.g; if(!T.heard.includes(x.g)) T.heard.push(x.g); save(); return x; }
+  function advance(){
+    const c=CAP[mins()];
+    let s=T.step+1;
+    if(s===1&&!FC.todayDue(c[0]-T.r).length) s=2;
+    if(s===2&&!FC.todayNew(c[1]-T.k).length) s=3;
+    if(s===3&&!lineNow()) s=4;
+    T.step=s; save();
+  }
+  function bar(step,frac){ let h='<div class="td-steps" aria-hidden="true">'; for(let i=1;i<=3;i++) h+='<i><b style="width:'+(i<step?100:i===step?Math.round(frac*100):0)+'%"></b></i>'; return h+'</div>'; }
+  function top(step,right,frac){ return '<div class="fc-top"><a class="fc-x" href="#home" aria-label="Close and go back to This week">×</a><div class="fc-prog"><div class="lbl"><span>Today · '+NAMES[step]+'</span><span>'+right+'</span></div>'+bar(step,frac)+'</div></div>'; }
+  const hook={
+    top(S){ return top(T.step,S.q.length+' left',S.total?S.done/S.total:0); },
+    answered(wasNew,missedBefore){ if(wasNew) T.k++; else if(!missedBefore) T.r++; save(); },
+    end(v){ advance(); auto=true; v.innerHTML=view(); window.scrollTo(0,0); after(); }
+  };
+  function hearHTML(x){
+    return top(3,'',0)+'<div class="td-line">'+(x.who?'<div class="who">'+whoHTML(x.who)+'</div>':'')+
+      '<div class="g" lang="grc">'+esc(x.g)+'</div>'+(x.t?'<div class="t">'+esc(x.t)+'</div>':'')+(x.e?'<div class="e">'+esc(x.e)+'</div>':'')+
+      '<div class="lab">'+x.lab+'</div>'+
+      '<div class="td-play"><button type="button" class="btn ghost" data-td="play">'+SAY.btn('').replace(/^[\s\S]*?(<svg[\s\S]*<\/svg>)[\s\S]*$/,'$1')+'<span>Play, then slowly</span></button></div>'+
+      '<p class="td-say">Say it aloud.</p><div class="td-next"><button type="button" class="btn" data-td="next">Next</button></div></div>';
+  }
+  function doneHTML(){
+    const x=T.line&&lines().find(l=>l.g===T.line);
+    return '<div class="hero fc-done"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/><path d="M29 43l9 9 17-19"/></svg>'+
+      '<h1>Done for today</h1>'+(T.r||T.k?'<div class="nums"><div><b>'+T.r+'</b>reviewed</div><div><b>'+T.k+'</b>new</div></div>':'')+
+      (x?'<div class="td-heard"><div class="g" lang="grc">'+esc(x.g)+'</div>'+(x.t?'<div class="t">'+esc(x.t)+'</div>':'')+'</div>':'')+
+      '<a class="btn ghost" href="#home">This week</a></div>';
+  }
+  function view(){
+    fresh(); if(T.step===0) advance();
+    const c=CAP[mins()];
+    if(T.step===1){ const q=FC.todayDue(c[0]-T.r); if(q.length) return FC.todayRun(q,hook); advance(); }
+    if(T.step===2){ const q=FC.todayNew(c[1]-T.k); if(q.length) return FC.todayRun(q,hook); advance(); }
+    if(T.step===3){ const x=lineNow(); if(x) return hearHTML(x); advance(); }
+    return doneHTML();
+  }
+  async function play(btn){
+    const x=T&&T.line; if(!x) return; const my=++tok;
+    btn.classList.add('on');
+    await SAY.speak(x,null,false); if(my!==tok) return;
+    await new Promise(r=>setTimeout(r,600)); if(my!==tok) return;
+    await SAY.speak(x,null,true); if(my===tok) btn.classList.remove('on');
+  }
+  function after(){ const b=document.querySelector('[data-td="play"]'); if(b&&auto) play(b); auto=false; }
+  function homeHTML(){
+    if(!started()) return '';
+    fresh(); const m=mins();
+    return '<div class="td-box"><a class="btn td-go" href="#today" data-td="go">Today</a><div class="td-chips" role="radiogroup" aria-label="Length of today’s session">'+
+      [5,15,30].map(n=>'<button type="button" class="td-chip" role="radio" aria-checked="'+(n===m)+'" data-tdmin="'+n+'">'+n+' min</button>').join('')+'</div>'+
+      (T.step===4?'<p class="td-note">Done for today.</p>':'')+'</div>';
+  }
+  document.addEventListener('click',e=>{
+    const ch=e.target.closest('[data-tdmin]');
+    if(ch){ e.preventDefault(); prefs.todayMin=+ch.dataset.tdmin; store.set('lg-prefs',prefs);
+      ch.parentNode.querySelectorAll('.td-chip').forEach(b=>b.setAttribute('aria-checked',b===ch?'true':'false')); return; }
+    const b=e.target.closest('[data-td]'); if(!b) return;
+    const a=b.dataset.td;
+    if(a==='go'){ auto=true; return; }
+    e.preventDefault();
+    if(a==='play'){ if(b.classList.contains('on')){ tok++; SAY.stop(); b.classList.remove('on'); } else play(b); }
+    else if(a==='next'){ tok++; SAY.stop(); fresh(); if(T.step===3) advance(); const v=document.getElementById('view'); v.innerHTML=view(); window.scrollTo(0,0); }
+  });
+  window.addEventListener('hashchange',()=>{ if(location.hash!=='#today'){ tok++; } });
+  return {view,homeHTML,after};
 })();
 
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{

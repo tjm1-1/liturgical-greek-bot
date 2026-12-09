@@ -27,3 +27,4 @@ desktop.ini
 !docs/printables/**/*.pdf
 !docs/printables/*.pdf
 !docs/printables/*.docx
+!docs/taster-card.png

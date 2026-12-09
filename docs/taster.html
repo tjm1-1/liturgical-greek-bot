@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow the Greek at the Divine Liturgy</title>
+<meta name="description" content="Start with one line from the Liturgy. Then 15 minutes a day, at your own pace.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Follow the Greek at the Divine Liturgy">
+<meta property="og:description" content="Start with one line from the Liturgy. Then 15 minutes a day, at your own pace.">
+<meta property="og:url" content="https://tjm1-1.github.io/liturgical-greek-bot/taster.html">
+<meta property="og:image" content="https://tjm1-1.github.io/liturgical-greek-bot/taster-card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Κύριε, ἐλέησον. Kyrie, eleison.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbfaf7;--surface:#f3efe8;--ink:#1d1b1a;--muted:#625c57;--line:#e3ddd5;--accent:#a3201b;--accent-soft:#f4e4e1;--on-accent:#fbfaf7;
+--greek:"GFS Didot","Noto Serif",Georgia,serif;--serif:"Noto Serif",Georgia,serif;--ui:"Inter",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171514;--surface:#211e1c;--ink:#ece7e1;--muted:#a69e96;--line:#33302c;--accent:#e0675c;--accent-soft:#2f1d1a;--on-accent:#171514;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.55}
+main{max-width:560px;margin:0 auto;padding:28px 18px 40px;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--accent)}
+.big{font-family:var(--greek);font-size:clamp(2.3rem,11vw,3.1rem);line-height:1.2;text-align:center;margin:14px 0 8px}
+.fade{opacity:.3}
+.tiles{display:flex;justify-content:center;gap:5px;margin:12px 0 4px}
+.tile{font:inherit;flex:0 1 48px;min-width:0;cursor:pointer;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 0 6px;display:grid;justify-items:center;gap:2px;-webkit-tap-highlight-color:transparent}
+.tile .g{font-family:var(--greek);font-size:2.1rem;line-height:1.1}
+.tile .s{font-family:var(--ui);font-weight:600;font-size:.95rem;color:var(--accent)}
+.tile.on{border:2px solid var(--accent);background:var(--accent-soft)}
+.tip{font-family:var(--ui);font-size:.9rem;color:var(--muted);text-align:center;min-height:2.8em;margin:8px 0 0}
+.tog{font-family:var(--ui);text-align:center;font-size:1.05rem;margin:6px 0 0}
+.tog b{color:var(--accent);font-size:1.4rem}
+.tr{font-family:var(--ui);color:var(--accent);font-size:1.3rem;font-weight:500;text-align:center;margin:0 0 6px}
+.playrow{margin-top:12px}
+.dots{display:flex;gap:6px;margin-bottom:26px}
+.dots i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.screen{flex:1;display:flex;flex-direction:column}
+.screen[hidden]{display:none}
+h1{font-weight:600;font-size:clamp(1.5rem,5.5vw,1.9rem);line-height:1.25;margin:0 0 10px}
+.sub{font-family:var(--ui);color:var(--muted);margin:0 0 22px}
+.say{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--accent);cursor:pointer;display:inline-grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}
+.say svg{width:20px;height:20px}
+.say.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.hint{font-family:var(--ui);color:var(--muted);font-size:.9rem;text-align:center;margin:8px 0 16px}
+.playrow{display:flex;justify-content:center}
+.pbtn{font-family:var(--ui);font-weight:600;font-size:1rem;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:10px;padding:10px 18px;cursor:pointer}
+.pbtn svg{width:20px;height:20px}
+.pbtn.on{background:var(--accent);color:var(--on-accent)}
+.where{font-family:var(--ui);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:22px}
+.where p{margin:0}
+.where p+p{margin-top:8px;color:var(--muted);font-size:.92rem}
+.nav{display:flex;gap:10px;margin-top:28px}
+.nav button{font-family:var(--ui);font-weight:600;font-size:1.05rem;min-height:52px;border-radius:10px;cursor:pointer}
+.next{flex:2.4;background:var(--accent);color:var(--on-accent);border:0}
+.back{flex:1;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.back[disabled]{visibility:hidden}
+.nav .next[hidden]{display:block;visibility:hidden}
+.starts{display:grid;gap:10px;margin-top:6px}
+.go{font-family:var(--ui);font-weight:600;text-decoration:none;display:block;text-align:center;padding:14px 18px;border-radius:10px;border:1px solid var(--accent);color:var(--accent)}
+.go.main{background:var(--accent);color:var(--on-accent)}
+.go small{display:block;font-weight:400;font-size:.85rem;opacity:.85}
+.note{font-family:var(--ui);color:var(--muted);font-size:.85rem;margin-top:18px}
+.saynote{font-family:var(--ui);font-size:.85rem;color:var(--muted);text-align:center;margin-top:10px}
+</style></head>
+<body><main>
+<div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+
+<section class="screen" id="s1" aria-labelledby="h1">
+<h1 id="h1">Lost in the Greek at the Liturgy?</h1>
+<p class="sub">In one minute you will read this line, one letter at a time.</p>
+<div class="big" lang="grc">Κύριε, ἐλέησον.</div>
+<div class="playrow"><button type="button" class="pbtn" data-say="Κύριε, ἐλέησον."><span class="ic"></span>Hear it</button></div>
+</section>
+
+<section class="screen" id="s2" aria-labelledby="h2" hidden>
+<h1 id="h2">The first word</h1>
+<p class="sub">Five letters, each with its sound. Tap a letter for more.</p>
+<div class="big" lang="grc">Κύριε, <span class="fade">ἐλέησον.</span></div>
+<div class="tiles"><button type="button" class="tile" data-tip="Κ sounds k."><span class="g" lang="grc">Κ</span><span class="s">k</span></button><button type="button" class="tile" data-tip="υ sounds ee as in &quot;see&quot;. The mark over it shows where the stress falls."><span class="g" lang="grc">ύ</span><span class="s">ee</span></button><button type="button" class="tile" data-tip="ρ sounds r, lightly rolled."><span class="g" lang="grc">ρ</span><span class="s">r</span></button><button type="button" class="tile" data-tip="ι sounds ee as in &quot;see&quot;."><span class="g" lang="grc">ι</span><span class="s">ee</span></button><button type="button" class="tile" data-tip="ε sounds e as in &quot;met&quot;."><span class="g" lang="grc">ε</span><span class="s">e</span></button></div>
+<p class="tip" aria-live="polite"></p>
+<p class="tog">Together: <b>Kyrie</b></p>
+<div class="playrow"><button type="button" class="pbtn" data-say="Κύριε," data-slow="1"><span class="ic"></span>Hear the word</button></div>
+</section>
+
+<section class="screen" id="s3" aria-labelledby="h3" hidden>
+<h1 id="h3">The second word</h1>
+<p class="sub">Seven letters. You already know ε from the first word.</p>
+<div class="big" lang="grc"><span class="fade">Κύριε,</span> ἐλέησον.</div>
+<div class="tiles"><button type="button" class="tile" data-tip="ε sounds e as in &quot;met&quot;. The small mark on top is not sounded."><span class="g" lang="grc">ἐ</span><span class="s">e</span></button><button type="button" class="tile" data-tip="λ sounds l."><span class="g" lang="grc">λ</span><span class="s">l</span></button><button type="button" class="tile" data-tip="ε again. The mark over it shows where the stress falls."><span class="g" lang="grc">έ</span><span class="s">e</span></button><button type="button" class="tile" data-tip="η sounds ee as in &quot;see&quot;, the same as ι and υ."><span class="g" lang="grc">η</span><span class="s">ee</span></button><button type="button" class="tile" data-tip="σ sounds s."><span class="g" lang="grc">σ</span><span class="s">s</span></button><button type="button" class="tile" data-tip="ο sounds o as in &quot;or&quot;."><span class="g" lang="grc">ο</span><span class="s">o</span></button><button type="button" class="tile" data-tip="ν sounds n."><span class="g" lang="grc">ν</span><span class="s">n</span></button></div>
+<p class="tip" aria-live="polite"></p>
+<p class="tog">Together: <b>eleison</b></p>
+<p class="hint">That is how the parish book spells it.</p>
+<div class="playrow"><button type="button" class="pbtn" data-say="ἐλέησον." data-slow="1"><span class="ic"></span>Hear the word</button></div>
+</section>
+
+<section class="screen" id="s4" aria-labelledby="h4" hidden>
+<h1 id="h4">Now read the whole line.</h1>
+<div class="big" lang="grc">Κύριε, ἐλέησον.</div>
+<p class="tr">Kyrie, eleison.</p>
+<div class="playrow"><button type="button" class="pbtn" data-say="Κύριε, ἐλέησον."><span class="ic"></span>Hear it</button></div>
+<div class="where"><p>It means "Lord, have mercy." You'll hear it after the petitions in the litanies.</p><p>The parish book leaves it in Greek in its English column: "Kyrie, eleison." Divine Liturgy, book page 3.</p></div>
+<p class="sub" style="margin:20px 0 10px">15 minutes a day, six days a week. No Greek needed to start.</p>
+<div class="starts">
+<a class="go main" href="study/#lesson-1">Start Lesson 1<small>On the study page, free, no sign-up</small></a>
+<a class="go" href="https://t.me/EnunciationBot" target="_blank" rel="noopener">Daily lessons in Telegram<small>t.me/EnunciationBot</small></a>
+<a class="go" href="https://t.me/LiturgicalGreek" target="_blank" rel="noopener">Follow the channel<small>One lesson posted every morning</small></a>
+</div>
+<p class="note"><a href="how-to.html">How the course works</a></p>
+</section>
+
+<div class="nav"><button type="button" class="back" id="back" disabled>Back</button><button type="button" class="next" id="next">Next</button></div>
+<p class="saynote" id="saynote" role="status" hidden></p>
+</main>
+<script>
+(function(){
+  const ICON='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7.5h3l4-3.5v12l-4-3.5H3z"/><path d="M13 7a4 4 0 0 1 0 6M15.2 4.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  document.querySelectorAll('.say,.pbtn .ic').forEach(b=>b.innerHTML=ICON);
+  const BASE=/github\.io$/.test(location.hostname)?'study/audio/':'https://tjm1-1.github.io/liturgical-greek-bot/study/audio/';
+  const tts='speechSynthesis' in window;
+  let idx=null, aud=null, on=null;
+  const getIdx=()=>idx||(idx=fetch(BASE+'index.json').then(r=>r.ok?r.json():null).catch(()=>null));
+  async function idOf(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  function stop(){ if(aud){ aud.onended=aud.onerror=null; aud.pause(); aud=null; } if(tts) speechSynthesis.cancel(); if(on) on.classList.remove('on'); on=null; }
+  function voice(text,el,slow){
+    const n=document.getElementById('saynote');
+    if(!tts){ el.classList.remove('on'); n.hidden=false; n.textContent='Sound did not play. Check that the sound is on, or open this page in Chrome.'; return; }
+    const u=new SpeechSynthesisUtterance(text); u.lang='el-GR'; u.rate=slow?.55:.85;
+    const v=speechSynthesis.getVoices().find(x=>/^el([-_]|$)/i.test(x.lang)); if(v) u.voice=v;
+    u.onend=u.onerror=()=>{ if(on===el){ el.classList.remove('on'); on=null; } };
+    speechSynthesis.speak(u);
+  }
+  async function say(text,el,slow){
+    if(on===el){ stop(); return; } stop(); on=el; el.classList.add('on');
+    let id=null; try{ id=await idOf(text); }catch(e){}
+    const d=await getIdx(); if(on!==el) return;
+    if(!id||!d||!d[id]){ voice(text,el,slow); return; }
+    const a=new Audio(BASE+id+(slow&&d[id][1]?'-slow':'')+'.mp3'); aud=a;
+    a.onended=()=>{ if(aud===a) aud=null; if(on===el){ el.classList.remove('on'); on=null; } };
+    a.onerror=()=>{ if(aud===a){ aud=null; voice(text,el,slow); } };
+    a.play().catch(()=>{ if(aud===a){ aud=null; voice(text,el,slow); } });
+  }
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-say]'); if(b){ e.preventDefault(); say(b.dataset.say,b,b.hasAttribute('data-slow')); return; }
+    const t=e.target.closest('.tile'); if(t){ const sc=t.closest('.screen'); sc.querySelectorAll('.tile').forEach(x=>x.classList.toggle('on',x===t)); sc.querySelector('.tip').textContent=t.dataset.tip; } });
+  const S=[...document.querySelectorAll('.screen')], dots=[...document.querySelectorAll('.dots i')], next=document.getElementById('next'), back=document.getElementById('back');
+  let k=0;
+  function show(i){ stop(); k=i; S.forEach((s,j)=>s.hidden=j!==k); dots.forEach((d,j)=>d.classList.toggle('on',j<=k));
+    back.disabled=k===0; next.hidden=k===S.length-1; document.getElementById('saynote').hidden=true; window.scrollTo(0,0); S[k].querySelector('h1').focus({preventScroll:true}); }
+  S.forEach(s=>s.querySelector('h1').tabIndex=-1);
+  next.onclick=()=>{ if(k<S.length-1) show(k+1); };
+  back.onclick=()=>{ if(k>0) show(k-1); };
+  setTimeout(getIdx,800);
+})();
+</script>
+</body></html>

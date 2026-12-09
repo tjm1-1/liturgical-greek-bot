@@ -6,11 +6,17 @@ All notable changes to the Liturgical Greek course, newest first.
 
 ### Added
 - **60-second taster** (`docs/taster.html`): reads Κύριε, ἐλέησον. one word and one letter at a time, then the whole line and where it comes in the service, with a link preview image.
+- **Follow the Liturgy** on the study page: the Divine Liturgy from the parish book in service order, one section at a time. The current line is large with its transliteration, English and play button; Next and Back move line by line into the next section, and a Sections list shows how many lines of each section are learned.
+- **Listen** on the study page: two listening games, Which line? (Which letter? in Weeks 1 and 2) and Missing word, ten rounds each.
+- **Week ring** under Today's practice: six days, Monday to Saturday, filled by a finished practice or flashcard session.
+- **Moved from another phone?** on the start screen, and a one-time offer on a new phone to count earlier weeks as studied.
+- **Share** buttons on lesson sentences and the Today's practice done screen: an image of the Greek, transliteration and English with its source.
 - **Today's practice** button on the study page's This week: one tap runs the day's practice (due flashcards, new cards, one line of the week's lesson to hear and say aloud, then done), Short, Standard or Long, with what each holds today shown under it. The bot's personal lessons link to it.
 - **History before the fresh repository** (`HISTORY.md`): the earlier changelog, with private details taken out. Linked from the README and from 1.0.0 below.
 - **Decisions so far** (`DECISIONS.md`): twelve settled questions and the reason for each, linked from `AGENTS.md`, the README and the contributor page.
 
 ### Changed
+- Study page mirrored to `docs/study/`.
 - `AGENTS.md` and the contributor page say how a study page change is tested before it reaches learners, and that speaker buttons are checked again on github.io after the merge.
 - The study page's Sunday at church card no longer gives the Orthros and Liturgy times. Study page mirrored to `docs/study/`.
 - The Sunday lesson, in the channel and from the personal bot, no longer gives the Orthros and Liturgy times. The bot's service reminders are unchanged.

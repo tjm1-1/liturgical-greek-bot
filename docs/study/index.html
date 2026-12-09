@@ -347,6 +347,13 @@ button.btn{border:0;cursor:pointer;font-family:inherit}
 .sbtn{font:inherit;font-family:var(--ui);font-size:.88rem;font-weight:600;cursor:pointer;border-radius:6px;padding:7px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
 .sbtn.ghost{background:transparent;color:var(--accent)}
 .hero .sbtn.lg{font-size:.95rem;padding:10px 18px;margin-top:6px}
+.startnote{font-family:var(--ui);font-size:.85rem;color:var(--muted);margin:16px 0 0}
+.startnote a{color:var(--accent);font-weight:600;text-decoration:none}
+.sform select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:38px}
+.wring{display:flex;align-items:center;gap:10px;margin-top:12px;font-family:var(--ui);font-size:.88rem;color:var(--muted)}
+.wring svg{width:34px;height:34px;flex:none}
+.wring circle{fill:none;stroke:var(--line);stroke-width:5}
+.wring circle.on{stroke:var(--accent)}
 .tgsync{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-family:var(--ui);font-size:.88rem;background:var(--surface);border-left:3px solid var(--accent);border-radius:6px;padding:10px 12px;margin:0 0 18px}
 /* Decorative Greek headings and gradual Greek labels */
 .deco{margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
@@ -566,6 +573,121 @@ td .say svg{width:14px;height:14px}
 .hero.td-done{border-bottom:0}
 .td-heard .g{font-family:var(--greek);font-size:1.4rem;color:var(--ink)}
 .td-heard .t{color:var(--muted);font-style:italic;margin-top:4px}
+/* Follow the Liturgy: one section at a time */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fl{position:relative;display:flex;flex-direction:column;min-height:calc(100svh - var(--barh,61px) - 28px)}
+main:has(#flWrap){padding-bottom:0}
+@media (max-width:900px){.fl{min-height:calc(100svh - var(--barh,61px) - 20px)}}
+.fl-sec{position:sticky;top:var(--barh,61px);z-index:7;display:flex;align-items:center;gap:12px;background:var(--bg);margin:-28px calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);font-family:var(--ui)}
+@media (max-width:900px){.fl-sec{margin-top:-20px}}
+.fl-sec .nm{flex:1;min-width:0}
+.fl-sec .k{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fl-sec .v{font-weight:600;font-size:1.05rem;line-height:1.3}
+.fl-meter{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.fl-meter i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.fl-pick{flex:none;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent)}
+.fl-list{flex:1;padding:10px 0 8px}
+.fl-note{font-family:var(--ui);font-size:.9rem;color:var(--muted);margin:6px 0 10px}
+.fl-ln{display:flex;gap:12px;padding:8px 10px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fl-ln .fw{flex:0 0 5.2em;font-family:var(--ui);font-size:.64rem;font-weight:700;letter-spacing:.08em;color:var(--accent);padding-top:.5em}
+.fl-ln .tx{font-family:var(--greek);font-size:1.12rem;line-height:1.4;color:var(--ink)}
+.fl-ln.dim .tx{color:var(--muted)}
+.fl-ln.dim .fw{opacity:.6}
+@media (hover:hover){.fl-ln:hover{background:var(--surface)}}
+.fl-head{text-align:center;margin:12px 0 8px}
+.fl-head .g{font-family:var(--greek);font-size:1.1rem;color:var(--accent);letter-spacing:.03em}
+.fl-head .e{font-family:var(--ui);font-size:.72rem;letter-spacing:.05em;color:var(--muted)}
+.fl-rub{margin:4px 0 6px;padding:0 10px;font-style:italic;color:var(--muted)}
+.fl-rub .g{font-family:var(--greek);font-size:.98rem}
+.fl-rub .e{font-size:.82rem}
+.fl-row{position:relative;margin:8px 0;padding:14px 60px 16px 14px;border-left:4px solid var(--accent);border-radius:10px;background:var(--accent-soft);scroll-margin:calc(var(--barh,61px) + 90px) 0 100px}
+.fl-row .g{font-family:var(--greek);font-size:1.75rem;line-height:1.3;color:var(--ink);margin-top:2px}
+.fl-row .t{font-family:var(--ui);font-weight:500;font-size:1rem;color:var(--accent);margin-top:6px}
+.fl-row .e{font-size:1rem;line-height:1.45;margin-top:4px}
+.fl-row>.say{position:absolute;right:10px;top:12px}
+.fl-who{font-family:var(--ui);font-size:.7rem;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+#view.fl-hide-t .fl .t,#view.fl-hide-t .fl-whot,#view.fl-hide-e .fl .e,#view.fl-hide-e .fl-whoe{display:none}
+.fl-nextsec{font-family:var(--ui);font-size:.85rem;color:var(--muted);text-align:center;margin:16px 0 0}
+.fl-bar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6;display:flex;gap:10px;margin-top:14px;margin-bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.fl-bar .btn{font-family:var(--ui);margin:0;justify-content:center;min-height:52px;font-size:1.05rem}
+.fl-bar .btn.ghost{flex:1}
+.fl-bar .btn:not(.ghost){flex:2.4}
+.fl-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.38)}
+.fl-sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:78svh;display:flex;flex-direction:column;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(16px,env(safe-area-inset-left,0px));font-family:var(--ui)}
+@media (min-width:700px){.fl-sheet{left:50%;right:auto;width:620px;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:no-preference){.fl-sheet{animation:flUp .22s cubic-bezier(.2,.7,.2,1)}@keyframes flUp{from{transform:translateY(40px);opacity:0}}}
+@media (prefers-reduced-motion:no-preference) and (min-width:700px){.fl-sheet{animation:none}}
+body.fl-open{overflow:hidden}
+@media (min-width:1000px){
+.fl-sec{margin:-28px 0 0;padding:14px 0 12px;border-bottom:0}
+.fl-sec::after{content:"";position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.fl-sec .fl-meter{margin-top:8px}
+.fl-row{margin:10px 0;padding:12px 56px 14px 71px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.fl-row .fl-who{position:absolute;left:10px;top:20px;width:56px;font-size:.64rem;letter-spacing:.08em;line-height:1.5}
+.fl-row .fl-who .fl-whot,.fl-row .fl-who .fl-whoe{display:block;font-weight:600;opacity:.75}
+.fl-row .fl-who .sep{display:none}
+.fl-row .g{font-size:1.5rem;line-height:1.35}
+.fl-row .t{font-size:.95rem}
+.fl-row .e{font-size:.98rem}
+.fl-bar{bottom:0;margin:14px 0 0;padding:14px 0 18px;background:var(--bg);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;align-items:center}
+.fl-bar .btn{min-height:44px;font-size:.98rem;padding:0 22px}
+.fl-bar .btn.ghost,.fl-bar .btn:not(.ghost){flex:none}
+.fl-bar .btn:not(.ghost){min-width:180px}
+.fl-sheet{top:50%;bottom:auto;left:var(--flmc,50%);width:560px;max-height:min(720px,84vh);transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.45);padding:10px 20px 14px}
+.fl-grab{display:none}
+}
+.fl-keys{display:none}
+@media (min-width:1000px) and (hover:hover){.fl-keys{display:block;flex:1;font-family:var(--ui);font-size:.82rem;color:var(--muted)}}
+.fl-grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 6px}
+.fl-shead{display:flex;align-items:center;justify-content:space-between}
+.fl-shead h2{margin:4px 0;font-family:var(--ui);font-size:1.05rem;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;border:0;padding:0}
+.fl-x{font:inherit;font-size:1.4rem;line-height:1;width:44px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer}
+.fl-count{font-size:.9rem;color:var(--muted);margin:0 0 8px}
+.fl-shows{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.fl-shows .lbl{font-size:.78rem;color:var(--muted)}
+.fl-slist{overflow-y:auto;overscroll-behavior:contain;margin:0 -4px}
+.fl-srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:.95rem;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:11px 4px;cursor:pointer;min-height:48px}
+.fl-srow svg{width:22px;height:22px;flex:none}
+.fl-srow circle{fill:none;stroke-width:3}.fl-srow .bg{stroke:var(--line)}.fl-srow .fg{stroke:var(--accent)}
+.fl-srow .nm{flex:1;min-width:0}
+.fl-srow .c{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.fl-srow.on{color:var(--accent);font-weight:600}
+/* Listening games */
+.ls-games{display:grid;gap:10px;margin:6px 0 16px}
+.ls-game{font:inherit;font-family:var(--ui);text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);display:grid;gap:2px}
+.ls-game b{font-size:1.05rem;color:var(--accent)}
+.ls-game span{font-size:.9rem;color:var(--muted)}
+.ls-game.off{opacity:.6;cursor:default}
+.ls-play{display:flex;gap:10px;justify-content:center;margin:18px 0 14px}
+.ls-play .btn{margin:0;min-height:48px;font-family:var(--ui)}
+.ls-play .btn svg{width:20px;height:20px}
+.ls-tsw{margin:0 auto 10px;display:flex;width:max-content}
+.ls-ch{display:grid;gap:10px;margin-top:6px}
+.ls-ch.words{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ls-opt{position:relative;font:inherit;cursor:pointer;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 40px 12px 14px;color:var(--ink);display:grid;gap:4px;min-height:56px;-webkit-tap-highlight-color:transparent}
+.ls-ch.words .ls-opt{text-align:center;padding:12px 14px}
+.ls-opt .g{font-family:var(--greek);font-size:1.35rem;line-height:1.3}
+.ls-opt .t{font-family:var(--ui);font-size:.9rem;color:var(--accent)}
+.ls-opt[disabled]{cursor:default;opacity:.55}
+.ls-opt.right{opacity:1;border:2px solid var(--accent);background:var(--accent-soft)}
+.ls-opt.wrong{opacity:.8}
+.ls-opt.wrong .t{text-decoration:line-through}
+.ls-opt.wrong i{color:var(--muted)}
+.ls-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ls-opt i{position:absolute;right:12px;top:10px;font-style:normal;font-weight:700;color:var(--accent);font-size:1.2rem}
+.ls-line{font-size:1.6rem;line-height:1.45;text-align:center;margin:8px 0 14px}
+.ls-line b{color:var(--accent)}
+.ls-blank{color:var(--accent);letter-spacing:.05em}
+.ls-full{text-align:center;margin:-4px 0 14px}
+.ls-full .g{font-size:1.15rem;color:var(--muted)}
+.ls-full .t{font-family:var(--ui);font-size:.9rem;color:var(--accent)}
+.ls-res{text-align:center;font-family:var(--ui);font-weight:600;margin:16px 0 10px}
+.shr{font:inherit;font-family:var(--ui);font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-self:start;margin-top:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--accent);-webkit-tap-highlight-color:transparent}
+.shr svg{width:14px;height:14px}
+.shr.on{opacity:.6}
+@media (pointer:coarse){.shr{min-height:40px;padding:6px 14px}}
+.td-next .btn{font-family:var(--ui)}
+.td-heard .shr{margin-top:10px}
 </style>
 
 <header class="bar">
@@ -923,7 +1045,7 @@ const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+St
 const fromIso=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
 const today0=()=>{const d=new Date(); d.setHours(0,0,0,0); return d;};
 let startIso=store.get('lg-start',null); if(!fromIso(startIso)) startIso=null;
-let tgWeek=null;
+let tgWeek=null, catchN=0, caughtMsg='';
 function setStart(d){startIso=isoOf(d); store.set('lg-start',startIso);}
 // Own pace: the week moves only when you tap Next week.
 let pace=store.get('lg-pace',null); if(!pace||typeof pace!=='object') pace={on:false,w:1};
@@ -1047,9 +1169,85 @@ function trSp(t){ if(!stageOf(5)) return esc(t);
 const CELLS={Listen:['Ἀκούσωμεν',11],Review:['Ἔτι καὶ ἔτι',5]};
 function openLbl(n){const s=stageOf(11); return (s?gl('Come','Δεῦτε',11)+' · Lesson '+n:'Open Lesson '+n)+' →';}
 function startForWeek(n){const d=today0(); d.setDate(d.getDate()-((d.getDay()+6)%7)-7*(n-1)); return d;}
+// One-time offer on a new phone opened at a later week: count the earlier weeks as studied.
+function catchHTML(id){
+  if(caughtMsg){ const m=caughtMsg; caughtMsg=''; return '<div class="tgsync" role="status"><span>'+esc(m)+'</span></div>'; }
+  if(!catchN&&prefs.catchN>=2&&!prefs.caught) catchN=prefs.catchN;
+  if(!catchN||prefs.caught||!/^lesson-\d+$/.test(id)) return '';
+  const w=catchN===2?'Week 1':catchN===3?'Weeks 1 and 2':'Weeks 1 to '+(catchN-1), d=FC.catchDays(catchN-1);
+  return '<div class="tgsync catch"><span>Count '+w+' as studied? Their flashcards will come back for review over the next '+(d>14?d+' days':'two weeks')+'.</span><button class="sbtn" data-act="catch-yes">Count them</button><button class="sbtn ghost" data-act="catch-no">Start the cards fresh</button></div>';
+}
+function offerCatch(n){ if(n>=2&&!prefs.caught&&!FC.hasProgress()){ catchN=n; prefs.catchN=n; store.set('lg-prefs',prefs); } }
 
 // The English as set line by line against the Greek rows (el in data.json); the words are the stored text, only the breaks are added.
 function enLines(s,b){ const el=(b.el||[]).filter(x=>x); return el.length&&el.join(' ')===s?el:[s]; }
+// Share card: an image of one sentence group, drawn exactly as stored, with its source. Opens the phone's share sheet, or downloads.
+const SHARE=(function(){
+  const REG=[]; const END=/[.··;;!][\s»"”’)]*(\(\d+\))?\s*$/, EN_END=/[.!?;:][\s»"”’)\]*]*(\(\d+\))?\s*$/;
+  const ICO='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="2.2" fill="currentColor"/><circle cx="15" cy="4.5" r="2.2" fill="currentColor"/><circle cx="15" cy="15.5" r="2.2" fill="currentColor"/><path d="M7 9l6-3.4M7 11l6 3.4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+  const enOf=b=>b.book||b.tr||'';
+  const perLine=b=>!!(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===enOf(b));
+  // Sentence groups as the lesson card draws them: a group ends at a line that ends a sentence.
+  function groups(b){ if(!perLine(b)) return [[0,b.rows.length-1]];
+    const out=[]; let s=0; let en=''; b.rows.forEach((r,i)=>{ if(b.el[i]) en=b.el[i]; if(r[0]&&END.test(r[0])&&EN_END.test(en)&&i>=s){ out.push([s,i]); s=i+1; } });
+    if(s<b.rows.length){ if(out.length&&!b.rows.slice(s).some(r=>r[0])) out[out.length-1][1]=b.rows.length-1; else out.push([s,b.rows.length-1]); }
+    // A group with no English of its own joins the group before it, so the English is always complete.
+    for(let k=out.length-1;k>0;k--){ const [a,z]=out[k]; if(!b.el.slice(a,z+1).some(x=>x)){ out[k-1][1]=z; out.splice(k,1); } }
+    if(out.length>1&&!b.el.slice(out[0][0],out[0][1]+1).some(x=>x)){ out[1][0]=out[0][0]; out.shift(); }
+    return out; }
+  function groupAt(b,i){ return groups(b).find(([a,z])=>i>=a&&i<=z)||[0,b.rows.length-1]; }
+  const wsp=s=>String(s).replace(/\s+/g,' ').trim();
+  function pages(b){ const m=/^Parish book,([^.]*)/i.exec(b.bnote||''); return m?(m[1].replace(/\([^)]*\)/g,'').match(/\d+/g)||[]).map(Number):[]; }
+  // The page of each row: rows run in book order, so each is looked for from the page of the row before.
+  function rowPages(b,P){ const rows=FOLLOW.rows(); if(!rows) return null; let cur=P[0];
+    return b.rows.map(r=>{ if(r[0]){ const t=wsp(r[0]), n=P.find(n=>n>=cur&&rows.some(x=>x.page===n&&wsp(x.g).includes(t))); if(n) cur=n; } return cur; }); }
+  function source(b,a,z){ const P=pages(b); let pg='';
+    if(P.length===1) pg='Divine Liturgy, book p. '+P[0];
+    else if(P.length>1){ const rp=rowPages(b,P), pp=(x,y)=>x+(y-x===1?'–':', ')+y;
+      pg='Divine Liturgy, book '+(rp?(rp[a]===rp[z]?'p. '+rp[a]:'pp. '+pp(rp[a],rp[z])):'pp. '+(P.length===2?pp(P[0],P[1]):P.join(', '))); }
+    if(b.book) return pg||'Divine Liturgy, parish book'; if(b.src) return 'GOARCH Digital Chant Stand';
+    return pg?pg+' · English: study translation':'Study translation'; }
+  function payload(b,a,z){ const rows=b.rows.slice(a,z+1).filter(r=>r[0]);
+    const en=perLine(b)?b.el.slice(a,z+1).filter(x=>x).join(' '):enOf(b);
+    const g=rows.map(r=>r[0]); return {g,t:rows.map(r=>r[1]).filter(x=>x&&x.trim()).join(' '),e:en,src:source(b,a,z)}; }
+  function reg(b){ let i=REG.indexOf(b); if(i<0){ REG.push(b); i=REG.length-1; } return i; }
+  function btn(b,a,z){ return '<button type="button" class="shr" data-shr="'+reg(b)+':'+a+':'+z+'" aria-label="Share as an image">'+ICO+'<span>Share</span></button>'; }
+  function wrap(ctx,text,max){ const words=text.split(' '), lines=[]; let cur='';
+    for(const w of words){ const t=cur?cur+' '+w:w; if(ctx.measureText(t).width<=max||!cur) cur=t; else { lines.push(cur); cur=w; } }
+    if(cur) lines.push(cur); return lines; }
+  async function draw(p){
+    const W=1080,H=1350,M=96, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const ctx=cv.getContext('2d');
+    const GF='"GFS Didot","Noto Serif",Georgia,serif', UF='Inter,system-ui,sans-serif', SF='"Noto Serif",Georgia,serif';
+    try{ await Promise.all([document.fonts.load('72px "GFS Didot"',p.g.join(' ')),document.fonts.load('500 30px Inter'),document.fonts.load('30px "Noto Serif"')]); }catch(e){}
+    const max=W-2*M, top=150, bottom=H-170;
+    let s=1, L;
+    for(;s>0.3;s-=0.04){ const gs=Math.round(76*s), ts=Math.round(36*s), es=Math.round(38*s);
+      L=[]; ctx.font=gs+'px '+GF; const ind=Math.round(gs*0.7); p.g.forEach(g=>wrap(ctx,g,max-ind).forEach((l,k)=>L.push(['g',l,gs,gs*1.3,k?ind:0])));
+      if(p.t){ L.push(['sp','',0,gs*0.45]); ctx.font='500 '+ts+'px '+UF; wrap(ctx,p.t,max).forEach(l=>L.push(['t',l,ts,ts*1.4])); }
+      if(p.e){ L.push(['sp','',0,ts*0.8]); ctx.font=es+'px '+SF; wrap(ctx,p.e,max).forEach(l=>L.push(['e',l,es,es*1.42])); }
+      if(L.reduce((n,x)=>n+x[3],0)<=bottom-top) break; }
+    ctx.fillStyle='#fbfaf7'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#a3201b'; ctx.fillRect(0,0,W,16);
+    const total=L.reduce((n,x)=>n+x[3],0); let y=top+Math.max(0,(bottom-top-total)/2);
+    ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+    for(const [k,txt,size,lh,ind] of L){ if(k==='sp'){ y+=lh; continue; }
+      ctx.font=(k==='g'?size+'px '+GF:k==='t'?'500 '+size+'px '+UF:size+'px '+SF); ctx.fillStyle=k==='g'?'#1d1b1a':k==='t'?'#a3201b':'#1d1b1a';
+      y+=lh; ctx.fillText(txt,M+(ind||0),y-lh*0.25); }
+    ctx.fillStyle='#e3ddd5'; ctx.fillRect(M,H-150,max,2);
+    ctx.fillStyle='#625c57'; ctx.font='500 28px '+UF; ctx.fillText(p.src,M,H-100);
+    ctx.fillStyle='#a3201b'; ctx.font='500 28px '+UF; ctx.fillText('tjm1-1.github.io/liturgical-greek-bot/taster.html',M,H-58);
+    return new Promise(r=>cv.toBlob(r,'image/png')); }
+  async function share(p,el){
+    if(el) el.classList.add('on');
+    try{ const blob=await draw(p); const f=new File([blob],'liturgical-greek.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f]}); }catch(e){} }
+      else { const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download='liturgical-greek.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); } }
+    finally{ if(el) el.classList.remove('on'); } }
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-shr]'); if(!b) return; e.preventDefault();
+    const [i,a,z]=b.dataset.shr.split(':').map(Number); const blk=REG[i]; if(!blk) return;
+    const go=()=>share(payload(blk,a,z),b); if(pages(blk).length>1&&!FOLLOW.rows()) FOLLOW.load().then(go,go); else go(); });
+  return {btn,groups,groupAt,payload,draw,reg};
+})();
+
 function blockHTML(b){
   switch(b.t){
     case 'h': return '<h2>'+(b.text==='Notes'?gl('Notes','Πρόσχωμεν',11):rich(b.text,1))+'</h2>';
@@ -1065,11 +1263,13 @@ function blockHTML(b){
       h+='</header><div class="rows">';
       const en=b.book||b.tr||'', el=(b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en)?b.el:b.rows.map((_,i)=>i===b.rows.length-1?en:'');
       let ln=0, ended=false; const END=/[.\u00b7\u0387;\u037e!][\s»"”’)]*(\(\d+\))?\s*$/;
+      const shEnd=new Map(); if(b.rows.some(r=>r[0])) SHARE.groups(b).forEach(([a,z])=>shEnd.set(z,a));
       b.rows.forEach((r,i)=>{ if(b.who&&b.who[i]) h+='<div class="who">'+whoHTML(b.who[i])+'</div>';
         const gs=ended&&i>0; if(r[0]){ ln++; ended=END.test(r[0]); }
         h+='<div class="row'+(gs?' gs':'')+(r[0]?' nl':'')+'">'+(r[0]?'<span class="ln" aria-hidden="true">'+ln+'</span>':'')+'<div class="g" lang="grc">'+esc(r[0])+'</div>'+(r[0]?SAY.btn(r[0],'Hear this line'):'')
         +(r[1]&&r[1].trim()?'<div class="t">'+esc(r[1])+'</div>':'')
-        +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':(r[0]&&en?'<div class="e nb">'+(b.book&&!(r[1]&&r[1].trim())?'Not printed in the parish book. See the note below.':'Its English is on the line before or after.')+'</div>':''))+'</div>'; });
+        +(el[i]?'<div class="e">'+(b.book?esc(el[i]):rich(el[i]))+'</div>':(r[0]&&en?'<div class="e nb">'+(b.book&&!(r[1]&&r[1].trim())?'Not printed in the parish book. See the note below.':'Its English is on the line before or after.')+'</div>':''))
+        +(shEnd.has(i)?SHARE.btn(b,shEnd.get(i),i):'')+'</div>'; });
       h+='</div>';
       // The foot of the card: where the English comes from, the notes, and the study translation behind a tap.
       let src='', rest=b.bnote||'';
@@ -1107,6 +1307,7 @@ function toolbar(){
 }
 function applyPrefs(){
   const v=document.getElementById('view');
+  v.classList.toggle('fl-hide-t',prefs.flt===false); v.classList.toggle('fl-hide-e',prefs.fle===false);
   v.classList.toggle('hide-t',!prefs.t); v.classList.toggle('hide-w',!prefs.w); v.classList.toggle('hide-e',!prefs.e);
   v.querySelectorAll('.rt,.re').forEach(e=>e.classList.remove('rt','re'));
 }
@@ -1167,7 +1368,9 @@ function home(){
   if(!started()){
     h='<div class="hero">'+decoHTML('home')+'<p class="kicker">Welcome</p><h1>Start the course</h1><p class="sub">Your weeks count from the day you start. Feasts and the church calendar always follow today\'s date.</p>'+
       '<button class="sbtn lg" data-act="start-today">Start today</button>'+
-      '<div class="startopts"><a href="#home" data-act="show-date">Start on another date</a><a href="#home" data-act="pace-on">Go at my own pace</a></div>'+dateForm+'</div>';
+      '<div class="startopts"><a href="#home" data-act="show-date">Start on another date</a><a href="#home" data-act="pace-on">Go at my own pace</a></div>'+dateForm+
+      '<p class="startnote">Your progress is saved in this browser on this phone. Another phone or browser starts fresh. <a href="#home" data-act="moved">Moved from another phone?</a></p>'+
+      '<div class="sform" id="mvForm" hidden><label for="mvWeek">Which week were you on?</label><select id="mvWeek">'+Array.from({length:24},(_,i)=>'<option value="'+(i+1)+'">Week '+(i+1)+'</option>').join('')+'</select><button class="sbtn" data-act="moved-go">Go to this week</button></div></div>';
   } else if(beyond()){
     h=afterHome(dateForm,fmtL);
   } else {
@@ -1235,7 +1438,7 @@ function render(){
   let id=(location.hash||'#home').slice(1);
   const wm=/^week-(\d{1,2})$/.exec(id);
   if(wm){ const n=+wm[1];
-    if(n>=1&&n<=24){ if(!started()){ setStart(startForWeek(n)); tgWeek=null; } else tgWeek=(currentWeek()!==n)?n:null; id='lesson-'+n; }
+    if(n>=1&&n<=24){ if(!started()){ offerCatch(n); setStart(startForWeek(n)); tgWeek=null; } else tgWeek=(currentWeek()!==n)?n:null; id='lesson-'+n; }
   } else tgWeek=null;
   let fcSet=null; const fm=/^flashcards\/([a-z0-9]+)$/.exec(id); if(fm){ fcSet=fm[1]; id='flashcards'; }
   if(id==='today'&&!started()) id='home';
@@ -1246,12 +1449,15 @@ function render(){
   const chip=document.getElementById('wkChip'); if(beyond()){chip.innerHTML='After Week 24'; chip.href='#home';} else if(started()){chip.innerHTML='Week '+cw+'<span class="wl"> · Lesson '+cw+'</span>'; chip.href='#lesson-'+cw;} else {chip.textContent='Not started'; chip.href='#home';}
   if(id==='home'){ v.innerHTML=home(); }
   else if(id==='today'){ v.innerHTML=TODAY.view(); }
+  else if(id==='follow'){ v.innerHTML=FOLLOW.view(); }
+  else if(id==='listen'){ v.innerHTML=LISTEN.view(); }
   else if(id==='about'){ v.innerHTML=about(); }
   else if(id==='printables'){ v.innerHTML=printables(); if(window.PT) window.PT.init(); }
   else if(id==='hymns'){ v.innerHTML=hymnsPage(); }
   else if(id==='flashcards'){ if(fcSet) v.innerHTML=FC.view(fcSet); else { FC.reset(); v.innerHTML=FC.listHTML(); FC.animateMeters(); } }
   else {
     const p=BY[id]; let h='';
+    h+=catchHTML(id);
     if(tgWeek && p.num===tgWeek) h+='<div class="tgsync" role="status"><span>Telegram has you on week '+tgWeek+'. This device says week '+cw+'.</span><button class="sbtn" data-act="match-tg" data-w="'+tgWeek+'">Match Telegram (week '+tgWeek+')</button></div>';
     h+=decoHTML(id);
     h+='<p class="kicker">'+esc(p.num?('Week '+p.num+' of 24 · '+p.phase):(p.kicker||p.group))+'</p>';
@@ -1272,6 +1478,7 @@ function render(){
   document.body.classList.remove('open');
   window.scrollTo(0,0);
   if(id==='today') TODAY.after();
+  if(id==='follow') FOLLOW.after();
   const on=document.querySelector('.toc a.on'); if(on) on.scrollIntoView({block:'nearest'});
 }
 
@@ -1281,6 +1488,11 @@ document.addEventListener('click',e=>{
     if(a==='start-today'){ setPace(false,1); setStart(today0()); render(); }
     else if(a==='show-date'){ const f=document.getElementById('sForm'); if(f){ f.hidden=!f.hidden; if(!f.hidden) document.getElementById('sDate').focus(); } }
     else if(a==='save-start'){ const d=fromIso(document.getElementById('sDate').value); if(d && d<=today0()){ setPace(false,1); setStart(d); render(); } }
+    else if(a==='moved'){ const f=document.getElementById('mvForm'); if(f){ f.hidden=!f.hidden; if(!f.hidden) document.getElementById('mvWeek').focus(); } }
+    else if(a==='moved-go'){ const n=+document.getElementById('mvWeek').value; if(n>=1&&n<=24){ offerCatch(n); setPace(false,1); setStart(startForWeek(n)); if(location.hash==='#lesson-'+n) render(); else location.hash='lesson-'+n; } }
+    else if(a==='catch-yes'||a==='catch-no'){ const n=catchN; catchN=0; prefs.caught=true; delete prefs.catchN; store.set('lg-prefs',prefs);
+      if(a==='catch-yes'){ const [k,d]=FC.catchUp(n-1); caughtMsg=k+' flashcard'+(k===1?'':'s')+' from '+(n===2?'Week 1':n===3?'Weeks 1 and 2':'Weeks 1 to '+(n-1))+' will come back for review over the next '+(d>14?d+' days':'two weeks')+'.'; }
+      render(); }
     else if(a==='restart'){ setPace(false,1); setStart(today0()); render(); }
     else if(a==='match-tg'){ if(pace.on) setPace(true,+act.dataset.w); else setStart(startForWeek(+act.dataset.w)); tgWeek=null; render(); }
     else if(a==='pace-on'){ setPace(true,started()?currentWeek():1); render(); }
@@ -1291,7 +1503,7 @@ document.addEventListener('click',e=>{
   const cn=e.target.closest('.cnav,.day');
   if(cn){ if(cn.classList.contains('cnav')){calOff+=+cn.dataset.c;calSel=null;} else calSel=new Date(+cn.dataset.d);
     const box=document.getElementById('calbox'); if(box) box.innerHTML=calHTML(); return; }
-  const tg=e.target.closest('.tg');
+  const tg=e.target.closest('.tg[data-p]');
   if(tg){prefs[tg.dataset.p]=!prefs[tg.dataset.p];store.set('lg-prefs',prefs);tg.setAttribute('aria-pressed',prefs[tg.dataset.p]?'true':'false');applyPrefs();return;}
   const st=e.target.closest('.stb'); if(st){ const o=st.classList.toggle('open'); st.setAttribute('aria-expanded',o?'true':'false'); st.querySelector('.k').textContent=o?'Study translation':'Study translation · tap to show'; return; }
   const ln=e.target.closest('.row .t,.row .e'); if(ln) ln.parentNode.classList.toggle(ln.classList.contains('t')?'rt':'re');
@@ -1305,6 +1517,8 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey) return;
   const id=(location.hash||'#home').slice(1), i=ORDER.indexOf(id);
+  if(id==='listen'&&LISTEN.playing()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')) return;
+  if(id==='follow'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ e.preventDefault(); FOLLOW.go(e.key==='ArrowRight'?1:-1); return; }
   if(e.key==='ArrowRight'&&i>=0&&PAGES[i+1]) location.hash=PAGES[i+1].id;
   if(e.key==='ArrowLeft'&&i>0) location.hash=PAGES[i-1].id;
   if(e.key==='Escape') document.body.classList.remove('open');
@@ -1459,6 +1673,7 @@ const FC=(function(){
   function nextLabel(id){ if(S.missed.has(id)) return 'see it tomorrow'; const b=Math.min(6,boxOf(id)+1); const d=DAYS[b]; return 'next in '+(d===1?'1 day':d===7?'a week':d===14?'2 weeks':d===30?'a month':d+' days'); }
   function doneHTML(){
     const s=S.set, ids=setIds(s), x=stats(ids), unseen=x.unseen;
+    if(S.done>0) RING.mark();
     const tomorrow=ids.filter(i=>st.c[i]&&st.c[i][1]<=addD(1)).length;
     const head=S.total===0?(today0().getDay()===0&&unseen?'Sunday: no new cards':'Nothing to review right now'):S.timeUp?MINUTES+' minutes done':'Today’s cards are done';
     let h='<div class="hero fc-done"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/><path d="M29 43l9 9 17-19"/></svg>'+
@@ -1526,11 +1741,31 @@ const FC=(function(){
     return todayIds().filter(i=>st.c[i]&&st.c[i][1]<=t).sort((a,b)=>st.c[a][0]-st.c[b][0]||(st.c[a][1]<st.c[b][1]?-1:st.c[a][1]>st.c[b][1]?1:0)).slice(0,Math.max(0,cap)); }
   function todayNew(cap){ return todayIds().filter(i=>!st.c[i]).slice(0,Math.max(0,Math.min(cap,newLeft()))); }
   function todayRun(q,hook){ S={set:mine(),q:q.slice(),total:q.length,done:0,missed:new Set(),fresh:new Set(q.filter(i=>!st.c[i])),newDone:0,rev:0,t0:Date.now(),timeUp:false,flip:false,hook}; return cardHTML(); }
-  return {listHTML,view,animateMeters,dueToday,todayDue,todayNew,todayRun,reset(){S=null;}};
+  // A new phone: put the cards of earlier weeks that have no progress into box 2, due over the next two weeks, at most 20 a day.
+  function hasProgress(){ return Object.keys(st.c).length>0; }
+  function catchDays(n){ build(); const seen=new Set(); for(let k=1;k<=Math.min(24,n);k++) for(const id of (BYLESSON[k]||[])) if(!st.c[id]) seen.add(id); return Math.max(14,Math.ceil(seen.size/20)); }
+  function catchUp(n){ build(); const seen=new Set(), ids=[];
+    for(let k=1;k<=Math.min(24,n);k++) for(const id of (BYLESSON[k]||[])) if(!seen.has(id)&&!st.c[id]){ seen.add(id); ids.push(id); }
+    const D=Math.max(14,Math.ceil(ids.length/20));
+    ids.forEach((id,k)=>{ st.c[id]=[2,addD(1+Math.floor(k*D/ids.length))]; }); save(); return [ids.length,D]; }
+  return {listHTML,view,animateMeters,dueToday,todayDue,todayNew,todayRun,hasProgress,catchUp,catchDays,reset(){S=null;}};
 })();
 
 // Today: one button for the day. Review due cards, learn new ones, hear one line of this week's lesson, then done.
 // Saved in lg-today = {d, step, r, k, heard, line}; the length (5, 15 or 30 minutes) in lg-prefs.todayMin.
+// Week ring: six segments, Monday to Saturday. A day fills when Today's practice is done or a flashcard session ends.
+const RING=(function(){
+  function get(){ const d=store.get('lg-days',{}); return d&&typeof d==='object'?d:{}; }
+  function mark(){ const t=today0(); if(t.getDay()===0) return; const d=get(), k=isoOf(t); if(d[k]) return; d[k]=1;
+    const cut=new Date(t); cut.setDate(cut.getDate()-56); for(const x of Object.keys(d)){ const f=fromIso(x); if(!f||f<cut) delete d[x]; }
+    store.set('lg-days',d); }
+  function html(){ const t=today0(), mon=new Date(t); mon.setDate(t.getDate()-((t.getDay()+6)%7)); const d=get();
+    const C=2*Math.PI*15, seg=C/6, gap=3; let n=0, arcs='';
+    for(let i=0;i<6;i++){ const x=new Date(mon); x.setDate(mon.getDate()+i); const on=!!d[isoOf(x)]; if(on) n++;
+      arcs+='<circle cx="20" cy="20" r="15" class="'+(on?'on':'')+'" stroke-dasharray="'+(seg-gap).toFixed(2)+' '+(C-seg+gap).toFixed(2)+'" transform="rotate('+(-90+60*i+ (gap/C)*180)+' 20 20)"/>'; }
+    return '<div class="wring"><svg viewBox="0 0 40 40" aria-hidden="true">'+arcs+'</svg><span>'+n+' of 6 days this week</span></div>'; }
+  return {mark,html};
+})();
 const TODAY=(function(){
   const CAP={5:[10,2],15:[30,5],30:[60,8]};
   const NAMES=['','Review','New cards','Hear one line'];
@@ -1553,7 +1788,7 @@ const TODAY=(function(){
       const en=b.book||b.tr||'', per=b.el&&b.el.length===b.rows.length&&b.el.filter(x=>x).join(' ')===en;
       let cw='';
       b.rows.forEach((r,i)=>{ if(b.who&&b.who[i]) cw=b.who[i]; if(!r[0]) return;
-        out.push({g:r[0],t:r[1]&&r[1].trim()?r[1]:'',e:per?(b.el[i]||''):(b.rows.length===1?en:''),who:cw,lab:esc(lab)+(b.cap?' · '+trT(b.cap,1):'')}); });
+        out.push({g:r[0],t:r[1]&&r[1].trim()?r[1]:'',e:per?(b.el[i]||''):(b.rows.length===1?en:''),who:cw,lab:esc(lab)+(b.cap?' · '+trT(b.cap,1):''),b,i}); });
     }
     return out;
   }
@@ -1585,12 +1820,13 @@ const TODAY=(function(){
       '<p class="td-say">Say it aloud.</p><div class="td-next"><button type="button" class="btn" data-td="next">Next</button></div></div>';
   }
   function doneHTML(){
+    RING.mark();
     const x=T.line&&lines().find(l=>l.g===T.line);
     const nx=beyond()?'<a class="btn" href="#home">This week’s hymn</a>':'<a class="btn" href="#lesson-'+currentWeek()+'">Open Lesson '+currentWeek()+'</a>';
     return '<div class="hero fc-done td-done"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" transform="rotate(-90 42 42)"/><path d="M29 43l9 9 17-19"/></svg>'+
       '<h1>Done for today</h1>'+(T.r||T.k?'<div class="nums"><div><b>'+T.r+'</b>reviewed</div><div><b>'+T.k+'</b>new</div></div>':'')+
-      (x?'<div class="td-heard"><div class="g" lang="grc">'+esc(x.g)+'</div>'+(x.t?'<div class="t">'+esc(x.t)+'</div>':'')+'</div>':'')+
-      '<p class="sub">Come back tomorrow for the next cards and a new line. To do more now:</p>'+nx+' <a class="btn ghost" href="#flashcards/mine">More flashcards</a></div>';
+      (x?'<div class="td-heard"><div class="g" lang="grc">'+esc(x.g)+'</div>'+(x.t?'<div class="t">'+esc(x.t)+'</div>':'')+(()=>{ const [a,z]=SHARE.groupAt(x.b,x.i); return SHARE.btn(x.b,a,z); })()+'</div>':'')+
+      '<p class="sub">Come back tomorrow for the next cards and a new line. To do more now:</p>'+nx+' <a class="btn ghost" href="#flashcards/mine">More flashcards</a> <a class="btn ghost" href="#follow">Follow the Liturgy</a></div>';
   }
   function view(){
     fresh(); if(T.step===0) advance();
@@ -1613,7 +1849,7 @@ const TODAY=(function(){
     fresh(); const m=mins();
     return '<div class="td-box"><a class="btn td-go" href="#today" data-td="go">Today’s practice</a><div class="td-chips" role="radiogroup" aria-label="How much to practise today">'+
       [5,15,30].map(n=>'<button type="button" class="td-chip" role="radio" aria-checked="'+(n===m)+'" data-tdmin="'+n+'">'+LEN[n]+'</button>').join('')+'</div>'+
-      '<p class="td-note" id="tdPlan">'+planText()+'</p></div>';
+      '<p class="td-note" id="tdPlan">'+planText()+'</p>'+RING.html()+'</div>';
   }
   // What the chosen length holds today, so the choice says what it does.
   const LEN={5:'Short',15:'Standard',30:'Long'};
@@ -1644,8 +1880,191 @@ const TODAY=(function(){
   return {view,homeHTML,after};
 })();
 
+// Follow the Liturgy: the parish book's text in service order, from liturgy.json exactly as stored.
+// A line is lit when lesson lines learned so far, in order, make it up exactly (spaces collapsed).
+const FOLLOW=(function(){
+  let ROWS=null, SECS=[], P=null, LIT=null, litW=-1, lock=null, cur=-1;
+  const ws=s=>String(s).replace(/\s+/g,' ').trim();
+  function load(){ if(!P) P=fetch('liturgy.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(d=>{
+      ROWS=[]; SECS=[]; d.forEach((s,si)=>{ SECS.push({name:s.name,page:s.page,i:ROWS.length}); s.rows.forEach(r=>ROWS.push(Object.assign({s:si},r))); });
+    }).catch(e=>{ P=null; throw e; }); return P; }
+  function week(){ return started()?(beyond()?24:currentWeek()):0; }
+  function tile(g,ps){ const memo=new Map();
+    const f=i=>{ if(i>=g.length) return true; if(g[i]===' ') return f(i+1); if(memo.has(i)) return memo.get(i);
+      let ok=false; for(const p of ps){ const j=i+p.length; if(g.startsWith(p,i)&&(j>=g.length||g[j]===' ')&&f(j)){ ok=true; break; } }
+      memo.set(i,ok); return ok; };
+    return f(0); }
+  function lit(){ const w=week(); if(LIT&&litW===w) return LIT;
+    const ps=new Set(); for(let n=1;n<=w;n++){ const p=BY['lesson-'+n]; if(!p) continue;
+      for(const b of p.blocks) if(b.t==='greek') for(const r of b.rows) if(r[0]) ps.add(ws(r[0])); }
+    const arr=[...ps].sort((a,b)=>b.length-a.length);
+    LIT=ROWS.map(r=>r.t==='line'&&arr.length>0&&tile(ws(r.g),arr)); litW=w; return LIT; }
+  const isLine=i=>ROWS[i]&&ROWS[i].t==='line';
+  function firstLine(from,dir){ for(let i=from;i>=0&&i<ROWS.length;i+=dir) if(isLine(i)) return i; return -1; }
+  function saved(){ const s=store.get('lg-follow',null); const i=s&&typeof s.i==='number'?s.i:-1; return isLine(i)?i:firstLine(0,1); }
+  function whoHTML2(r){ return r.l?'<div class="fl-who"><span lang="grc">'+esc(r.l[0])+'</span>'+(r.l[1]?'<span class="fl-whot"><span class="sep"> · </span>'+esc(r.l[1])+'</span>':'')+(r.l[2]?'<span class="fl-whoe"><span class="sep"> · </span>'+esc(r.l[2])+'</span>':'')+'</div>':''; }
+  function whoShort(r){ return r.l?'<span class="fw" lang="grc">'+esc(r.l[0])+'</span>':'<span class="fw"></span>'; }
+  function rowHTML(r,i,L){
+    const tr=r.tr&&r.tr.trim()?'<div class="t">'+esc(r.tr)+'</div>':'', en=r.e&&r.e.trim()?'<div class="e">'+esc(r.e)+'</div>':'';
+    if(r.t==='head') return '<div class="fl-head'+(r.big?' big':'')+'"><div class="g" lang="grc">'+esc(r.g)+'</div>'+(r.e&&r.e.trim()?'<div class="e">'+esc(r.e)+'</div>':'')+'</div>';
+    if(r.t!=='line') return '<div class="fl-rub"><div class="g" lang="grc">'+esc(r.g)+'</div>'+(r.e&&r.e.trim()?'<div class="e">'+esc(r.e)+'</div>':'')+'</div>';
+    if(i!==cur) return '<div class="fl-ln '+(L[i]?'lit':'dim')+'" data-fl="'+i+'">'+whoShort(r)+'<span class="tx" lang="grc">'+esc(r.g)+'</span></div>';
+    return '<div class="fl-row cur" data-fl="'+i+'" aria-current="true">'+whoHTML2(r)+'<div class="g" lang="grc">'+esc(r.g)+'</div>'+tr+en+SAY.btn(r.g,'Hear this line')+'</div>';
+  }
+  const secLines=k=>{ const out=[]; ROWS.forEach((r,i)=>{ if(r.s===k&&r.t==='line') out.push(i); }); return out; };
+  function listHTML(){
+    const L=lit(), k=ROWS[cur].s, s=SECS[k], ls=secLines(k), n=ls.filter(i=>L[i]).length;
+    let h='<div class="fl-sec"><div class="nm"><div class="k">Section '+(k+1)+' of '+SECS.length+' · p. '+s.page+'</div><div class="v">'+esc(s.name)+'</div><div class="fl-meter" role="img" aria-label="'+n+' of '+ls.length+' lines learned"><i style="width:'+Math.round(n/ls.length*100)+'%"></i></div></div><button type="button" class="fl-pick" data-flsheet="1" aria-haspopup="dialog">Sections</button></div>';
+    h+='<div class="fl-list">';
+    if(!started()) h+='<p class="fl-note"><a href="#home">Start the course</a> and the lines you learn light up here.</p>';
+    ROWS.forEach((r,i)=>{ if(r.s===k) h+=rowHTML(r,i,L); });
+    h+=SECS[k+1]?'<p class="fl-nextsec">Next section: '+esc(SECS[k+1].name)+'</p>':'<p class="fl-nextsec">End of the book text.</p>';
+    h+='</div><div class="fl-bar"><span class="fl-keys">← → keys move line by line</span><button type="button" class="btn ghost" data-flgo="-1">Back</button><button type="button" class="btn" data-flgo="1">Next</button></div>';
+    return h;
+  }
+  function sheetHTML(){
+    const L=lit(), M=ROWS.filter(r=>r.t==='line').length, N=L.filter(Boolean).length, k0=ROWS[cur].s, C=2*Math.PI*8;
+    const t=(k,l)=>'<button class="tg" data-p="'+k+'" aria-pressed="'+(prefs[k]?'true':'false')+'"><span class="dot"></span>'+l+'</button>';
+    let h='<div class="fl-scrim" data-flclose="1"></div><div class="fl-sheet" role="dialog" aria-modal="true" aria-label="Sections"><div class="fl-grab"></div>'+
+      '<div class="fl-shead"><h2>Sections</h2><button type="button" class="fl-x" data-flclose="1" aria-label="Close">×</button></div>'+
+      '<p class="fl-count">You can follow <b>'+N+'</b> of '+M+' lines, from the parish book, pages '+P0+' to '+P1+'.</p>'+
+      '<div class="fl-shows"><span class="lbl">Under the line</span>'+t('flt','Transliteration')+t('fle','English')+'</div><div class="fl-slist">';
+    SECS.forEach((s,k)=>{ const ls=secLines(k), n=ls.filter(i=>L[i]).length, pc=ls.length?n/ls.length:0;
+      h+='<button type="button" class="fl-srow'+(k===k0?' on':'')+'" data-flsec="'+k+'"><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" class="bg"/><circle cx="11" cy="11" r="8" class="fg" stroke-dasharray="'+(C*pc).toFixed(2)+' '+C.toFixed(2)+'" transform="rotate(-90 11 11)"/></svg><span class="nm">'+esc(s.name)+'</span><span class="c">'+n+' of '+ls.length+'</span></button>'; });
+    return h+'</div></div>'; }
+  let P0=0, P1=0;
+  function body(){
+    if(prefs.flt===undefined) prefs.flt=true; if(prefs.fle===undefined) prefs.fle=true;
+    cur=saved(); const pg=ROWS.map(r=>r.page).filter(Boolean); P0=Math.min(...pg); P1=Math.max(...pg);
+    return '<h1 class="vh">Follow the Liturgy</h1><div class="fl" id="flWrap">'+listHTML()+'</div><div id="flSheet"></div>';
+  }
+  function view(){ if(!ROWS) return '<p class="kicker">Course</p><h1>Follow the Liturgy</h1><p class="sub" id="flLoad">Loading the Liturgy text…</p>'; return body(); }
+  const smooth=()=>!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function show(el,anim){ if(!el) return; const r=el.getBoundingClientRect(), bar=document.querySelector('.fl-bar'), bh=bar?bar.offsetHeight:0, top=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||60);
+    const room=innerHeight-bh-12-(top+8), how={behavior:anim&&smooth()?'smooth':'auto'};
+    if(r.height>room){ if(Math.abs(r.top-(top+12))>4) el.scrollIntoView(Object.assign({block:'start'},how)); }
+    else if(r.top<top+8||r.bottom>innerHeight-bh-12) el.scrollIntoView(Object.assign({block:'center'},how)); }
+  function set(i,anim){ if(!isLine(i)) return; const same=ROWS[cur]&&ROWS[cur].s===ROWS[i].s;
+    cur=i; store.set('lg-follow',{i}); const w=document.getElementById('flWrap'); if(!w) return;
+    w.innerHTML=listHTML(); applyPrefs(); const el=w.querySelector('.fl-row.cur');
+    if(!same){ window.scrollTo(0,0); if(el) show(el,false); } else if(el) show(el,anim); }
+  function sheet(open){ const b=document.getElementById('flSheet'); if(!b) return; if(open){ const m=document.querySelector('main'); if(m){ const r=m.getBoundingClientRect(); document.documentElement.style.setProperty('--flmc',(r.left+r.width/2)+'px'); } } b.innerHTML=open?sheetHTML():''; document.body.classList.toggle('fl-open',!!open);
+    if(open){ const on=b.querySelector('.fl-srow.on'); if(on) on.scrollIntoView({block:'center'}); const x=b.querySelector('.fl-x'); if(x) x.focus({preventScroll:true}); } }
+  function go(d){ if(!ROWS) return; const i=firstLine(cur+d,d); if(i>=0) set(i,true); }
+  let asking=false;
+  async function wake(){ if(asking||lock||!('wakeLock' in navigator)||location.hash!=='#follow'||document.visibilityState!=='visible') return;
+    asking=true; try{ const l=await navigator.wakeLock.request('screen');
+      if(location.hash!=='#follow'||lock){ try{ l.release(); }catch(e){} } else { lock=l; l.addEventListener('release',()=>{ if(lock===l) lock=null; }); } }catch(e){} finally{ asking=false; } }
+  function unwake(){ if(lock){ try{ lock.release(); }catch(e){} lock=null; } }
+  function after(){
+    wake();
+    if(!ROWS){ load().then(()=>{ if(location.hash==='#follow'){ document.getElementById('view').innerHTML=body(); applyPrefs(); after(); } })
+      .catch(()=>{ const n=document.getElementById('flLoad'); if(n) n.textContent='The Liturgy text did not load. Reload the page to try again.'; }); return; }
+    const el=document.querySelector('.fl-row.cur'); if(el) show(el,false);
+  }
+  document.addEventListener('click',e=>{
+    const g=e.target.closest('[data-flgo]'); if(g){ e.preventDefault(); go(+g.dataset.flgo); return; }
+    if(e.target.closest('[data-flsheet]')){ e.preventDefault(); sheet(true); return; }
+    if(e.target.closest('[data-flclose]')){ e.preventDefault(); sheet(false); return; }
+    const sr=e.target.closest('[data-flsec]'); if(sr){ e.preventDefault(); const i=firstLine(SECS[+sr.dataset.flsec].i,1); sheet(false); if(i>=0) set(i,false); return; }
+    const r=e.target.closest('.fl-row,.fl-ln'); if(r){ set(+r.dataset.fl,false); }
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('fl-open')) sheet(false); });
+  document.addEventListener('visibilitychange',wake);
+  window.addEventListener('hashchange',()=>{ if(location.hash!=='#follow'){ unwake(); document.body.classList.remove('fl-open'); } });
+  return {view,after,go,load,rows:()=>ROWS,litCount:()=>{ const L=lit(); return [L.filter(Boolean).length,ROWS.filter(r=>r.t==='line').length]; }};
+})();
+
+// Listening games: hear a recording and pick the line, or pick the missing word. Only lines from lessons up to the current week.
+const LISTEN=(function(){
+  const ROUNDS=10;
+  let G=null;
+  const wk=()=>started()?(beyond()?24:currentWeek()):1;
+  const shuf=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const letters=s=>(s.match(/[Ͱ-Ͽἀ-῿]/g)||[]).length;
+  // What a choice sounds like: letters only, no accents, breathings or capitals. Two choices that sound the same are never offered together.
+  const key=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^α-ω]/g,'');
+  // Up to n items whose sound differs from the answer's and from each other.
+  function pick(cands,n,kOf,taken){ const out=[], seen=new Set(taken); for(const c of shuf(cands.slice())){ const k=kOf(c); if(seen.has(k)) continue; seen.add(k); out.push(c); if(out.length===n) break; } return out; }
+  function pool(){ const w=wk(), seen=new Set(), out=[];
+    if(w<=2){ for(let n=1;n<=Math.max(1,w);n++){ const p=BY['lesson-'+n]; if(!p) continue;
+        for(const b of p.blocks) if(b.t==='table'&&(b.head[0]==='Letter'||b.head[0]==='Pair')){ const si=b.head.indexOf('Sound');
+          for(const r of b.rows) if(r[0]&&isGreek(r[0])&&!seen.has(r[0])){ seen.add(r[0]); const t=si>0?r[si]:''; out.push({g:r[0],t,k:String(t).split(/[;,]/)[0].trim().toLowerCase()||r[0]}); } } }
+      return {kind:'letter',items:out}; }
+    for(let n=1;n<=w;n++){ const p=BY['lesson-'+n]; if(!p) continue;
+      for(const b of p.blocks) if(b.t==='greek') for(const r of b.rows) if(r[0]&&!seen.has(r[0])){ seen.add(r[0]); out.push({g:r[0],t:r[1]&&r[1].trim()?r[1]:'',k:key(r[0])}); } }
+    return {kind:'line',items:out}; }
+  // Whole words of a line, with the punctuation around each kept apart from it.
+  function words(g){ return g.split(' ').map((tok,i)=>{ const m=/^([^Ͱ-Ͽἀ-῿]*)(.*?)([^Ͱ-Ͽἀ-῿]*)$/.exec(tok); return {i,pre:m[1],w:m[2],post:m[3]}; }); }
+  function wordPool(items){ const m=new Map(); for(const it of items) for(const x of words(it.g)) if(letters(x.w)>=4&&!m.has(key(x.w))) m.set(key(x.w),x.w); return [...m.values()]; }
+  function makeRounds(game){
+    const P=pool(), items=P.items, rounds=[];
+    if(game==='which'){ if(items.length<3) return null;
+      let order=shuf(items.slice()); while(order.length<ROUNDS*3) order=order.concat(shuf(items.slice()));
+      for(const a of order){ if(rounds.length===ROUNDS) break; const d=pick(items,2,x=>x.k,[a.k]); if(d.length<2) continue; rounds.push({a,ch:shuf([a,...d])}); }
+      if(!rounds.length) return null;
+      return {kind:P.kind,rounds}; }
+    const lines=pool().kind==='letter'?[]:items, wp=wordPool(lines);
+    const ok=lines.filter(l=>words(l.g).some(x=>letters(x.w)>=4));
+    if(!ok.length||wp.length<3) return null;
+    let order=shuf(ok.slice()); while(order.length<ROUNDS*3) order=order.concat(shuf(ok.slice()));
+    for(const l of order){ if(rounds.length===ROUNDS) break; const ws=words(l.g), cand=ws.filter(x=>letters(x.w)>=4), x=cand[Math.floor(Math.random()*cand.length)];
+      const d=pick(wp,2,key,ws.map(y=>key(y.w))); if(d.length<2) continue;
+      rounds.push({a:l,ws,bl:x.i,ch:shuf([x.w,...d]),ans:x.w}); }
+    return rounds.length?{kind:'line',rounds:rounds.slice(0,ROUNDS)}:null; }
+  const ICO=SAY.btn('').replace(/^[\s\S]*?(<svg[\s\S]*<\/svg>)[\s\S]*$/,'$1');
+  function menu(){
+    const w=wk(), early=w<=2, mw=makeRounds('miss');
+    let h='<p class="kicker">Course</p><h1>Listen</h1><p class="sub">Short games for the ear, with '+(early?'the letters and letter pairs from '+(w>=2?'Lessons 1 and 2':'Lesson 1'):'lines from the weeks you have reached')+'. Ten rounds each. Flashcards are not changed.</p><div class="ls-games">';
+    h+='<button type="button" class="ls-game" data-ls="which"><b>'+(early?'Which letter?':'Which line?')+'</b><span>Hear a recording, then pick what you heard from three.</span></button>';
+    h+=mw?'<button type="button" class="ls-game" data-ls="miss"><b>Missing word</b><span>One word is blanked out. Hear the line, then pick the word.</span></button>'
+         :'<div class="ls-game off"><b>Missing word</b><span>Opens in Week 3, once the lessons have whole lines.</span></div>';
+    return h+'</div><p class="note-tl">Turn the sound on to play.</p>';
+  }
+  function top(){ return '<div class="fc-top"><a class="fc-x" href="#listen" data-ls="menu" aria-label="Close the game">×</a><div class="fc-prog"><div class="lbl"><span>'+(G.game==='which'?(G.kind==='letter'?'Which letter?':'Which line?'):'Missing word')+'</span><span>'+(G.k+1)+' of '+G.rounds.length+'</span></div><div class="meter"><i style="width:'+Math.round(G.k/G.rounds.length*100)+'%"></i></div></div></div>'; }
+  const MARK=c=>c===' right'?'<i aria-hidden="true">✓</i><span class="ls-sr">Right</span>':c===' wrong'?'<i aria-hidden="true">✗</i><span class="ls-sr">Wrong</span>':'';
+  function round(){
+    const R=G.rounds[G.k], done=G.picked!=null;
+    let h=top()+'<div class="ls-play"><button type="button" class="btn" data-ls="play">'+ICO+'<span>Play again</span></button><button type="button" class="btn ghost" data-ls="slow">Slow</button></div>';
+    if(G.game==='which'){
+      h+='<button type="button" class="tg ls-tsw" data-ls="tsw" aria-pressed="'+(G.showT?'true':'false')+'"><span class="dot"></span>'+(G.kind==='letter'?'Sounds':'Transliteration')+'</button><div class="ls-ch">';
+      R.ch.forEach((c,i)=>{ const cls=done?(c===R.a?' right':i===G.picked?' wrong':''):'';
+        h+='<button type="button" class="ls-opt'+cls+'" data-lsopt="'+i+'"'+(done?' disabled':'')+'><span class="g" lang="grc">'+esc(c.g)+'</span>'+(c.t?'<span class="t"'+(G.showT||done?'':' hidden')+'>'+esc(c.t)+'</span>':'')+MARK(cls)+'</button>'; });
+      h+='</div>';
+    } else {
+      h+='<div class="ls-line g" lang="grc">'+R.ws.map(x=>x.i===R.bl&&!done?esc(x.pre)+'<span class="ls-blank" role="img" aria-label="blank">'+'_'.repeat(Math.max(4,Math.min(10,letters(x.w))))+'</span>'+esc(x.post):esc(x.pre)+(x.i===R.bl?'<b>'+esc(x.w)+'</b>':esc(x.w))+esc(x.post)).join(' ')+'</div>';
+      if(done&&R.a.t) h+='<div class="ls-full"><div class="t">'+esc(R.a.t)+'</div></div>';
+      h+='<div class="ls-ch words">'; R.ch.forEach((c,i)=>{ const cls=done?(c===R.ans?' right':i===G.picked?' wrong':''):'';
+        h+='<button type="button" class="ls-opt'+cls+'" data-lsopt="'+i+'"'+(done?' disabled':'')+'><span class="g" lang="grc">'+esc(c)+'</span>'+MARK(cls)+'</button>'; }); h+='</div>';
+    }
+    if(done) h+='<p class="ls-res" role="status">'+(G.lastOk?'Right.':'The right answer is marked.')+'</p><div class="td-next"><button type="button" class="btn" data-ls="next">'+(G.k+1<G.rounds.length?'Next':'See the score')+'</button></div>';
+    return h;
+  }
+  function endHTML(){ store.set('lg-listen',{last:isoOf(today0())});
+    return '<div class="hero fc-done"><h1>'+G.score+' of '+G.rounds.length+'</h1><p class="sub">'+(G.game==='which'?(G.kind==='letter'?'Which letter?':'Which line?'):'Missing word')+'</p><button type="button" class="btn" data-ls="'+G.game+'">Play again</button> <a class="btn ghost" href="#home" data-ls="menu">Back to practice</a> <a class="btn ghost" href="#listen" data-ls="menu">Other game</a></div>'; }
+  function view(){ if(!G) return menu(); if(G.k>=G.rounds.length) return endHTML(); return round(); }
+  function paint(){ const v=document.getElementById('view'); v.innerHTML=view(); window.scrollTo(0,0); }
+  const textOf=()=>G.rounds[G.k].a.g;
+  function play(slow){ if(!G||G.k>=G.rounds.length) return; SAY.stop(); SAY.speak(textOf(),null,!!slow); }
+  function start(game){ const m=makeRounds(game); if(!m) return; G={game,kind:m.kind,rounds:m.rounds,k:0,score:0,picked:null,showT:false}; paint(); setTimeout(()=>play(false),250); }
+  document.addEventListener('click',e=>{
+    const o=e.target.closest('[data-lsopt]'); if(o&&G&&G.picked==null){ e.preventDefault(); const R=G.rounds[G.k], i=+o.dataset.lsopt;
+      G.picked=i; G.lastOk=G.game==='which'?R.ch[i]===R.a:R.ch[i]===R.ans; if(G.lastOk) G.score++; paint(); play(false); return; }
+    const b=e.target.closest('[data-ls]'); if(!b) return; const a=b.dataset.ls;
+    if(a==='menu'){ SAY.stop(); G=null; if(b.getAttribute('href')==='#listen'){ e.preventDefault(); paint(); } return; }
+    e.preventDefault();
+    if(a==='which'||a==='miss') start(a);
+    else if(a==='play') play(false);
+    else if(a==='slow') play(true);
+    else if(a==='tsw'){ G.showT=!G.showT; b.setAttribute('aria-pressed',G.showT?'true':'false'); document.querySelectorAll('.ls-opt .t').forEach(t=>t.hidden=!G.showT); }
+    else if(a==='next'){ G.k++; G.picked=null; paint(); if(G.k<G.rounds.length) setTimeout(()=>play(false),250); }
+  });
+  window.addEventListener('hashchange',()=>{ if(location.hash!=='#listen'){ G=null; } });
+  return {view,makeRounds,playing:()=>!!G};
+})();
+
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
-  const pi=d.findIndex(p=>p.id==='practice'); d.splice(pi+1,0,{id:'flashcards',title:'Flashcards',group:'Course',blocks:[]});
+  const pi=d.findIndex(p=>p.id==='practice'); d.splice(pi+1,0,{id:'flashcards',title:'Flashcards',group:'Course',blocks:[]}); d.splice(pi+2,0,{id:'follow',title:'Follow the Liturgy',group:'Course',blocks:[]},{id:'listen',title:'Listen',group:'Course',blocks:[]});
   const hy=d.filter(p=>p.group===HYMN_GROUP); d=d.filter(p=>p.group!==HYMN_GROUP);
   const ai=d.map(p=>p.id).lastIndexOf('addon-c'); d.splice(ai+1,0,{id:'hymns',title:'Sunday and feast hymns',group:HYMN_GROUP,blocks:[]});
   PAGES=d.concat([{id:'printables',title:'Printables',group:'Reference',blocks:[]},{id:'about',title:'About this app',group:'Reference',blocks:[]}]); PAGES.forEach(p=>BY[p.id]=p); hy.forEach(p=>BY[p.id]=p); HYMNS=hy; ORDER=PAGES.map(p=>p.id); render();

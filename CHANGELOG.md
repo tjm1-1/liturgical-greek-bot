@@ -18,6 +18,7 @@ All notable changes to the Liturgical Greek course, newest first.
 
 ### Changed
 - Recordings: the voice is given each letter and letter pair as its sound, joins a shortened word (ὑπʼ, διʼ) to the next word, and no longer reads rows named in English.
+- New recordings: the Follow the Liturgy lines, the letters and letter pairs as sounds, the shortened words, and the lines still on the device voice. Κ, Π and Τ keep their earlier recordings.
 - Recordings cover the lines of Follow the Liturgy (normal speed). Anki decks and the printable workbook (Word and PDF) rebuilt from `data.json`.
 - The how-to page says how to catch up on a new phone.
 - Study page mirrored to `docs/study/`.

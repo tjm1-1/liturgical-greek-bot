@@ -5,6 +5,7 @@ All notable changes to the Liturgical Greek course, newest first.
 ## [Unreleased]
 
 ### Added
+- **Listening check** (`docs/listen.html`): the short list of recordings to hear once, each with its own play button and a Bad box.
 - **60-second taster** (`docs/taster.html`): reads Κύριε, ἐλέησον. one word and one letter at a time, then the whole line and where it comes in the service, with a link preview image.
 - **Follow the Liturgy** on the study page: the Divine Liturgy from the parish book in service order, one section at a time. The current line is large with its transliteration, English and play button; Next and Back move line by line into the next section, and a Sections list shows how many lines of each section are learned.
 - **Listen** on the study page: two listening games, Which line? (Which letter? in Weeks 1 and 2) and Missing word, ten rounds each.
@@ -16,6 +17,8 @@ All notable changes to the Liturgical Greek course, newest first.
 - **Decisions so far** (`DECISIONS.md`): twelve settled questions and the reason for each, linked from `AGENTS.md`, the README and the contributor page.
 
 ### Changed
+- Recordings: the voice is given each letter and letter pair as its sound, joins a shortened word (ὑπʼ, διʼ) to the next word, and no longer reads rows named in English.
+- Recordings cover the lines of Follow the Liturgy (normal speed). Anki decks and the printable workbook (Word and PDF) rebuilt from `data.json`.
 - The how-to page says how to catch up on a new phone.
 - Study page mirrored to `docs/study/`.
 - `AGENTS.md` and the contributor page say how a study page change is tested before it reaches learners, and that speaker buttons are checked again on github.io after the merge.

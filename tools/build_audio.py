@@ -1,7 +1,8 @@
 """Record the Greek lines the study page plays, with the Azure neural voice.
 
 Each line gets <id>.mp3 (normal speed) and <id>-slow.mp3 in docs/study/audio/;
-Greek words and phrases inside notes, tables and lists get <id>.mp3 only.
+Greek words and phrases inside notes, tables and lists, and the lines of
+Follow the Liturgy (docs/study/liturgy.json), get <id>.mp3 only.
 <id> is the first 16 hex characters of the SHA-256 of the exact Greek text
 (UTF-8), so the study page finds a file from the text alone. index.json lists
 id -> [text, 1 if slow].
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "study" / "audio"
 SOURCES = [ROOT / "data.json", ROOT / "docs" / "study" / "data.json"]
 PAGE = ROOT / "docs" / "study" / "index.html"
+LITURGY = ROOT / "docs" / "study" / "liturgy.json"  # the book's lines the Follow the Liturgy page plays
 VOICE = "el-GR-NestorasNeural"
 SLOW = "-30%"
 FORMAT = "audio-24khz-48kbitrate-mono-mp3"
@@ -94,6 +96,11 @@ def played_lines():
                             lines.setdefault(r[0], None)
                             SOUND_ROWS.add(r[0])
             walk(page)
+    if LITURGY.exists():  # Follow the Liturgy plays each line of the service at normal speed
+        for sec in json.loads(LITURGY.read_text(encoding="utf-8")):
+            for r in sec.get("rows", []):
+                if r.get("t") == "line" and (r.get("g") or "").strip():
+                    words.setdefault(r["g"], None)
     if PAGE.exists():
         html = PAGE.read_text(encoding="utf-8")
         for m in PAGE_LIT.finditer(html):
